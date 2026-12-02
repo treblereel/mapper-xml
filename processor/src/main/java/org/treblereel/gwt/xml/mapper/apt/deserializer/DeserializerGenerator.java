@@ -335,6 +335,9 @@ public class DeserializerGenerator extends AbstractGenerator {
     if (field.isCData() && (!field.getCData().value() || field.isXmlValue())) {
       return new StringLiteralExpr("$CDATA");
     }
+    if (field.isXmlAnyAttribute()) {
+      return new StringLiteralExpr(BeanPropertyDeserializer.ANY_ATTRIBUTE_KEY);
+    }
     if (field.isAttribute()) {
       return new StringLiteralExpr(BeanPropertyDeserializer.attributeKey(field.getPropertyName()));
     }

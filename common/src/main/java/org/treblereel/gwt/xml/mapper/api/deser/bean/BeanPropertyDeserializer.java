@@ -38,6 +38,9 @@ public abstract class BeanPropertyDeserializer<T, V>
    * @param name the local name of the attribute
    * @return the key for the attribute
    */
+  /** The key of the {@code @XmlAnyAttribute} property, which takes the attributes left over. */
+  public static final String ANY_ATTRIBUTE_KEY = "@*";
+
   public static String attributeKey(String name) {
     return "@" + name;
   }

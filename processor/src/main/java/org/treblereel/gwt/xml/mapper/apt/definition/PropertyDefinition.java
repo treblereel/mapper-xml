@@ -21,6 +21,7 @@ import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlCData;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -182,7 +183,15 @@ public class PropertyDefinition extends Definition {
     return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
   }
 
+  /** @return true if the property holds the attributes that no other property maps */
+  public boolean isXmlAnyAttribute() {
+    return property.getAnnotation(XmlAnyAttribute.class) != null;
+  }
+
   public boolean isAttribute() {
+    if (isXmlAnyAttribute()) {
+      return true;
+    }
     if (getBean().getKind().equals(TypeKind.DECLARED)
         && MoreTypes.asElement(getBean()).getAnnotation(XmlTypeAdapter.class) != null) {
       return MoreTypes.asElement(getBean()).getAnnotation(XmlTypeAdapter.class).isAttribute();

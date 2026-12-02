@@ -16,6 +16,7 @@
 
 package org.treblereel.gwt.xml.mapper.api.deser.bean;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
@@ -131,6 +132,9 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     T instance = instanceBuilder.newInstance(reader, ctx, params, null, null).getInstance();
 
     if (reader.getAttributeCount() > 0) {
+      BeanPropertyDeserializer<T, ?> anyAttribute =
+          deserializers.get(BeanPropertyDeserializer.ANY_ATTRIBUTE_KEY);
+      Map<QName, String> otherAttributes = null;
       for (int i = 0; i < reader.getAttributeCount(); i++) {
         String propertyName = getPropertyName(reader.getAttributeName(i));
         BeanPropertyDeserializer<T, ?> property =
@@ -141,7 +145,17 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
             ctx.defaultParameters().setTypeInfo(new TypeDeserializationInfo<T>(propertyName));
             property.deserialize(reader.getAttributeValue(i), instance, ctx);
           }
+        } else if (anyAttribute != null && isWildcardAttribute(reader.getAttributeName(i))) {
+          if (otherAttributes == null) {
+            otherAttributes = new LinkedHashMap<>();
+          }
+          otherAttributes.put(reader.getAttributeName(i), reader.getAttributeValue(i));
         }
+      }
+      if (otherAttributes != null) {
+        processed = true;
+        ((BeanPropertyDeserializer<T, Map<QName, String>>) anyAttribute)
+            .setValue(instance, otherAttributes, ctx);
       }
     }
     T result = null;
@@ -190,6 +204,18 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     }
 
     return result;
+  }
+
+  /**
+   * Tells whether an attribute goes to the {@code @XmlAnyAttribute} property: namespace
+   * declarations and {@code xsi} attributes do not, as in JAXB.
+   */
+  private static boolean isWildcardAttribute(QName name) {
+    String namespace = name.getNamespaceURI();
+    return !"http://www.w3.org/2000/xmlns/".equals(namespace)
+        && !XSI_NIL.getNamespaceURI().equals(namespace)
+        && !"xmlns".equals(name.getPrefix())
+        && !"xmlns".equals(name.getLocalPart());
   }
 
   /** Tells whether the element the reader is on is marked with {@code xsi:nil="true"}. */

@@ -16,6 +16,7 @@
 
 package org.treblereel.gwt.xml.mapper.apt.processor.check;
 
+import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -67,6 +68,7 @@ public class XmlValueBeanCheck implements BeanCheck {
             .filter(f -> !annotatedOnly || BeanDefinition.hasMappingAnnotation(f))
             .filter(f -> f.getAnnotation(XmlValue.class) == null)
             .filter(f -> f.getAnnotation(XmlAttribute.class) == null)
+            .filter(f -> f.getAnnotation(XmlAnyAttribute.class) == null)
             .filter(f -> f.getAnnotation(XmlTransient.class) == null)
             .filter(f -> !f.getModifiers().contains(Modifier.TRANSIENT))
             .filter(f -> !f.getModifiers().contains(Modifier.STATIC))

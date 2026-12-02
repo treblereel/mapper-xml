@@ -34,6 +34,7 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   private static final String HEADER = "<?xml version='1.0' encoding='UTF-8'?>";
   private static final String XMLNS_NS = "http://www.w3.org/2000/xmlns/";
+  static final String XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
 
   protected String deferredName;
   protected boolean beginNs = true;
@@ -154,6 +155,15 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public XMLWriter nullValue() throws XMLStreamException {
     stack.getFirst().appendChild(xml.createElement(deferredName));
+    return this;
+  }
+
+  @Override
+  public XMLWriter nilValue() throws XMLStreamException {
+    Element element = xml.createElement(deferredName);
+    element.setAttributeNS(XMLNS_NS, "xmlns:xsi", XSI_NS);
+    element.setAttributeNS(XSI_NS, "xsi:nil", "true");
+    stack.getFirst().appendChild(element);
     return this;
   }
 

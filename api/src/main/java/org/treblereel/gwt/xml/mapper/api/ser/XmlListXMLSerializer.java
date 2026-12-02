@@ -63,8 +63,13 @@ public class XmlListXMLSerializer<T> extends XMLSerializer<Collection<T>> {
       if (result.length() > 0) {
         result.append(' ');
       }
-      result.append(
-          item instanceof BigDecimal ? ((BigDecimal) item).toPlainString() : String.valueOf(item));
+      if (item instanceof BigDecimal) {
+        result.append(((BigDecimal) item).toPlainString());
+      } else if (item instanceof Double || item instanceof Float) {
+        result.append(BaseNumberXMLSerializer.toDecimalString((Number) item));
+      } else {
+        result.append(item);
+      }
     }
     return result.toString();
   }

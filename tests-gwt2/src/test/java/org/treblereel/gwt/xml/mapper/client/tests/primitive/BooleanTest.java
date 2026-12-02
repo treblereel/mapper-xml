@@ -25,7 +25,7 @@ public class BooleanTest extends GWTTestCase {
 
   @Override
   public String getModuleName() {
-    return "org.treblereel.gwt.xml.mapper.XMLTest";
+    return "org.treblereel.gwt.xml.mapper.MapperTest";
   }
 
   private static final String XML_TRUE =

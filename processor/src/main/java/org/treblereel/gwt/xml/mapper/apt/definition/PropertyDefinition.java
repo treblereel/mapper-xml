@@ -37,6 +37,7 @@ import jakarta.xml.bind.annotation.XmlValue;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
 import java.util.Map;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.ArrayType;
@@ -244,6 +245,21 @@ public class PropertyDefinition extends Definition {
           "Unable to instantiate " + getBean() + " for @XmlIDREF " + property);
     }
     return result;
+  }
+
+  /** @return the {@code XmlElement(defaultValue)} of a property with simple content, or null */
+  public String getDefaultValue() {
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element == null || "\u0000".equals(element.defaultValue()) || isAttribute()) {
+      return null;
+    }
+    TypeMirror type = getBean();
+    boolean simple =
+        type.getKind().isPrimitive()
+            || context.getTypeUtils().isSimpleType(type)
+            || (type.getKind().equals(TypeKind.DECLARED)
+                && MoreTypes.asElement(type).getKind().equals(ElementKind.ENUM));
+    return simple ? element.defaultValue() : null;
   }
 
   public boolean isXmlValue() {

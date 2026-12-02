@@ -294,6 +294,20 @@ public class DeserializerGenerator extends AbstractGenerator {
     addNewDeserializer(field, anonymousClassBody);
     setValue(type, typeArg, beanDefinition, field, anonymousClassBody);
     isAttribute(anonymousClassBody, field);
+    if (field.getDefaultValue() != null) {
+      MethodDeclaration defaultValue = new MethodDeclaration();
+      defaultValue.setModifiers(Modifier.Keyword.PROTECTED);
+      defaultValue.addAnnotation(Override.class);
+      defaultValue.setName("getDefaultValue");
+      defaultValue.setType(new ClassOrInterfaceType().setName("String"));
+      defaultValue
+          .getBody()
+          .ifPresent(
+              methodBody ->
+                  methodBody.addAndGetStatement(
+                      new ReturnStmt(new StringLiteralExpr(field.getDefaultValue()))));
+      anonymousClassBody.add(defaultValue);
+    }
     if (field.isXmlIdRefCollection()) {
       MethodDeclaration newCollection = new MethodDeclaration();
       newCollection.setModifiers(Modifier.Keyword.PROTECTED);

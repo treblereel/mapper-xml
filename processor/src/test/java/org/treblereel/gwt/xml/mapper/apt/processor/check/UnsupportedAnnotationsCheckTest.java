@@ -68,13 +68,15 @@ public class UnsupportedAnnotationsCheckTest {
                 "@XMLMapper public class Bean {",
                 "  @XmlMixed public List<String> mixed;",
                 "  @XmlList public List<String> list;",
+                "  @XmlList public String[] array;",
                 "  @XmlID public String id;",
                 "  @XmlAnyAttribute public String any;",
                 "}"));
     assertWarnings(
         warnings,
         "@XmlMixed is not supported by mapper-xml and is ignored",
-        "@XmlList is not supported by mapper-xml and is ignored",
+        "@XmlList on this type is not supported by mapper-xml and is ignored:"
+            + " only collections of strings, numbers, booleans and characters are",
         "@XmlID is not supported by mapper-xml and is ignored",
         "@XmlAnyAttribute is not supported by mapper-xml and is ignored");
   }

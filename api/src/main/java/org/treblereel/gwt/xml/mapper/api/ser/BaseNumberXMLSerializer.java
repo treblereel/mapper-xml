@@ -32,6 +32,25 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
  */
 public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSerializer<N> {
 
+  /**
+   * Returns a double or float as on the JVM, with a decimal point: GWT formats {@code 1.0} as
+   * {@code 1}, as JavaScript does, while the JVM and J2CL write {@code 1.0}.
+   *
+   * @param value a double or a float
+   * @return its string form, always with a fraction or an exponent
+   */
+  public static String toDecimalString(Number value) {
+    String result = value.toString();
+    if (result.indexOf('.') >= 0
+        || result.indexOf('e') >= 0
+        || result.indexOf('E') >= 0
+        || result.endsWith("NaN")
+        || result.endsWith("Infinity")) {
+      return result;
+    }
+    return result + ".0";
+  }
+
   /** {@inheritDoc} */
   @Override
   public void doSerialize(
@@ -97,7 +116,7 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
         writeAttribute(writer, params.doubleValue(value));
         isAttribute = false;
       } else {
-        writeValue(writer, value.toString());
+        writeValue(writer, toDecimalString(value));
       }
     }
   }
@@ -110,6 +129,18 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
     /** @return an instance of {@link FloatXMLSerializer} */
     public static FloatXMLSerializer getInstance() {
       return new FloatXMLSerializer();
+    }
+
+    @Override
+    public void doSerialize(
+        XMLWriter writer, Float value, XMLSerializationContext ctx, XMLSerializerParameters params)
+        throws XMLStreamException {
+      if (isAttribute) {
+        writeAttribute(writer, toDecimalString(value));
+        isAttribute = false;
+      } else {
+        writeValue(writer, toDecimalString(value));
+      }
     }
   }
 

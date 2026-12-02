@@ -37,6 +37,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   static final String XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
 
   protected String deferredName;
+  /** The indentation of one level when pretty print is on, null when it is off. */
+  protected String indent;
+
   protected boolean beginNs = true;
 
   private Deque<Node> stack = new ArrayDeque<>();
@@ -165,6 +168,11 @@ public class JsNativeXMLWriter implements XMLWriter {
   public XMLWriter nullValue() throws XMLStreamException {
     stack.getFirst().appendChild(xml.createElement(deferredName));
     return this;
+  }
+
+  @Override
+  public void setIndent(String indent) {
+    this.indent = indent;
   }
 
   @Override

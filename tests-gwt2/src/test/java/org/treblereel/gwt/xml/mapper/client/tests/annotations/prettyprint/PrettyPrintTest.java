@@ -111,4 +111,16 @@ public class PrettyPrintTest extends GWTTestCase {
         "<?xml version='1.0' encoding='UTF-8'?>\n<doc xmlns=\"urn:d\">\n  <title>T</title>\n</doc>",
         Doc_XMLMapperImpl.INSTANCE.write(doc, pretty()));
   }
+
+  public void testIndentMustBeWhitespace() {
+    // anything else would be added as text to every element that has child elements
+    for (String indent : new String[] {"--", "\n", null}) {
+      try {
+        DefaultXMLSerializationContext.builder().indent(indent);
+        fail("indent " + indent + " must be rejected");
+      } catch (IllegalArgumentException expected) {
+        // expected
+      }
+    }
+  }
 }

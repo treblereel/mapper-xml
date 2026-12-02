@@ -335,7 +335,7 @@ public abstract class XMLSerializer<T> {
    * Returns a prefix for a namespace that no {@code @XmlNs} declares, as JAXB does: {@code ns1},
    * {@code ns2}... The same namespace gets the same prefix within a document.
    */
-  private String generatedPrefix(String namespace) {
+  protected String generatedPrefix(String namespace) {
     XMLSerializer<?> root = this;
     while (root.parent != null) {
       root = root.parent;

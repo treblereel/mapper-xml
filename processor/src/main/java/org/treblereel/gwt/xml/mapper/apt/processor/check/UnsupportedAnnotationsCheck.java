@@ -17,7 +17,6 @@
 package org.treblereel.gwt.xml.mapper.apt.processor.check;
 
 import com.google.auto.common.MoreElements;
-import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlAttachmentRef;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -65,7 +64,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
       Arrays.asList(
           XmlMixed.class,
           XmlAnyElement.class,
-          XmlAnyAttribute.class,
           XmlMimeType.class,
           XmlInlineBinaryData.class,
           XmlAttachmentRef.class);

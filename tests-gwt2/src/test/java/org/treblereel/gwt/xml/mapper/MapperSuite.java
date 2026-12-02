@@ -217,6 +217,8 @@ public class MapperSuite {
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.beans.inheritanceorder.InheritanceOrderTest
             .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.prettyprint.PrettyPrintTest.class);
     return suite;
   }
 }

@@ -34,6 +34,7 @@ package org.treblereel.gwt.xml.mapper.api.stream.impl;
 
 import java.io.StringReader;
 import javax.xml.namespace.QName;
+import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.GwtIncompatible;
 import org.treblereel.gwt.xml.mapper.api.utils.NumberUtils;
@@ -43,6 +44,13 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   @GwtIncompatible private final javax.xml.stream.XMLStreamReader reader;
 
   private String input;
+
+  /**
+   * Whitespace-only text that is the whole content of an element, such as {@code <a> </a>}. It is
+   * held back while the underlying reader has already moved on to the closing tag, and reported as
+   * the current CHARACTERS event until the next call to {@link #next()}.
+   */
+  @GwtIncompatible private String pendingWhitespace;
 
   @GwtIncompatible
   private final com.ctc.wstx.stax.WstxInputFactory xmlInputFactory =
@@ -57,11 +65,15 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   public DefaultXMLReader(String in) throws XMLStreamException {
 
     xmlInputFactory.setProperty(org.codehaus.stax2.XMLInputFactory2.SUPPORT_DTD, false);
+    // Report each run of text as one event: by default Woodstox splits long text into several
+    // CHARACTERS events, and the deserializers only read the first one.
+    xmlInputFactory.setProperty(
+        com.ctc.wstx.api.WstxInputProperties.P_MIN_TEXT_SEGMENT, Integer.MAX_VALUE);
 
     if (in == null) {
       throw new NullPointerException("in == null");
     }
-    this.input = in.replaceAll("(?!>\\s+</)(>\\s+<)", "><");
+    this.input = in;
 
     if (xmlInputFactory == null) {
       throw new NullPointerException("xmlInputFactory == null");
@@ -70,12 +82,48 @@ public class DefaultXMLReader extends JsNativeXMLReader {
     reader = xmlInputFactory.createXMLStreamReader(new StringReader(input));
   }
 
+  /**
+   * Skips whitespace-only text between tags, which is indentation rather than content. The one
+   * exception is whitespace that makes up the whole content of an element, which is kept. This
+   * matches what {@link JsNativeXMLReader} does in the browser.
+   *
+   * @param previous the event the reader was on before moving to the current one
+   */
+  @GwtIncompatible
+  private void skipIgnorableWhitespace(int previous) throws XMLStreamException {
+    StringBuilder whitespace = null;
+    while (isWhitespaceText()) {
+      if (whitespace == null) {
+        whitespace = new StringBuilder();
+      }
+      whitespace.append(reader.getText());
+      reader.next();
+    }
+    if (whitespace != null
+        && previous == XMLStreamConstants.START_ELEMENT
+        && reader.getEventType() == XMLStreamConstants.END_ELEMENT) {
+      pendingWhitespace = whitespace.toString();
+    }
+  }
+
+  @GwtIncompatible
+  private boolean isWhitespaceText() {
+    int event = reader.getEventType();
+    return (event == XMLStreamConstants.CHARACTERS || event == XMLStreamConstants.SPACE)
+        && reader.isWhiteSpace();
+  }
+
+  @GwtIncompatible
+  private String text() {
+    return pendingWhitespace != null ? pendingWhitespace : reader.getText();
+  }
+
   /** {@inheritDoc} */
   @Override
   @GwtIncompatible
   public boolean hasNext() throws XMLStreamException {
     try {
-      return reader.hasNext();
+      return pendingWhitespace != null || reader.hasNext();
     } catch (javax.xml.stream.XMLStreamException e) {
       throw new XMLStreamException(e);
     }
@@ -85,6 +133,9 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   @Override
   @GwtIncompatible
   public int peek() {
+    if (pendingWhitespace != null) {
+      return XMLStreamConstants.CHARACTERS;
+    }
     return reader.getEventType();
   }
 
@@ -97,21 +148,21 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   @Override
   @GwtIncompatible
   public String rowValue() throws XMLStreamException {
-    return reader.getText();
+    return text();
   }
 
   /** {@inheritDoc} */
   @Override
   @GwtIncompatible
   public String nextString() throws XMLStreamException {
-    if (peek() == 1) {
-      reader.next();
+    if (peek() == XMLStreamConstants.START_ELEMENT) {
+      next();
     }
 
-    if (peek() == 2) {
+    if (peek() == XMLStreamConstants.END_ELEMENT) {
       return null;
     }
-    return reader.getText();
+    return text();
   }
 
   /** {@inheritDoc} */
@@ -169,14 +220,14 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   @Override
   @GwtIncompatible
   public void skipValue() throws XMLStreamException {
-    reader.next();
+    next();
   }
 
   /** {@inheritDoc} */
   @Override
   @GwtIncompatible
   public String nextValue() {
-    return reader.getText();
+    return text();
   }
 
   /** {@inheritDoc} */
@@ -196,12 +247,22 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   @Override
   @GwtIncompatible
   public void next() throws XMLStreamException {
+    if (pendingWhitespace != null) {
+      // The underlying reader is already on the event that follows the held-back whitespace.
+      pendingWhitespace = null;
+      return;
+    }
+    int previous = reader.getEventType();
     reader.next();
+    skipIgnorableWhitespace(previous);
   }
 
   @Override
   @GwtIncompatible
   public int getAttributeCount() {
+    if (pendingWhitespace != null) {
+      return 0;
+    }
     return reader.getAttributeCount();
   }
 

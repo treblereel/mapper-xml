@@ -79,6 +79,10 @@ public abstract class BeanPropertySerializer<T, V> extends HasSerializer<V, XMLS
   public void serialize(XMLWriter writer, T bean, XMLSerializationContext ctx)
       throws XMLStreamException {
     writer.unescapeName(propertyName);
+    if (isNillable() && getValue(bean, ctx) == null) {
+      writer.nilValue();
+      return;
+    }
     getSerializer(getValue(bean, ctx) != null ? getValue(bean, ctx).getClass() : null)
         .setPropertyName(propertyName)
         .setPropertyType(type)
@@ -107,6 +111,16 @@ public abstract class BeanPropertySerializer<T, V> extends HasSerializer<V, XMLS
   }
 
   protected boolean isAttribute() {
+    return false;
+  }
+
+  /**
+   * Tells whether a null value is written as an element marked with {@code xsi:nil="true"}, as for
+   * {@code @XmlElement(nillable = true)}, instead of being left out.
+   *
+   * @return true if the property is nillable
+   */
+  protected boolean isNillable() {
     return false;
   }
 

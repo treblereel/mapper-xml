@@ -206,6 +206,16 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   /** {@inheritDoc} */
   @Override
   @GwtIncompatible
+  public DefaultXMLWriter nilValue() throws XMLStreamException {
+    out.writeEmptyElement(deferredName);
+    out.writeNamespace("xsi", XSI_NS);
+    out.writeAttribute("xsi:nil", "true");
+    return this;
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  @GwtIncompatible
   public DefaultXMLWriter value(boolean value) throws XMLStreamException {
     value(value ? "true" : "false");
     return this;

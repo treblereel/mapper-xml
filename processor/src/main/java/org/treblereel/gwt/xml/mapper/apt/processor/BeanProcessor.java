@@ -168,10 +168,12 @@ public class BeanProcessor {
         try {
           typeAdapter.type();
         } catch (MirroredTypeException e) {
-          return context
+          if (context
               .getProcessingEnv()
               .getTypeUtils()
-              .isSameType(e.getTypeMirror(), field.asType());
+              .isSameType(e.getTypeMirror(), field.asType())) {
+            return true;
+          }
         }
       }
     }

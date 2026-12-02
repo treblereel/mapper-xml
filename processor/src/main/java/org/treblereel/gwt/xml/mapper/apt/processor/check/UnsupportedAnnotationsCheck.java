@@ -98,10 +98,10 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
   }
 
   private void checkType(TypeElement type, GenerationContext context) {
-    for (TypeElement current = type; current != null; current = superclass(current)) {
-      if (current.getAnnotation(XmlTransient.class) != null) {
-        warn(context, current, "@XmlTransient on a class" + IGNORED);
-      }
+    // A @XmlTransient superclass is fine: its properties are mapped in the subclass, as the spec
+    // requires. Mapping the transient class itself is an error in JAXB, but here it is mapped.
+    if (type.getAnnotation(XmlTransient.class) != null) {
+      warn(context, type, "@XmlTransient on a mapped class" + IGNORED);
     }
 
     XmlType xmlType = type.getAnnotation(XmlType.class);
@@ -205,17 +205,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
               .getQualifiedName()
               .contentEquals(XmlType.DEFAULT.class.getCanonicalName());
     }
-  }
-
-  private static TypeElement superclass(TypeElement type) {
-    TypeMirror superclass = type.getSuperclass();
-    if (superclass.getKind() != TypeKind.DECLARED) {
-      return null;
-    }
-    TypeElement element = MoreElements.asType(((DeclaredType) superclass).asElement());
-    return element.getQualifiedName().contentEquals(Object.class.getCanonicalName())
-        ? null
-        : element;
   }
 
   private void warn(GenerationContext context, Element element, String message) {

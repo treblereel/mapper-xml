@@ -89,6 +89,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter beginArray() throws XMLStreamException {
+    whitespace(whitespaceBeforeChild());
     out.writeStartElement(deferredName);
     enterElement(null);
     return this;
@@ -98,6 +99,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter endArray() throws XMLStreamException {
+    whitespace(whitespaceBeforeEnd());
     out.writeEndElement();
     exitElement();
     return this;
@@ -109,7 +111,11 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   public DefaultXMLWriter beginObject(String name) throws XMLStreamException {
     if (objCounter == 0) {
       out.writeStartDocument();
+      if (isPrettyPrint()) {
+        out.writeCharacters("\n");
+      }
     }
+    whitespace(whitespaceBeforeChild());
     out.writeStartElement(name);
     objCounter++;
     enterElement(null);
@@ -121,7 +127,11 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   public DefaultXMLWriter beginObject(String namespace, String name) throws XMLStreamException {
     if (objCounter == 0) {
       out.writeStartDocument();
+      if (isPrettyPrint()) {
+        out.writeCharacters("\n");
+      }
     }
+    whitespace(whitespaceBeforeChild());
     out.writeStartElement(name);
     out.writeAttribute("xmlns", namespace);
 
@@ -136,7 +146,11 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
       throws XMLStreamException {
     if (objCounter == 0) {
       out.writeStartDocument();
+      if (isPrettyPrint()) {
+        out.writeCharacters("\n");
+      }
     }
+    whitespace(whitespaceBeforeChild());
     out.setPrefix(prefix, namespace);
     out.writeStartElement(namespace, name);
     objCounter++;
@@ -148,6 +162,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter endObject() throws XMLStreamException {
+    whitespace(whitespaceBeforeEnd());
     out.writeEndElement();
     objCounter--;
     if (objCounter == 0) {
@@ -205,6 +220,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter nullValue() throws XMLStreamException {
+    whitespace(whitespaceBeforeChild());
     out.writeEmptyElement(deferredName);
     return this;
   }
@@ -213,6 +229,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter nilValue() throws XMLStreamException {
+    whitespace(whitespaceBeforeChild());
     out.writeEmptyElement(deferredName);
     out.writeNamespace("xsi", XSI_NS);
     out.writeAttribute("xsi:nil", "true");
@@ -251,6 +268,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible
   public DefaultXMLWriter value(Number value) throws XMLStreamException {
     if (value == null) {
+      whitespace(whitespaceBeforeChild());
       out.writeEmptyElement(deferredName);
       return this;
     }
@@ -342,11 +360,20 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     }
   }
 
+  /** Writes the whitespace of pretty print, if any. */
+  @GwtIncompatible
+  private void whitespace(String whitespace) throws XMLStreamException {
+    if (whitespace != null) {
+      out.writeCharacters(whitespace);
+    }
+  }
+
   @GwtIncompatible
   private void string(String value) throws XMLStreamException {
     if (value == null) {
       out.writeEmptyElement(deferredName);
     }
+    whitespace(whitespaceBeforeChild());
     out.writeStartElement(deferredName);
     out.writeCharacters(value);
     out.writeEndElement();

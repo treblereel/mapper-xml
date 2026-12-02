@@ -55,6 +55,7 @@ import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
 import javax.tools.Diagnostic;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlListSupport;
 
 /**
  * Warns about Jakarta XML Binding annotations and attributes that the processor accepts but does
@@ -74,7 +75,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
           XmlMixed.class,
           XmlAnyElement.class,
           XmlAnyAttribute.class,
-          XmlList.class,
           XmlID.class,
           XmlIDREF.class,
           XmlMimeType.class,
@@ -156,6 +156,15 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
       if (field.getAnnotation(annotation) != null) {
         warn(context, field, "@" + annotation.getSimpleName() + IGNORED);
       }
+    }
+
+    if (field.getAnnotation(XmlList.class) != null
+        && !XmlListSupport.isSupported(field.asType(), context)) {
+      warn(
+          context,
+          field,
+          "@XmlList on this type is not supported by mapper-xml and is ignored:"
+              + " only collections of strings, numbers, booleans and characters are");
     }
 
     XmlElement element = field.getAnnotation(XmlElement.class);

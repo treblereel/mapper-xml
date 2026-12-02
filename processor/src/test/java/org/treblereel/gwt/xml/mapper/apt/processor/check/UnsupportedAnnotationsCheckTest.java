@@ -69,14 +69,12 @@ public class UnsupportedAnnotationsCheckTest {
                 "  @XmlMixed public List<String> mixed;",
                 "  @XmlList public List<String> list;",
                 "  @XmlList public String[] array;",
-                "  @XmlAnyAttribute public String any;",
                 "}"));
     assertWarnings(
         warnings,
         "@XmlMixed is not supported by mapper-xml and is ignored",
         "@XmlList on this type is not supported by mapper-xml and is ignored:"
-            + " only collections of strings, numbers, booleans and characters are",
-        "@XmlAnyAttribute is not supported by mapper-xml and is ignored");
+            + " only collections of strings, numbers, booleans and characters are");
   }
 
   @Test
@@ -229,6 +227,18 @@ public class UnsupportedAnnotationsCheckTest {
                 "  public String value;",
                 "}"));
     assertTrue(failure, failure.contains("does not have a static no-arg factory method"));
+  }
+
+  @Test
+  public void testXmlAnyAttributeMustBeAMapOfQNames() throws IOException {
+    String failure =
+        failure(
+            source(
+                "p.Bean",
+                "@XMLMapper public class Bean {",
+                "  @XmlAnyAttribute public String any;",
+                "}"));
+    assertTrue(failure, failure.contains("must be a Map<QName, ?>"));
   }
 
   /** Runs the processor over sources it must reject, and returns why it did. */

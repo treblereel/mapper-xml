@@ -17,6 +17,7 @@ package org.treblereel.gwt.xml.mapper.apt.processor;
 
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
@@ -134,6 +135,10 @@ public class BeanProcessor {
         || field.getAnnotation(XmlTransient.class) != null
         || field.getModifiers().contains(Modifier.FINAL)
         || hasXmlAdapter(field)) {
+      return false;
+    }
+    if (field.getAnnotation(XmlAnyAttribute.class) != null) {
+      // a map of attribute names to values: there is no bean to process
       return false;
     }
     if (!field.getModifiers().contains(Modifier.PRIVATE)

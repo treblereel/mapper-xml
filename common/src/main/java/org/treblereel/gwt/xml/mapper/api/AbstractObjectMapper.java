@@ -58,7 +58,9 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
     XMLReader reader = ctx.newXMLReader(in);
 
     try {
-      return getDeserializer(reader).deserialize(reader, ctx);
+      T result = getDeserializer(reader).deserialize(reader, ctx);
+      ctx.resolveIdReferences();
+      return result;
     } catch (XMLDeserializationException e) {
       // already logged, we just throw it
       throw e;

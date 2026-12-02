@@ -39,6 +39,9 @@ public class FieldDefinitionFactory {
   }
 
   FieldDefinition getFieldDefinition(PropertyDefinition propertyDefinition) {
+    if (propertyDefinition.isXmlIdRef()) {
+      return new XmlIdRefFieldDefinition(propertyDefinition.getBean(), context);
+    }
     if (propertyDefinition.getProperty().getAnnotation(XmlList.class) != null
         && XmlListSupport.isSupported(propertyDefinition.getBean(), context)) {
       return new XmlListFieldDefinition(propertyDefinition.getBean(), context);

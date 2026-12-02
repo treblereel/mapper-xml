@@ -69,7 +69,6 @@ public class UnsupportedAnnotationsCheckTest {
                 "  @XmlMixed public List<String> mixed;",
                 "  @XmlList public List<String> list;",
                 "  @XmlList public String[] array;",
-                "  @XmlID public String id;",
                 "  @XmlAnyAttribute public String any;",
                 "}"));
     assertWarnings(
@@ -77,7 +76,6 @@ public class UnsupportedAnnotationsCheckTest {
         "@XmlMixed is not supported by mapper-xml and is ignored",
         "@XmlList on this type is not supported by mapper-xml and is ignored:"
             + " only collections of strings, numbers, booleans and characters are",
-        "@XmlID is not supported by mapper-xml and is ignored",
         "@XmlAnyAttribute is not supported by mapper-xml and is ignored");
   }
 
@@ -185,6 +183,50 @@ public class UnsupportedAnnotationsCheckTest {
                 "p", "@XmlSchema(namespace = \"urn:p\", elementFormDefault = XmlNsForm.QUALIFIED)"),
             source("p.Bean", "@XMLMapper public class Bean {", "  public String value;", "}"));
     assertEquals(Collections.emptyList(), warnings);
+  }
+
+  @Test
+  public void testXmlIdAndXmlIdRefHaveNoWarnings() throws IOException {
+    List<String> warnings =
+        compile(
+            source(
+                "p.Bean",
+                "@XMLMapper public class Bean {",
+                "  @XmlIDREF public Item ref;",
+                "  public static class Item {",
+                "    @XmlID @XmlAttribute public String id;",
+                "  }",
+                "}"));
+    assertEquals(Collections.emptyList(), warnings);
+  }
+
+  @Test
+  public void testXmlIdRefWithoutXmlIdFails() throws IOException {
+    String failure =
+        failure(
+            source(
+                "p.Bean",
+                "@XMLMapper public class Bean {",
+                "  @XmlIDREF public Item ref;",
+                "  public static class Item {",
+                "    public String id;",
+                "  }",
+                "}"));
+    assertTrue(failure, failure.contains("has no property annotated with @XmlID"));
+  }
+
+  /** Runs the processor over sources it must reject, and returns why it did. */
+  private String failure(JavaFileObject... sources) throws IOException {
+    try {
+      compile(sources);
+    } catch (RuntimeException | AssertionError e) {
+      StringBuilder messages = new StringBuilder();
+      for (Throwable t = e; t != null; t = t.getCause()) {
+        messages.append(t).append('\n');
+      }
+      return messages.toString();
+    }
+    throw new AssertionError("the processor accepted the sources");
   }
 
   /** Asserts that exactly these warnings were reported, each of them once. */

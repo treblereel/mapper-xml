@@ -82,7 +82,7 @@ public final class XmlListSupport {
   }
 
   /** @return the class to instantiate for the collection type, or null if there is none */
-  static String collectionClass(TypeMirror type) {
+  public static String collectionClass(TypeMirror type) {
     TypeElement element = MoreTypes.asTypeElement(type);
     String name = element.getQualifiedName().toString();
     switch (name) {

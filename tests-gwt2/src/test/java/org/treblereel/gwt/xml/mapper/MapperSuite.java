@@ -175,6 +175,48 @@ public class MapperSuite {
     suite.addTestSuite(IntTest.class);
     suite.addTestSuite(LongTest.class);
     suite.addTestSuite(ShortTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.AttributeElementSameNameTest.class);
+    suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.EncodingTest.class);
+    suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.TextContentTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.accessororder.AccessorOrderTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.accessortype.NoneAccessorTypeTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.anyattribute.AnyAttributeTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.defaultvalue.DefaultValueTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.factory.FactoryMethodTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.rules.NamespaceRulesTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.unqualified.UnqualifiedTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.nillable.NillableTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlaccesstype.field.CustomerTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.pkgmulti
+            .MultiplePackageAdaptersTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlelementref.defaults
+            .ElementRefDefaultsTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlelements.XmlElementsTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlid.XmlIdTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmllist.XmlListTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.beans.inheritanceorder.InheritanceOrderTest
+            .class);
     return suite;
   }
 }

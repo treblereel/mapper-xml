@@ -34,6 +34,7 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
@@ -566,10 +568,19 @@ public class DeserializerGenerator extends AbstractGenerator {
               body ->
                   body.addAndGetStatement(new ReturnStmt().setExpression(new NullLiteralExpr())));
     } else {
+      ExecutableElement factory = BeanDefinition.getFactoryMethod(type.getElement());
+      Expression creation =
+          factory == null
+              ? instanceBuilder
+              : new MethodCallExpr(
+                  new NameExpr(
+                      MoreElements.asType(factory.getEnclosingElement())
+                          .getQualifiedName()
+                          .toString()),
+                  factory.getSimpleName().toString());
       method
           .getBody()
-          .ifPresent(
-              body -> body.addAndGetStatement(new ReturnStmt().setExpression(instanceBuilder)));
+          .ifPresent(body -> body.addAndGetStatement(new ReturnStmt().setExpression(creation)));
     }
 
     anonymousClassBody.add(method);

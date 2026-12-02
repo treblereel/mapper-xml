@@ -50,12 +50,15 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.lang.model.element.Element;
+import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.DeclaredType;
+import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.MirroredTypesException;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.ElementFilter;
 import org.treblereel.gwt.xml.mapper.api.annotation.TargetNamespace;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlUnwrappedCollection;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlXsiType;
@@ -245,6 +248,44 @@ public class BeanDefinition extends Definition {
   @Override
   public String toString() {
     return "BeanDefinition{" + "element=" + element + '}';
+  }
+
+  /**
+   * Returns the factory method that creates instances of a type, set with {@code
+   * XmlType(factoryClass, factoryMethod)}: a static no-arg method of the factory class, the type
+   * itself by default, as JAXB requires.
+   *
+   * @param type the bean type
+   * @return the factory method, or null if instances are created with the constructor
+   */
+  public static ExecutableElement getFactoryMethod(TypeElement type) {
+    XmlType xmlType = type.getAnnotation(XmlType.class);
+    if (xmlType == null || xmlType.factoryMethod().isEmpty()) {
+      return null;
+    }
+    TypeElement factoryClass = type;
+    try {
+      xmlType.factoryClass();
+    } catch (MirroredTypeException e) {
+      TypeElement declared = MoreTypes.asTypeElement(e.getTypeMirror());
+      if (!declared.getQualifiedName().contentEquals(XmlType.DEFAULT.class.getCanonicalName())) {
+        factoryClass = declared;
+      }
+    }
+    for (ExecutableElement method : ElementFilter.methodsIn(factoryClass.getEnclosedElements())) {
+      if (method.getSimpleName().contentEquals(xmlType.factoryMethod())
+          && method.getParameters().isEmpty()
+          && method.getModifiers().contains(Modifier.STATIC)) {
+        return method;
+      }
+    }
+    throw new GenerationException(
+        "Factory class "
+            + factoryClass
+            + " does not have a static no-arg factory method "
+            + xmlType.factoryMethod()
+            + " for "
+            + type);
   }
 
   /**

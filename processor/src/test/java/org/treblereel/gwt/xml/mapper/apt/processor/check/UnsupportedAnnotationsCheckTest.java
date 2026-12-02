@@ -122,7 +122,7 @@ public class UnsupportedAnnotationsCheckTest {
   }
 
   @Test
-  public void testWarnsOnUnsupportedClassAnnotations() throws IOException {
+  public void testSupportedClassAnnotationsHaveNoWarnings() throws IOException {
     List<String> warnings =
         compile(
             source(
@@ -133,10 +133,7 @@ public class UnsupportedAnnotationsCheckTest {
                 "  public String value;",
                 "  public static Bean create() { return new Bean(); }",
                 "}"));
-    assertWarnings(
-        warnings,
-        "@XmlType(factoryClass) is not supported by mapper-xml and is ignored",
-        "@XmlType(factoryMethod) is not supported by mapper-xml and is ignored");
+    assertEquals(Collections.emptyList(), warnings);
   }
 
   @Test
@@ -214,6 +211,24 @@ public class UnsupportedAnnotationsCheckTest {
                 "  }",
                 "}"));
     assertTrue(failure, failure.contains("has no property annotated with @XmlID"));
+  }
+
+  @Test
+  public void testNonStaticFactoryMethodFails() throws IOException {
+    String failure =
+        failure(
+            source(
+                "p.Factory",
+                "public class Factory {",
+                "  public Bean create() { return null; }",
+                "}"),
+            source(
+                "p.Bean",
+                "@XMLMapper @XmlType(factoryClass = Factory.class, factoryMethod = \"create\")",
+                "public class Bean {",
+                "  public String value;",
+                "}"));
+    assertTrue(failure, failure.contains("does not have a static no-arg factory method"));
   }
 
   /** Runs the processor over sources it must reject, and returns why it did. */

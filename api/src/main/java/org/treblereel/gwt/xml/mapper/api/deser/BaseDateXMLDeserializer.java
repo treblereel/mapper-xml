@@ -39,10 +39,37 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
   public D deserialize(
       String value, XMLDeserializationContext ctx, XMLDeserializerParameters params)
       throws XMLDeserializationException {
-    if (ctx.isReadDateAsTimestamps()) {
-      return deserializeNumber(Long.valueOf(value), params);
+    if (ctx.isReadDateAsTimestamps() || isTimestamp(value)) {
+      return deserializeNumber(toMillis(value), params);
     }
     return deserializeString(value, ctx, params);
+  }
+
+  /** An empty value reads as 0, as with timestamps: null for a Date, the epoch for java.sql. */
+  private static long toMillis(String value) {
+    return value == null || value.trim().isEmpty() ? 0L : Long.valueOf(value.trim());
+  }
+
+  /**
+   * Tells whether a value is a numeric timestamp rather than a textual date. Timestamps are read
+   * even when dates are expected in ISO 8601, so that documents written with timestamps, the former
+   * default, can still be read.
+   */
+  private static boolean isTimestamp(String value) {
+    if (value == null || value.trim().isEmpty()) {
+      return true;
+    }
+    String trimmed = value.trim();
+    int start = trimmed.startsWith("-") ? 1 : 0;
+    if (trimmed.length() <= start) {
+      return false;
+    }
+    for (int i = start; i < trimmed.length(); i++) {
+      if (!Character.isDigit(trimmed.charAt(i))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** {@inheritDoc} */
@@ -53,7 +80,11 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
     if (ctx.isReadDateAsTimestamps()) {
       return deserializeNumber(Long.valueOf(reader.nextLong()), params);
     }
-    return deserializeString(reader.nextString(), ctx, params);
+    String value = reader.nextString();
+    if (isTimestamp(value)) {
+      return deserializeNumber(toMillis(value), params);
+    }
+    return deserializeString(value, ctx, params);
   }
 
   /**
@@ -86,16 +117,6 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
     /** @return an instance of {@link DateXMLDeserializer} */
     public static DateXMLDeserializer getInstance() {
       return INSTANCE;
-    }
-
-    @Override
-    public Date doDeserialize(
-        XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
-        throws XMLStreamException {
-      if (ctx.isReadDateAsTimestamps()) {
-        return deserializeNumber(Long.valueOf(reader.nextLong()), params);
-      }
-      return deserializeString(reader.nextString(), ctx, params);
     }
 
     @Override

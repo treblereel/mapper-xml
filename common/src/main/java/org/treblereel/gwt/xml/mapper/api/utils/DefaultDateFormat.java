@@ -19,6 +19,8 @@ package org.treblereel.gwt.xml.mapper.api.utils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -50,6 +52,13 @@ public final class DefaultDateFormat implements MapperContext.DateFormat {
   public static final DateTimeFormatter DATE_FORMAT_STR_ISO8601_Z =
       DateTimeFormatter.ISO_ZONED_DATE_TIME;
 
+  /**
+   * The format of {@code xsd:dateTime} values, with milliseconds always written, the same as {@code
+   * Date.toISOString()} in the browser: {@code 2013-08-26T19:06:11.773Z}.
+   */
+  public static final DateTimeFormatter DATE_FORMAT_XSD =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
+
   /** ISO-8601 with just the Date part, no time */
   public static final DateTimeFormatter DATE_FORMAT_STR_PLAIN =
       DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -72,8 +81,7 @@ public final class DefaultDateFormat implements MapperContext.DateFormat {
    * <p>Format a date using {@link #DATE_FORMAT_STR_ISO8601} and {@link #UTC_TIMEZONE}
    */
   public String format(Date date) {
-    return format(
-        DefaultDateFormat.DATE_FORMAT_STR_ISO8601_Z, DefaultDateFormat.UTC_TIMEZONE, date);
+    return format(DefaultDateFormat.DATE_FORMAT_XSD, DefaultDateFormat.UTC_TIMEZONE, date);
   }
 
   /**
@@ -85,7 +93,7 @@ public final class DefaultDateFormat implements MapperContext.DateFormat {
   public String format(XMLSerializerParameters params, Date date) {
     DateTimeFormatter format;
     if (null == params.getPattern()) {
-      format = DefaultDateFormat.DATE_FORMAT_STR_ISO8601_Z;
+      format = DefaultDateFormat.DATE_FORMAT_XSD;
     } else {
       format = DateTimeFormatter.ofPattern(params.getPattern());
     }
@@ -108,11 +116,7 @@ public final class DefaultDateFormat implements MapperContext.DateFormat {
    */
   public Date parse(boolean useBrowserTimezone, String pattern, Boolean hasTz, String date) {
     if (null == pattern) {
-      try {
-        return parse(DefaultDateFormat.DATE_FORMAT_STR_ISO8601, date);
-      } catch (DateTimeParseException e) {
-        return parse(DefaultDateFormat.DATE_FORMAT_STR_ISO8601_Z, date);
-      }
+      return parseXsdDateTime(date);
     } else {
       String patternCacheKey = pattern + useBrowserTimezone;
       DateParser parser = CACHE_PARSERS.get(patternCacheKey);
@@ -137,6 +141,35 @@ public final class DefaultDateFormat implements MapperContext.DateFormat {
    * @param pattern pattern
    * @return true if the pattern contains informations about the timezone, false otherwise
    */
+  /**
+   * Parses an {@code xsd:dateTime} or {@code xsd:date} value. As in Jakarta XML Binding, a value
+   * without a timezone is local time, and a date alone is local midnight.
+   */
+  private Date parseXsdDateTime(String date) {
+    try {
+      return parse(DefaultDateFormat.DATE_FORMAT_STR_ISO8601, date);
+    } catch (DateTimeParseException e) {
+      // try the next form
+    }
+    try {
+      return parse(DefaultDateFormat.DATE_FORMAT_STR_ISO8601_Z, date);
+    } catch (DateTimeParseException e) {
+      // try the next form
+    }
+    try {
+      return Date.from(
+          LocalDateTime.parse(date, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+              .atZone(ZoneId.systemDefault())
+              .toInstant());
+    } catch (DateTimeParseException e) {
+      // try the next form
+    }
+    return Date.from(
+        LocalDate.parse(date, DateTimeFormatter.ISO_LOCAL_DATE)
+            .atStartOfDay(ZoneId.systemDefault())
+            .toInstant());
+  }
+
   private boolean hasTz(String pattern) {
     boolean inQuote = false;
 

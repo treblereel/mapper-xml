@@ -249,7 +249,7 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
 
     protected boolean serializeNulls = false;
 
-    protected boolean writeDatesAsTimestamps = true;
+    protected boolean writeDatesAsTimestamps = false;
 
     protected boolean writeDateKeysAsTimestamps = false;
 
@@ -293,9 +293,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
 
     /**
      * Determines whether {@link Date} and {@link java.sql.Timestamp} values are to be serialized as
-     * numeric timestamps (true; the default), or as textual representation.
-     *
-     * <p>If textual representation is used, the actual format is Option is enabled by default.
+     * numeric timestamps (true), or as {@code xsd:dateTime} values in ISO 8601, as Jakarta XML
+     * Binding does (false; the default).
      *
      * @param writeDatesAsTimestamps true if should writeDatesAsTimestamps
      * @return the builder

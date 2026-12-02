@@ -32,7 +32,7 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream.impl;
 
-import java.io.InputStream;
+import java.io.StringReader;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.GwtIncompatible;
@@ -67,8 +67,7 @@ public class DefaultXMLReader extends JsNativeXMLReader {
       throw new NullPointerException("xmlInputFactory == null");
     }
 
-    InputStream byteArrayInputStream = new java.io.ByteArrayInputStream(input.getBytes());
-    reader = xmlInputFactory.createXMLStreamReader(byteArrayInputStream);
+    reader = xmlInputFactory.createXMLStreamReader(new StringReader(input));
   }
 
   /** {@inheritDoc} */

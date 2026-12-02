@@ -115,6 +115,13 @@ public interface XMLWriter {
   XMLWriter nullValue() throws XMLStreamException;
 
   /**
+   * Turns pretty print on with the given indentation, or off with null.
+   *
+   * @param indent the string written for each level of indentation, or null
+   */
+  void setIndent(String indent);
+
+  /**
    * Encodes {@code null} as an empty element marked with {@code xsi:nil="true"}, as Jakarta XML
    * Binding does for a nillable element.
    *

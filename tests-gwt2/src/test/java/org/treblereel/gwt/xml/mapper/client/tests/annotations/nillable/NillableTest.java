@@ -18,6 +18,7 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.nillable;
 
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
 /** @XmlElement(nillable = true) writes xsi:nil for null, and xsi:nil is always read as null. */
 public class NillableTest extends GWTTestCase {
@@ -46,7 +47,7 @@ public class NillableTest extends GWTTestCase {
             + XSI
             + " xsi:nil=\"true\"/>"
             + "</person>";
-    assertEquals(xml, mapper.write(new Person()));
+    XmlAssert.assertXmlEquals(xml, mapper.write(new Person()));
   }
 
   public void testWriteValuesWithoutNil() throws XMLStreamException {

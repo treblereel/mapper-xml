@@ -18,6 +18,7 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test4;
 
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
 public class NamespaceTest extends GWTTestCase {
@@ -47,7 +48,7 @@ public class NamespaceTest extends GWTTestCase {
     String xml = mapper.write(test1);
 
     // System.out.println("NamespaceTest 4 " + xml);
-    assertEquals(XML, xml);
+    XmlAssert.assertXmlEquals(XML, xml);
     NSTest tested = mapper.read(xml);
     NSTest2 tested1 = tested.getValue2();
 

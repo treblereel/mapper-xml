@@ -19,6 +19,7 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.rules;
 import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
 /** The namespaces of elements and attributes follow the rules of Jakarta XML Binding. */
 public class NamespaceRulesTest extends GWTTestCase {
@@ -44,7 +45,7 @@ public class NamespaceRulesTest extends GWTTestCase {
     doc.part.name = "P";
 
     String xml = Doc_XMLMapperImpl.INSTANCE.write(doc);
-    assertEquals(XML, xml);
+    XmlAssert.assertXmlEquals(XML, xml);
 
     Doc read = Doc_XMLMapperImpl.INSTANCE.read(xml);
     assertEquals("en", read.lang);

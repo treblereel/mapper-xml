@@ -17,8 +17,6 @@
 package org.treblereel.gwt.xml.mapper.apt.processor.check;
 
 import com.google.auto.common.MoreElements;
-import jakarta.xml.bind.annotation.XmlAccessOrder;
-import jakarta.xml.bind.annotation.XmlAccessorOrder;
 import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlAttachmentRef;
@@ -103,18 +101,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
       if (!xmlType.factoryMethod().isEmpty()) {
         warn(context, type, "@XmlType(factoryMethod)" + IGNORED);
       }
-    }
-
-    boolean hasPropOrder =
-        xmlType != null && Arrays.stream(xmlType.propOrder()).anyMatch(p -> !p.isEmpty());
-    XmlAccessorOrder order = type.getAnnotation(XmlAccessorOrder.class);
-    Element orderOwner = type;
-    if (order == null) {
-      orderOwner = MoreElements.getPackage(type);
-      order = orderOwner.getAnnotation(XmlAccessorOrder.class);
-    }
-    if (order != null && order.value() == XmlAccessOrder.ALPHABETICAL && !hasPropOrder) {
-      warn(context, orderOwner, "@XmlAccessorOrder(ALPHABETICAL)" + IGNORED);
     }
   }
 

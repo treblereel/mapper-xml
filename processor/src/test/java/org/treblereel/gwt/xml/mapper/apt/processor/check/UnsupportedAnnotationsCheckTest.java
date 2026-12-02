@@ -133,7 +133,6 @@ public class UnsupportedAnnotationsCheckTest {
                 "}"));
     assertWarnings(
         warnings,
-        "@XmlAccessorOrder(ALPHABETICAL) is not supported by mapper-xml and is ignored",
         "@XmlType(factoryClass) is not supported by mapper-xml and is ignored",
         "@XmlType(factoryMethod) is not supported by mapper-xml and is ignored");
   }

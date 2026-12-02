@@ -19,6 +19,7 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
+import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 9/3/20 */
@@ -44,6 +45,38 @@ public class FailOnUnknownPropertiesTest extends GWTTestCase {
         mapper.read(
             XML,
             DefaultXMLDeserializationContext.builder().failOnUnknownProperties(false).build()));
+  }
+
+  public void testUnknownElementChildrenAreNotReadIntoParent() throws XMLStreamException {
+    String xml = "<Bean><unknown><value>LEAKED</value></unknown></Bean>";
+    assertEquals(new Bean(), mapper.read(xml, ignoreUnknown()));
+  }
+
+  public void testPropertiesAfterUnknownElementAreRead() throws XMLStreamException {
+    String xml =
+        "<Bean><unknown><value>LEAKED</value><deep><value>LEAKED</value></deep></unknown>"
+            + "<value>BEAN</value></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  public void testUnknownElementAfterPropertyDoesNotOverwriteIt() throws XMLStreamException {
+    String xml = "<Bean><value>BEAN</value><unknown><value>LEAKED</value></unknown></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  public void testEmptyUnknownElementIsSkipped() throws XMLStreamException {
+    String xml = "<Bean><unknown/><value>BEAN</value></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  private static XMLDeserializationContext ignoreUnknown() {
+    return DefaultXMLDeserializationContext.builder().failOnUnknownProperties(false).build();
   }
 
   @XMLMapper

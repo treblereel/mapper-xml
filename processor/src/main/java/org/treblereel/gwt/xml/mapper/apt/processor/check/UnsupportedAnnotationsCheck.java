@@ -25,7 +25,6 @@ import jakarta.xml.bind.annotation.XmlInlineBinaryData;
 import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlMimeType;
 import jakarta.xml.bind.annotation.XmlMixed;
-import jakarta.xml.bind.annotation.XmlTransient;
 import java.lang.annotation.Annotation;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -73,21 +72,12 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
 
   @Override
   public void check(TypeElement type, GenerationContext context) {
-    checkType(type, context);
     for (VariableElement field : context.getTypeUtils().getAllFieldsIn(type)) {
       checkField(field, context);
     }
     for (ExecutableElement method :
         ElementFilter.methodsIn(context.getProcessingEnv().getElementUtils().getAllMembers(type))) {
       checkMethod(method, context);
-    }
-  }
-
-  private void checkType(TypeElement type, GenerationContext context) {
-    // A @XmlTransient superclass is fine: its properties are mapped in the subclass, as the spec
-    // requires. Mapping the transient class itself is an error in JAXB, but here it is mapped.
-    if (type.getAnnotation(XmlTransient.class) != null) {
-      warn(context, type, "@XmlTransient on a mapped class" + IGNORED);
     }
   }
 

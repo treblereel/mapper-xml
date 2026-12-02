@@ -18,6 +18,8 @@ package org.treblereel.gwt.xml.mapper.apt.processor;
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAnyAttribute;
+import jakarta.xml.bind.annotation.XmlElementRefs;
+import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
@@ -36,6 +38,7 @@ import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
+import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
@@ -86,6 +89,11 @@ public class BeanProcessor {
   }
 
   private void processBean(TypeElement bean) {
+    if (bean.getAnnotation(XMLMapper.class) != null
+        && bean.getAnnotation(XmlTransient.class) != null) {
+      throw new GenerationException(
+          bean + " is @XmlTransient: as in JAXB, a @XmlTransient class is not mapped");
+    }
     if (!beans.contains(bean)) {
       beans.add(checkBean(bean));
       context.getTypeUtils().getAllFieldsIn(bean).forEach(this::processField);
@@ -97,7 +105,40 @@ public class BeanProcessor {
       // Ensure the serializer/deserializer is generated for the fields concrete type, considering
       // XmlElement and XmlElementRef types
       TypeMirror typeMirror = typeUtils.getTypeMirror(field).orElse(field.asType());
+      if (field.getAnnotation(XmlElements.class) == null
+          && field.getAnnotation(XmlElementRefs.class) == null) {
+        checkNotTransient(field, typeMirror);
+      }
       checkTypeAndAdd(typeMirror);
+    }
+  }
+
+  /**
+   * Rejects a property whose type, or item type, is a {@code @XmlTransient} class: as in JAXB, such
+   * a class is not mapped itself, only its subclasses are. The element choices of {@code
+   * XmlElements} and {@code XmlElementRefs} name concrete classes and are not checked.
+   */
+  private void checkNotTransient(VariableElement field, TypeMirror type) {
+    TypeMirror item = type;
+    if (item.getKind().equals(TypeKind.ARRAY)) {
+      item = ((ArrayType) item).getComponentType();
+    } else if (typeUtils.isCollection(item)
+        && !((DeclaredType) item).getTypeArguments().isEmpty()) {
+      item = ((DeclaredType) item).getTypeArguments().get(0);
+    }
+    if (item.getKind().equals(TypeKind.DECLARED)
+        && MoreTypes.asElement(item).getAnnotation(XmlTransient.class) != null) {
+      throw new GenerationException(
+          "The property ["
+              + field.getSimpleName()
+              + "] of ["
+              + field.getEnclosingElement()
+              + "] is of type "
+              + MoreTypes.asElement(item)
+              + ", but "
+              + MoreTypes.asElement(item)
+              + " is @XmlTransient: as in JAXB, a @XmlTransient class is not mapped, only its"
+              + " subclasses are");
     }
   }
 

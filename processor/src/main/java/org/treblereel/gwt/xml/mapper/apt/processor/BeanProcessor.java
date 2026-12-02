@@ -41,6 +41,7 @@ import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 import org.treblereel.gwt.xml.mapper.apt.generator.MapperGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.BeanCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.UnsupportedAnnotationsCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlValueBeanCheck;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
@@ -57,6 +58,7 @@ public class BeanProcessor {
       new HashSet<BeanCheck>() {
         {
           add(new XmlValueBeanCheck());
+          add(new UnsupportedAnnotationsCheck());
         }
       };
 

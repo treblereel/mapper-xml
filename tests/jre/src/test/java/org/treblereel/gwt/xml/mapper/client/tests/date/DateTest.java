@@ -46,12 +46,17 @@ public class DateTest {
 
   @Test
   public void testDatesAsTimestampsValue() throws XMLStreamException {
+    XMLSerializationContext timestamps =
+        DefaultXMLSerializationContext.builder().writeDatesAsTimestamps(true).build();
+    XMLDeserializationContext readTimestamps =
+        DefaultXMLDeserializationContext.builder().readDateAsTimestamp(true).build();
+
     DateBean dateBean = new DateBean();
     dateBean.setVal(new Date(1377543971773l));
     dateBean.setVal2(new Date(1377543971773l));
 
-    assertEquals(XML_TIMESTAMP, mapper.write(dateBean));
-    assertEquals(dateBean, mapper.read(mapper.write(dateBean)));
+    assertEquals(XML_TIMESTAMP, mapper.write(dateBean, timestamps));
+    assertEquals(dateBean, mapper.read(mapper.write(dateBean, timestamps), readTimestamps));
   }
 
   @Test
@@ -96,5 +101,47 @@ public class DateTest {
     assertEquals(
         dateBean,
         mapper.read(mapper.write(dateBean, serializationContext), deserializationContext));
+  }
+
+  @Test
+  public void testDatesAsISO8601ByDefault() throws XMLStreamException {
+    DateBean dateBean = new DateBean();
+    dateBean.setVal(new Date(1377543971773l));
+    dateBean.setVal2(new Date(1377543971773l));
+
+    assertEquals(XML_ISO, mapper.write(dateBean));
+    assertEquals(dateBean, mapper.read(XML_ISO));
+    // dates written as timestamps are still read
+    assertEquals(dateBean, mapper.read(XML_TIMESTAMP));
+  }
+
+  @Test
+  public void testMillisecondsAreAlwaysWritten() throws XMLStreamException {
+    DateBean dateBean = new DateBean();
+    dateBean.setVal(new Date(1377543971000l));
+
+    assertEquals(
+        "<?xml version='1.0' encoding='UTF-8'?><dateBean><val>2013-08-26T19:06:11.000Z</val></dateBean>",
+        mapper.write(dateBean));
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  public void testDateTimeWithoutTimezoneIsLocal() throws XMLStreamException {
+    // a value without a timezone is local time, as in Jakarta XML Binding
+    Date dateTime = new Date(113, 7, 26, 19, 6, 11);
+    dateTime.setTime(dateTime.getTime() + 773);
+    assertEquals(
+        dateTime,
+        mapper
+            .read(
+                "<?xml version='1.0' encoding='UTF-8'?><dateBean><val>2013-08-26T19:06:11.773</val></dateBean>")
+            .getVal());
+    assertEquals(
+        new Date(113, 7, 26),
+        mapper
+            .read(
+                "<?xml version='1.0' encoding='UTF-8'?><dateBean><val>2013-08-26</val></dateBean>")
+            .getVal());
   }
 }

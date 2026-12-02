@@ -1,0 +1,71 @@
+/*
+ * Copyright © 2026 Treblereel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.treblereel.gwt.xml.mapper.api.ser;
+
+import java.math.BigDecimal;
+import java.util.Collection;
+import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
+import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
+import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
+import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
+
+/**
+ * Serializes a collection of simple values annotated with {@code @XmlList} as a single
+ * whitespace-separated value: the text of one element, an attribute or the {@code @XmlValue} of the
+ * bean. Null items are left out.
+ *
+ * @param <T> the item type
+ */
+public class XmlListXMLSerializer<T> extends XMLSerializer<Collection<T>> {
+
+  private XmlListXMLSerializer() {}
+
+  public static <T> XmlListXMLSerializer<T> getInstance() {
+    return new XmlListXMLSerializer<>();
+  }
+
+  @Override
+  protected void doSerialize(
+      XMLWriter writer,
+      Collection<T> value,
+      XMLSerializationContext ctx,
+      XMLSerializerParameters params)
+      throws XMLStreamException {
+    String list = join(value);
+    if (isAttribute) {
+      writeAttribute(writer, list);
+    } else {
+      writeValue(writer, list);
+    }
+  }
+
+  static String join(Collection<?> values) {
+    StringBuilder result = new StringBuilder();
+    for (Object item : values) {
+      if (item == null) {
+        continue;
+      }
+      if (result.length() > 0) {
+        result.append(' ');
+      }
+      result.append(
+          item instanceof BigDecimal ? ((BigDecimal) item).toPlainString() : String.valueOf(item));
+    }
+    return result.toString();
+  }
+}

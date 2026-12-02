@@ -16,6 +16,7 @@
 package org.treblereel.gwt.xml.mapper.apt.definition;
 
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,6 +39,10 @@ public class FieldDefinitionFactory {
   }
 
   FieldDefinition getFieldDefinition(PropertyDefinition propertyDefinition) {
+    if (propertyDefinition.getProperty().getAnnotation(XmlList.class) != null
+        && XmlListSupport.isSupported(propertyDefinition.getBean(), context)) {
+      return new XmlListFieldDefinition(propertyDefinition.getBean(), context);
+    }
     boolean isArray = context.getTypeUtils().isIterable(propertyDefinition.getBean());
 
     if (propertyDefinition.hasXmlJavaTypeAdapter() && !isArray) {

@@ -22,6 +22,7 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
+import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 9/3/20 */
@@ -44,6 +45,42 @@ public class FailOnUnknownPropertiesTest {
         mapper.read(
             XML,
             DefaultXMLDeserializationContext.builder().failOnUnknownProperties(false).build()));
+  }
+
+  @Test
+  public void testUnknownElementChildrenAreNotReadIntoParent() throws XMLStreamException {
+    String xml = "<Bean><unknown><value>LEAKED</value></unknown></Bean>";
+    assertEquals(new Bean(), mapper.read(xml, ignoreUnknown()));
+  }
+
+  @Test
+  public void testPropertiesAfterUnknownElementAreRead() throws XMLStreamException {
+    String xml =
+        "<Bean><unknown><value>LEAKED</value><deep><value>LEAKED</value></deep></unknown>"
+            + "<value>BEAN</value></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  @Test
+  public void testUnknownElementAfterPropertyDoesNotOverwriteIt() throws XMLStreamException {
+    String xml = "<Bean><value>BEAN</value><unknown><value>LEAKED</value></unknown></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  @Test
+  public void testEmptyUnknownElementIsSkipped() throws XMLStreamException {
+    String xml = "<Bean><unknown/><value>BEAN</value></Bean>";
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  private static XMLDeserializationContext ignoreUnknown() {
+    return DefaultXMLDeserializationContext.builder().failOnUnknownProperties(false).build();
   }
 
   @XMLMapper

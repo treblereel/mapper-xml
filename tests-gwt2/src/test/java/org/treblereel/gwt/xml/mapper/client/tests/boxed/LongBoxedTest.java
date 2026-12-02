@@ -28,17 +28,17 @@ public class LongBoxedTest extends GWTTestCase {
     return "org.treblereel.gwt.xml.mapper.MapperTest";
   }
 
-  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><LongType/>";
+  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><longType/>";
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value/></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value/></longType>";
   private static final String XML_TAG_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value></value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value></value></longType>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>0</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>0</value></longType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>17222</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>17222</value></longType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>-17222</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>-17222</value></longType>";
 
   private LongBoxedTest_LongType_XMLMapperImpl mapper =
       LongBoxedTest_LongType_XMLMapperImpl.INSTANCE;

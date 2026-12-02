@@ -161,7 +161,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
               .iterateOverBean(
                   reader,
                   (reader1, propertyName, ctx1, bean) -> {
-                    if (!propertyName.getLocalPart().equals(getRootNodeName())) {
+                    // a child element may have the same name as the bean element; only the
+                    // bean element itself, handed over when text follows it, is skipped
+                    if (reader1.peek() == XMLStreamConstants.START_ELEMENT
+                        || !propertyName.getLocalPart().equals(getRootNodeName())) {
                       BeanPropertyDeserializer<T, ?> property =
                           getPropertyDeserializer(propertyName.getLocalPart(), ctx1);
                       if (property != null && isNil(reader1)) {

@@ -35,7 +35,7 @@ public class InheritanceOrderTest {
     puppy.breed = "Beagle";
     puppy.age = 1;
 
-    String xml = PROLOG + "<Puppy><name>Rex</name><breed>Beagle</breed><age>1</age></Puppy>";
+    String xml = PROLOG + "<puppy><name>Rex</name><breed>Beagle</breed><age>1</age></puppy>";
     assertEquals(xml, Puppy_XMLMapperImpl.INSTANCE.write(puppy));
     assertEquals(xml, Puppy_XMLMapperImpl.INSTANCE.write(Puppy_XMLMapperImpl.INSTANCE.read(xml)));
   }
@@ -46,7 +46,7 @@ public class InheritanceOrderTest {
     tagged.label = "L";
     tagged.tag = "T";
 
-    String xml = PROLOG + "<Tagged><label>L</label><tag>T</tag></Tagged>";
+    String xml = PROLOG + "<tagged><label>L</label><tag>T</tag></tagged>";
     assertEquals(xml, Tagged_XMLMapperImpl.INSTANCE.write(tagged));
     assertEquals(xml, Tagged_XMLMapperImpl.INSTANCE.write(Tagged_XMLMapperImpl.INSTANCE.read(xml)));
   }
@@ -59,7 +59,7 @@ public class InheritanceOrderTest {
     dog.owner = "Ann";
 
     String xml =
-        PROLOG + "<OrderedDog><owner>Ann</owner><breed>Beagle</breed><name>Rex</name></OrderedDog>";
+        PROLOG + "<orderedDog><owner>Ann</owner><breed>Beagle</breed><name>Rex</name></orderedDog>";
     assertEquals(xml, OrderedDog_XMLMapperImpl.INSTANCE.write(dog));
   }
 }

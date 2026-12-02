@@ -32,8 +32,8 @@ public class UnqualifiedTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Outer xmlns=\"urn:outer\"><title>T</title>"
-          + "<inner><name xmlns=\"\">N</name></inner></Outer>";
+      "<?xml version='1.0' encoding='UTF-8'?><outer xmlns=\"urn:outer\"><title>T</title>"
+          + "<inner><name xmlns=\"\">N</name></inner></outer>";
 
   public void testWriteAndRead() throws XMLStreamException {
     Outer outer = new Outer();

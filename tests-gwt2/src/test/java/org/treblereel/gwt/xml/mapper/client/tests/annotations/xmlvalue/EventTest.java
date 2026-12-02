@@ -29,7 +29,7 @@ public class EventTest extends GWTTestCase {
 
   private static final Event_XMLMapperImpl mapper = Event_XMLMapperImpl.INSTANCE;
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Event type=\"setType\" gender=\"setGender\">setDescription</Event>";
+      "<?xml version='1.0' encoding='UTF-8'?><event type=\"setType\" gender=\"setGender\">setDescription</event>";
 
   public void testSerializeValue() throws XMLStreamException {
     Event test = new Event();

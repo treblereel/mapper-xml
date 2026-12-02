@@ -29,10 +29,10 @@ public class DoubleArray2dTest extends GWTTestCase {
   private final DoubleArray2d test = new DoubleArray2d();
   private final DoubleArray2d_XMLMapperImpl mapper = DoubleArray2d_XMLMapperImpl.INSTANCE;
   private final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleArray2d><array><array>1.0</array><array>2.0</array><array>3.0</array><array>4.0</array><array>5.0</array><array>6.0</array></array></DoubleArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleArray2D><array><array>1.0</array><array>2.0</array><array>3.0</array><array>4.0</array><array>5.0</array><array>6.0</array></array></doubleArray2D>";
 
   private final String XML2 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleArray2d><array><array>1.0</array><array>2.0</array><array>3.0</array><array>4.0</array><array>5.0</array><array>6.0</array></array><array2><array2>1.0</array2><array2>2.0</array2><array2>3.0</array2><array2>4.0</array2><array2>5.0</array2><array2>6.0</array2></array2></DoubleArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleArray2D><array><array>1.0</array><array>2.0</array><array>3.0</array><array>4.0</array><array>5.0</array><array>6.0</array></array><array2><array2>1.0</array2><array2>2.0</array2><array2>3.0</array2><array2>4.0</array2><array2>5.0</array2><array2>6.0</array2></array2></doubleArray2D>";
 
   public void testDeserializeValue() throws XMLStreamException {
     double[][] arrays = new double[][] {{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}};

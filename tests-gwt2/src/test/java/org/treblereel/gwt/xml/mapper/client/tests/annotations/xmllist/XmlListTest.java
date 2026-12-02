@@ -44,8 +44,8 @@ public class XmlListTest extends GWTTestCase {
 
     assertEquals(
         PROLOG
-            + "<Sample tags=\"a b\"><numbers>1 2 3</numbers><doubles>1.5 2.25</doubles>"
-            + "<amounts>1000 0.5</amounts></Sample>",
+            + "<sample tags=\"a b\"><numbers>1 2 3</numbers><doubles>1.5 2.25</doubles>"
+            + "<amounts>1000 0.5</amounts></sample>",
         mapper.write(sample));
   }
 
@@ -53,8 +53,8 @@ public class XmlListTest extends GWTTestCase {
     Sample sample =
         mapper.read(
             PROLOG
-                + "<Sample tags=\"  a   b \"><numbers> 1\n 2\t3 </numbers>"
-                + "<doubles>1.5 2.25</doubles><amounts>1000 0.5</amounts></Sample>");
+                + "<sample tags=\"  a   b \"><numbers> 1\n 2\t3 </numbers>"
+                + "<doubles>1.5 2.25</doubles><amounts>1000 0.5</amounts></sample>");
 
     assertEquals(new LinkedHashSet<>(Arrays.asList("a", "b")), sample.tags);
     assertEquals(Arrays.asList(1, 2, 3), sample.numbers);
@@ -63,7 +63,7 @@ public class XmlListTest extends GWTTestCase {
   }
 
   public void testReadEmptyAndMissing() throws XMLStreamException {
-    Sample sample = mapper.read(PROLOG + "<Sample><numbers></numbers></Sample>");
+    Sample sample = mapper.read(PROLOG + "<sample><numbers></numbers></sample>");
 
     assertEquals(new ArrayList<Integer>(), sample.numbers);
     assertNull(sample.doubles);
@@ -73,7 +73,7 @@ public class XmlListTest extends GWTTestCase {
   public void testXmlValue() throws XMLStreamException {
     Values values = new Values();
     values.values = Arrays.asList(7L, 8L);
-    String xml = PROLOG + "<Values>7 8</Values>";
+    String xml = PROLOG + "<values>7 8</values>";
 
     assertEquals(xml, Values_XMLMapperImpl.INSTANCE.write(values));
     assertEquals(Arrays.asList(7L, 8L), Values_XMLMapperImpl.INSTANCE.read(xml).values);

@@ -30,7 +30,7 @@ import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.StringMap_XML
 public class StringMapTest {
 
   private final String xml =
-      "<?xml version='1.0' encoding='UTF-8'?><StringMap><map><entry><key>key1</key><value>value1</value></entry><entry><key>key2</key><value>value2</value></entry><entry><key>key3</key><value>value3</value></entry></map><checkNewLine>one more line</checkNewLine></StringMap>";
+      "<?xml version='1.0' encoding='UTF-8'?><stringMap><map><entry><key>key1</key><value>value1</value></entry><entry><key>key2</key><value>value2</value></entry><entry><key>key3</key><value>value3</value></entry></map><checkNewLine>one more line</checkNewLine></stringMap>";
   StringMap_XMLMapperImpl mapper = StringMap_XMLMapperImpl.INSTANCE;
 
   @Test

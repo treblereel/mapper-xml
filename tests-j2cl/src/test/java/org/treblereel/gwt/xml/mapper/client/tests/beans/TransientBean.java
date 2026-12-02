@@ -23,7 +23,7 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class TransientBean {
 
   public static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><TransientBean><saveMe>YEAP</saveMe></TransientBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><transientBean><saveMe>YEAP</saveMe></transientBean>";
 
   private transient String dontSaveMe;
   @XmlTransient private String dontSaveMeToo;

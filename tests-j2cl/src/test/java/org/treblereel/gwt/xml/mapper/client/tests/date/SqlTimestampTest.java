@@ -32,18 +32,18 @@ public class SqlTimestampTest {
     assertEquals(
         new Timestamp(0),
         TimestampBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><TimestampBean><val/></TimestampBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><timestampBean><val/></timestampBean>")
             .getVal());
     assertEquals(
         new Timestamp(0),
         TimestampBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><TimestampBean><val/></TimestampBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><timestampBean><val/></timestampBean>")
             .getVal());
     assertEquals(
         new Timestamp(1377543971773l),
         TimestampBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><TimestampBean><val>1377543971773</val></TimestampBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><timestampBean><val>1377543971773</val></timestampBean>")
             .getVal());
   }
 }

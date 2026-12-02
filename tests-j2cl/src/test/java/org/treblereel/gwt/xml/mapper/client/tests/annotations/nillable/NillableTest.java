@@ -36,7 +36,7 @@ public class NillableTest {
   public void testWriteNilForNillableNulls() throws XMLStreamException {
     String xml =
         PROLOG
-            + "<Person><count>0</count>"
+            + "<person><count>0</count>"
             + "<middleName "
             + XSI
             + " xsi:nil=\"true\"/>"
@@ -46,7 +46,7 @@ public class NillableTest {
             + "<address "
             + XSI
             + " xsi:nil=\"true\"/>"
-            + "</Person>";
+            + "</person>";
     assertEquals(xml, mapper.write(new Person()));
   }
 
@@ -62,8 +62,8 @@ public class NillableTest {
 
     String xml =
         PROLOG
-            + "<Person><count>2</count><middleName>J</middleName><age>40</age>"
-            + "<address><city>Oslo</city></address><nick>jj</nick></Person>";
+            + "<person><count>2</count><middleName>J</middleName><age>40</age>"
+            + "<address><city>Oslo</city></address><nick>jj</nick></person>";
     assertEquals(xml, mapper.write(person));
   }
 
@@ -71,12 +71,12 @@ public class NillableTest {
   public void testReadNilAsNull() throws XMLStreamException {
     String xml =
         PROLOG
-            + "<Person "
+            + "<person "
             + XSI
             + "><count xsi:nil=\"true\"/>"
             + "<middleName xsi:nil=\"true\"/><age xsi:nil=\"true\"/>"
             + "<address xsi:nil=\"true\"><city>ignored</city></address>"
-            + "<nick xsi:nil=\"true\"/></Person>";
+            + "<nick xsi:nil=\"true\"/></person>";
     Person person = mapper.read(xml);
     assertEquals(0, person.count);
     assertNull(person.middleName);
@@ -89,10 +89,10 @@ public class NillableTest {
   public void testReadPropertiesAfterNil() throws XMLStreamException {
     String xml =
         PROLOG
-            + "<Person><middleName "
+            + "<person><middleName "
             + XSI
             + " xsi:nil=\"true\"/><age>7</age>"
-            + "<nick>n</nick></Person>";
+            + "<nick>n</nick></person>";
     Person person = mapper.read(xml);
     assertNull(person.middleName);
     assertEquals(Integer.valueOf(7), person.age);

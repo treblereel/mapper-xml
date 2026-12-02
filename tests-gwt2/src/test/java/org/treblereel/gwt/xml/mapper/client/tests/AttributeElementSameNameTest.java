@@ -35,19 +35,19 @@ public class AttributeElementSameNameTest extends GWTTestCase {
       AttributeElementSameNameTest_Dup_XMLMapperImpl.INSTANCE;
 
   public void testReadAttributeAndElement() throws XMLStreamException {
-    Dup dup = mapper.read("<Dup id=\"A\"><id>E</id></Dup>");
+    Dup dup = mapper.read("<dup id=\"A\"><id>E</id></dup>");
     assertEquals("A", dup.attrId);
     assertEquals("E", dup.elemId);
   }
 
   public void testReadElementOnly() throws XMLStreamException {
-    Dup dup = mapper.read("<Dup><id>E</id></Dup>");
+    Dup dup = mapper.read("<dup><id>E</id></dup>");
     assertNull(dup.attrId);
     assertEquals("E", dup.elemId);
   }
 
   public void testReadAttributeOnly() throws XMLStreamException {
-    Dup dup = mapper.read("<Dup id=\"A\"/>");
+    Dup dup = mapper.read("<dup id=\"A\"/>");
     assertEquals("A", dup.attrId);
     assertNull(dup.elemId);
   }

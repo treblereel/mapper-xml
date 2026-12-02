@@ -27,7 +27,7 @@ public class MultiplePackageAdaptersTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Thermometer><celsius>21</celsius><kelvin>294</kelvin></Thermometer>";
+      "<?xml version='1.0' encoding='UTF-8'?><thermometer><celsius>21</celsius><kelvin>294</kelvin></thermometer>";
 
   Thermometer_XMLMapperImpl mapper = Thermometer_XMLMapperImpl.INSTANCE;
 

@@ -32,18 +32,18 @@ public class SqlDateTest {
     assertEquals(
         new Date(0),
         SQLDateBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><SQLDateBean><val/></SQLDateBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><sqlDateBean><val/></sqlDateBean>")
             .getVal());
     assertEquals(
         new Date(0),
         SQLDateBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><SQLDateBean><val/></SQLDateBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><sqlDateBean><val/></sqlDateBean>")
             .getVal());
     assertEquals(
         new Date(1377543971773l),
         SQLDateBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><SQLDateBean><val>1377543971773</val></SQLDateBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><sqlDateBean><val>1377543971773</val></sqlDateBean>")
             .getVal());
   }
 }

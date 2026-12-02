@@ -36,7 +36,12 @@ import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAccessType;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.lang.model.element.TypeElement;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
@@ -232,16 +237,21 @@ public class DeserializerGenerator extends AbstractGenerator {
   private void addAliasToMap(BlockStmt body, PropertyDefinition field) {
     if (field.hasXmlSeeAlso()) {
 
-      for (TypeElement typeElement : field.getXmlSeeAlso()) {
+      Set<String> names = new LinkedHashSet<>();
+      List<TypeElement> types = new ArrayList<>(Arrays.asList(field.getXmlSeeAlso()));
+      types.add(field.asTypeElement());
+      for (TypeElement typeElement : types) {
+        BeanDefinition definition = context.getBeanDefinition(typeElement.asType());
+        names.add(definition.getXmlRootElement());
+        // the names of documents written before the JAXB naming rules
+        names.addAll(definition.getLegacyNames());
+      }
+      for (String name : names) {
         body.addStatement(
             new MethodCallExpr(new NameExpr("map"), "put")
-                .addArgument(new StringLiteralExpr(typeElement.getSimpleName().toString()))
+                .addArgument(new StringLiteralExpr(name))
                 .addArgument(field.getPropertyName()));
       }
-      body.addStatement(
-          new MethodCallExpr(new NameExpr("map"), "put")
-              .addArgument(new StringLiteralExpr(field.asTypeElement().getSimpleName().toString()))
-              .addArgument(field.getPropertyName()));
     } else if (field.isElementChoice()) {
       for (String typeElement : field.getElementChoices().keySet()) {
         body.addStatement(

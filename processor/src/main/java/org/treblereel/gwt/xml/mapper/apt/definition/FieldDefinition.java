@@ -39,6 +39,7 @@ import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 import javax.lang.model.element.TypeElement;
@@ -97,7 +98,16 @@ public abstract class FieldDefinition extends Definition {
     method.setName("apply");
     method.setType(new ClassOrInterfaceType().setName(XMLDeserializer.class.getSimpleName()));
     method.addParameter("String", "value");
-    for (Map.Entry<String, TypeMirror> typeElement : maybePolymorphicType.value.entrySet()) {
+    Map<String, TypeMirror> choices = new LinkedHashMap<>(maybePolymorphicType.value);
+    if (maybePolymorphicType.key.equals(XmlSeeAlso.class)) {
+      // documents written before the JAXB naming rules used the class or root element name
+      for (TypeMirror choice : maybePolymorphicType.value.values()) {
+        for (String legacy : context.getBeanDefinition(choice).getLegacyNames()) {
+          choices.putIfAbsent(legacy, choice);
+        }
+      }
+    }
+    for (Map.Entry<String, TypeMirror> typeElement : choices.entrySet()) {
       method
           .getBody()
           .ifPresent(
@@ -187,7 +197,7 @@ public abstract class FieldDefinition extends Definition {
         Map<String, TypeMirror> result = new HashMap<>();
         for (TypeElement typeElement : getXmlSeeAlso(xmlSeeAlso)) {
           result.put(
-              context.getBeanDefinition(typeElement.asType()).getXmlRootElement(),
+              context.getBeanDefinition(typeElement.asType()).getXmlTypeName(),
               typeElement.asType());
         }
 

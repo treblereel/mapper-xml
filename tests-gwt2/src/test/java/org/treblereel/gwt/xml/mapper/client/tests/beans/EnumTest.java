@@ -33,14 +33,14 @@ public class EnumTest extends GWTTestCase {
     assertEquals(
         EnumBean.Enums.ONE,
         mapper
-            .read("<?xml version='1.0' encoding='UTF-8'?><EnumBean><val>1</val></EnumBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><enumBean><val>1</val></enumBean>")
             .getVal());
     assertEquals(
         null,
         mapper
             .INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><EnumBean><val>UNKNOWN</val></EnumBean>",
+                "<?xml version='1.0' encoding='UTF-8'?><enumBean><val>UNKNOWN</val></enumBean>",
                 DefaultXMLDeserializationContext.builder()
                     .readUnknownEnumValuesAsNull(true)
                     .build())
@@ -51,19 +51,19 @@ public class EnumTest extends GWTTestCase {
     EnumBean test = new EnumBean();
     test.setVal(EnumBean.Enums.ONE);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><EnumBean><val>1</val></EnumBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><enumBean><val>1</val></enumBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
 
     test.setVal(EnumBean.Enums.TWO);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><EnumBean><val>TWO</val></EnumBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><enumBean><val>TWO</val></enumBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
 
     test.setVal(EnumBean.Enums.THREE);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><EnumBean><val>_three</val></EnumBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><enumBean><val>_three</val></enumBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

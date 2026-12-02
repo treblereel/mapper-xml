@@ -29,11 +29,11 @@ public class XmlElementsTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Drawing>"
+      "<?xml version='1.0' encoding='UTF-8'?><drawing>"
           + "<square xmlns=\"urn:sq\"><side xmlns=\"\">1</side></square>"
           + "<c><radius>2</radius></c>"
           + "<s xmlns=\"urn:sq\"><side xmlns=\"\">3</side></s>"
-          + "</Drawing>";
+          + "</drawing>";
 
   public void testWrite() throws XMLStreamException {
     Drawing drawing = new Drawing();

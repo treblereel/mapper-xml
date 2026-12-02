@@ -45,6 +45,8 @@ public class JsNativeXMLWriter implements XMLWriter {
   private Deque<Node> stack = new ArrayDeque<>();
   /** The default namespace in scope for each open element, innermost first. */
   private final Deque<String> defaultNamespaces = new ArrayDeque<>();
+  /** For each open element, innermost first, whether it has a child element yet. */
+  private final Deque<Boolean> childElements = new ArrayDeque<>();
 
   private Map<String, String> namespacePrefixes = new HashMap<>();
 
@@ -253,6 +255,7 @@ public class JsNativeXMLWriter implements XMLWriter {
    */
   protected void enterElement(String defaultNamespace) {
     defaultNamespaces.push(defaultNamespace != null ? defaultNamespace : inScopeDefaultNamespace());
+    childElements.push(Boolean.FALSE);
   }
 
   /** Records that the innermost element was ended. */
@@ -260,6 +263,51 @@ public class JsNativeXMLWriter implements XMLWriter {
     if (!defaultNamespaces.isEmpty()) {
       defaultNamespaces.pop();
     }
+    if (!childElements.isEmpty()) {
+      childElements.pop();
+    }
+  }
+
+  /** @return true if the output is indented */
+  protected boolean isPrettyPrint() {
+    return indent != null;
+  }
+
+  /**
+   * Returns the whitespace to write before an element is started, and records that the innermost
+   * open element has a child element.
+   *
+   * @return a line break and the indentation of the new element, or null if pretty print is off or
+   *     the element is the root
+   */
+  protected String whitespaceBeforeChild() {
+    if (indent == null || childElements.isEmpty()) {
+      return null;
+    }
+    childElements.pop();
+    childElements.push(Boolean.TRUE);
+    return lineBreak(childElements.size());
+  }
+
+  /**
+   * Returns the whitespace to write before the innermost element is ended: its end tag goes on a
+   * line of its own only if it has child elements.
+   *
+   * @return a line break and the indentation of the element, or null
+   */
+  protected String whitespaceBeforeEnd() {
+    if (indent == null || childElements.isEmpty() || !childElements.peek()) {
+      return null;
+    }
+    return lineBreak(childElements.size() - 1);
+  }
+
+  private String lineBreak(int depth) {
+    StringBuilder result = new StringBuilder("\n");
+    for (int i = 0; i < depth; i++) {
+      result.append(indent);
+    }
+    return result.toString();
   }
 
   /** Records that the innermost element declares a default namespace. */

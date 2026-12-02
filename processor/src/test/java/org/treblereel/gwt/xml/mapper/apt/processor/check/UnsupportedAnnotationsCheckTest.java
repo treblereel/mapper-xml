@@ -149,13 +149,54 @@ public class UnsupportedAnnotationsCheckTest {
   }
 
   @Test
-  public void testWarnsOnMappedTransientClass() throws IOException {
-    List<String> warnings =
-        compile(
+  public void testPropertyOfTransientTypeFails() throws IOException {
+    // as in JAXB, a @XmlTransient class is not mapped: only its subclasses are
+    String failure =
+        failure(
             source("p.Base", "@XmlTransient public class Base {", "  public String base;", "}"),
             source("p.Bean", "@XMLMapper public class Bean {", "  public Base base;", "}"));
-    assertWarnings(
-        warnings, "@XmlTransient on a mapped class is not supported by mapper-xml and is ignored");
+    assertTrue(failure, failure.contains("p.Base is @XmlTransient"));
+  }
+
+  @Test
+  public void testCollectionOfTransientTypeFails() throws IOException {
+    String failure =
+        failure(
+            source("p.Base", "@XmlTransient public class Base {", "  public String base;", "}"),
+            source("p.Bean", "@XMLMapper public class Bean {", "  public List<Base> bases;", "}"));
+    assertTrue(failure, failure.contains("p.Base is @XmlTransient"));
+  }
+
+  @Test
+  public void testTransientMapperFails() throws IOException {
+    String failure =
+        failure(
+            source(
+                "p.Bean",
+                "@XMLMapper @XmlTransient public class Bean {",
+                "  public String v;",
+                "}"));
+    assertTrue(failure, failure.contains("p.Bean is @XmlTransient"));
+  }
+
+  @Test
+  public void testElementChoiceOfTransientTypeIsAccepted() throws IOException {
+    // the element choices name concrete classes: the declared type is never mapped itself
+    List<String> warnings =
+        compile(
+            source(
+                "p.Base",
+                "@XmlTransient public abstract class Base {",
+                "  public String base;",
+                "}"),
+            source("p.Sub", "public class Sub extends Base {", "  public String own;", "}"),
+            source(
+                "p.Bean",
+                "@XMLMapper public class Bean {",
+                "  @XmlElements({@XmlElement(name = \"sub\", type = Sub.class)})",
+                "  public Base base;",
+                "}"));
+    assertEquals(Collections.emptyList(), warnings);
   }
 
   @Test

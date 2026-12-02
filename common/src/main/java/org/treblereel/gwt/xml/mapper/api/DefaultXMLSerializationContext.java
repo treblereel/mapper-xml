@@ -420,12 +420,25 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     }
 
     /**
-     * Sets the string written for each level of indentation when pretty print is on.
+     * Sets the string written for each level of indentation when pretty print is on. It may hold
+     * only spaces and tabs: anything else would be added as text to the document.
      *
      * @param indent the indentation, two spaces by default
      * @return the builder
+     * @throws IllegalArgumentException if the indentation is null or holds anything but spaces and
+     *     tabs
      */
     public Builder indent(String indent) {
+      if (indent == null) {
+        throw new IllegalArgumentException("The indentation must not be null");
+      }
+      for (int i = 0; i < indent.length(); i++) {
+        char c = indent.charAt(i);
+        if (c != ' ' && c != '\t') {
+          throw new IllegalArgumentException(
+              "The indentation may hold only spaces and tabs, but was [" + indent + "]");
+        }
+      }
       this.indent = indent;
       return this;
     }

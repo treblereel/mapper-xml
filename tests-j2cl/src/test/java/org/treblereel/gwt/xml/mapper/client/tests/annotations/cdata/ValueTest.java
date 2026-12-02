@@ -35,7 +35,7 @@ public class ValueTest {
     test.setValue("VALUE");
 
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><Value xmlns=\"http://www.example.org/package\" id=\"_id\"><![CDATA[VALUE]]></Value>",
+        "<?xml version='1.0' encoding='UTF-8'?><value xmlns=\"http://www.example.org/package\" id=\"_id\"><![CDATA[VALUE]]></value>",
         mapper.write(test));
 
     assertEquals(test, mapper.read(mapper.write(test)));

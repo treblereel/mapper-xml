@@ -28,15 +28,15 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class DoubleTest {
 
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value/></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value/></doubleType>";
   private static final String XML_TAG_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value></value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value></value></doubleType>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value>0.0</value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value>0.0</value></doubleType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value>17222.0</value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value>17222.0</value></doubleType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value>-17222.0</value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value>-17222.0</value></doubleType>";
 
   private DoubleTest_DoubleType_XMLMapperImpl mapper = DoubleTest_DoubleType_XMLMapperImpl.INSTANCE;
 

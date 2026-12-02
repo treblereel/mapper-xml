@@ -28,13 +28,13 @@ public class IntegerBoxedTest extends GWTTestCase {
     return "org.treblereel.gwt.xml.mapper.MapperTest";
   }
 
-  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><IntType/>";
+  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><intType/>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>0</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>0</value></intType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>17222</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>17222</value></intType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>-17222</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>-17222</value></intType>";
 
   private IntegerBoxedTest_IntType_XMLMapperImpl mapper =
       IntegerBoxedTest_IntType_XMLMapperImpl.INSTANCE;

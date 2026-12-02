@@ -38,7 +38,7 @@ public class WrapperTest extends GWTTestCase {
 
   public void testDeserializeValue() throws XMLStreamException {
     String XML =
-        "<?xml version='1.0' encoding='UTF-8'?><my-foo><ZZZ><stuff><name>AAAA</name></stuff><stuff><name>BBBB</name></stuff><stuff><name>CCCC</name></stuff></ZZZ><wrapper><stuff2><name>AAAA</name></stuff2><stuff2><name>BBBB</name></stuff2><stuff2><name>CCCC</name></stuff2></wrapper><wrapper2><stuff3><name>AAAA</name></stuff3><stuff3><name>BBBB</name></stuff3><stuff3><name>CCCC</name></stuff3></wrapper2><wrapper_root><Root xmlns=\"ololo.org\"><test xmlns=\"\">ROOT</test></Root></wrapper_root></my-foo>";
+        "<?xml version='1.0' encoding='UTF-8'?><my-foo><ZZZ><stuff><name>AAAA</name></stuff><stuff><name>BBBB</name></stuff><stuff><name>CCCC</name></stuff></ZZZ><wrapper><stuff2><name>AAAA</name></stuff2><stuff2><name>BBBB</name></stuff2><stuff2><name>CCCC</name></stuff2></wrapper><wrapper2><stuff3><name>AAAA</name></stuff3><stuff3><name>BBBB</name></stuff3><stuff3><name>CCCC</name></stuff3></wrapper2><wrapper_root><root xmlns=\"ololo.org\"><test xmlns=\"\">ROOT</test></root></wrapper_root></my-foo>";
     Foo test = new Foo();
     test.setRoot(new Root("ROOT"));
 

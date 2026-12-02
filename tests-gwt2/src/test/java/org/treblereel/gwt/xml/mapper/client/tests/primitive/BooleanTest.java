@@ -29,9 +29,9 @@ public class BooleanTest extends GWTTestCase {
   }
 
   private static final String XML_TRUE =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>true</check></BooleanBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>true</check></booleanBean>";
   private static final String XML_FALSE =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>false</check></BooleanBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>false</check></booleanBean>";
 
   private BooleanBean_XMLMapperImpl mapper = BooleanBean_XMLMapperImpl.INSTANCE;
 
@@ -52,12 +52,12 @@ public class BooleanTest extends GWTTestCase {
     BooleanBean test = new BooleanBean();
     test.setCheck(true);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>true</check></BooleanBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>true</check></booleanBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
     test.setCheck(false);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>false</check></BooleanBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>false</check></booleanBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

@@ -40,14 +40,14 @@ public class EncodingTest {
   @Test
   public void testNonAsciiWithUtf8Declaration() throws XMLStreamException {
     String xml =
-        "<?xml version='1.0' encoding='UTF-8'?><Text><value>" + CYRILLIC + "</value></Text>";
+        "<?xml version='1.0' encoding='UTF-8'?><text><value>" + CYRILLIC + "</value></text>";
     assertEquals(CYRILLIC, mapper.read(xml).value);
   }
 
   @Test
   public void testNonAsciiWithNonUtf8Declaration() throws XMLStreamException {
     String xml =
-        "<?xml version='1.0' encoding='ISO-8859-1'?><Text><value>" + LATIN + "</value></Text>";
+        "<?xml version='1.0' encoding='ISO-8859-1'?><text><value>" + LATIN + "</value></text>";
     assertEquals(LATIN, mapper.read(xml).value);
   }
 

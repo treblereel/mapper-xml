@@ -40,7 +40,7 @@ public class IfaceBeanTest extends GWTTestCase {
 
     String userXml = userMapper.write(user);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><User><user>test</user><_Address1><address>iAddress</address></_Address1></User>",
+        "<?xml version='1.0' encoding='UTF-8'?><user><user>test</user><_Address1><address>iAddress</address></_Address1></user>",
         userXml);
     assertEquals(user, userMapper.read(userXml));
   }

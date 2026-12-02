@@ -35,7 +35,7 @@ public class CharacterTest extends GWTTestCase {
         'e',
         CharacterBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><CharacterBean><charVal>e</charVal></CharacterBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><characterBean><charVal>e</charVal></characterBean>")
             .getCharVal());
   }
 
@@ -43,7 +43,7 @@ public class CharacterTest extends GWTTestCase {
     CharacterBean test = new CharacterBean();
     test.setCharVal('c');
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><CharacterBean><charVal>c</charVal></CharacterBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><characterBean><charVal>c</charVal></characterBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

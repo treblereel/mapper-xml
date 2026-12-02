@@ -35,7 +35,7 @@ public class TextContentTest {
 
   @Test
   public void testCDataWithWhitespaceBetweenTags() throws XMLStreamException {
-    String xml = "<Script><body><![CDATA[" + MARKUP + "]]></body></Script>";
+    String xml = "<script><body><![CDATA[" + MARKUP + "]]></body></script>";
     assertEquals(MARKUP, mapper.read(xml).body);
   }
 
@@ -50,10 +50,10 @@ public class TextContentTest {
   public void testIndentedDocument() throws XMLStreamException {
     String xml =
         "<?xml version='1.0' encoding='UTF-8'?>\n"
-            + "<Script>\n"
+            + "<script>\n"
             + "  <name>main</name>\n"
             + "  <body><![CDATA[a > b]]></body>\n"
-            + "</Script>\n";
+            + "</script>\n";
     Script script = mapper.read(xml);
     assertEquals("main", script.name);
     assertEquals("a > b", script.body);
@@ -62,7 +62,7 @@ public class TextContentTest {
   @Test
   public void testLongText() throws XMLStreamException {
     String longText = repeat("0123456789", 1000);
-    assertEquals(longText, mapper.read("<Script><name>" + longText + "</name></Script>").name);
+    assertEquals(longText, mapper.read("<script><name>" + longText + "</name></script>").name);
   }
 
   @Test

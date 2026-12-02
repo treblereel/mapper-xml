@@ -29,7 +29,7 @@ public class CollectionTest extends GWTTestCase {
 
   String[] strings = new String[] {"Hello", "\" \"", "World", "!"};
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><PrimitiveArrays><strings>Hello</strings><strings>\" \"</strings><strings>World</strings><strings>!</strings></PrimitiveArrays>";
+      "<?xml version='1.0' encoding='UTF-8'?><primitiveArrays><strings>Hello</strings><strings>\" \"</strings><strings>World</strings><strings>!</strings></primitiveArrays>";
 
   public void testDeserializeValue() throws XMLStreamException {
     PrimitiveArrays test = new PrimitiveArrays();

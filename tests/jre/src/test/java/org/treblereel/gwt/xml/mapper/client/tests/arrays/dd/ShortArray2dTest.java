@@ -28,9 +28,9 @@ public class ShortArray2dTest {
   private final ShortArray2d test = new ShortArray2d();
   private final ShortArray2d_XMLMapperImpl mapper = ShortArray2d_XMLMapperImpl.INSTANCE;
   private final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortArray2d><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array></ShortArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortArray2D><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array></shortArray2D>";
   private final String XML2 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortArray2d><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array><array2><array2>1</array2><array2>2</array2><array2>3</array2><array2>4</array2><array2>5</array2><array2>6</array2></array2></ShortArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortArray2D><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array><array2><array2>1</array2><array2>2</array2><array2>3</array2><array2>4</array2><array2>5</array2><array2>6</array2></array2></shortArray2D>";
 
   @Test
   public void testDeserializeValue() throws XMLStreamException {

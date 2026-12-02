@@ -45,7 +45,7 @@ public class NoneAccessorTypeTest extends GWTTestCase {
       NoneAccessorTypeTest_Order_XMLMapperImpl.INSTANCE;
 
   public void testXmlValueIsRead() throws XMLStreamException {
-    Price price = priceMapper.read("<Price currency=\"EUR\">9.99</Price>");
+    Price price = priceMapper.read("<price currency=\"EUR\">9.99</price>");
     assertEquals("EUR", price.currency);
     assertEquals("9.99", price.amount);
   }
@@ -56,7 +56,7 @@ public class NoneAccessorTypeTest extends GWTTestCase {
     price.amount = "9.99";
     price.ignored = "ignored";
     String xml = priceMapper.write(price);
-    assertTrue(xml, xml.contains(">9.99</Price>"));
+    assertTrue(xml, xml.contains(">9.99</price>"));
     assertFalse(xml, xml.contains("ignored"));
     Price result = priceMapper.read(xml);
     assertEquals("EUR", result.currency);

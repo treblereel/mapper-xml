@@ -31,7 +31,7 @@ public class FailOnUnknownPropertiesTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Bean><value>BEAN</value><value2>BEAN</value2></Bean>";
+      "<?xml version='1.0' encoding='UTF-8'?><bean><value>BEAN</value><value2>BEAN</value2></bean>";
 
   FailOnUnknownPropertiesTest_Bean_XMLMapperImpl mapper =
       FailOnUnknownPropertiesTest_Bean_XMLMapperImpl.INSTANCE;
@@ -48,28 +48,28 @@ public class FailOnUnknownPropertiesTest extends GWTTestCase {
   }
 
   public void testUnknownElementChildrenAreNotReadIntoParent() throws XMLStreamException {
-    String xml = "<Bean><unknown><value>LEAKED</value></unknown></Bean>";
+    String xml = "<bean><unknown><value>LEAKED</value></unknown></bean>";
     assertEquals(new Bean(), mapper.read(xml, ignoreUnknown()));
   }
 
   public void testPropertiesAfterUnknownElementAreRead() throws XMLStreamException {
     String xml =
-        "<Bean><unknown><value>LEAKED</value><deep><value>LEAKED</value></deep></unknown>"
-            + "<value>BEAN</value></Bean>";
+        "<bean><unknown><value>LEAKED</value><deep><value>LEAKED</value></deep></unknown>"
+            + "<value>BEAN</value></bean>";
     Bean bean = new Bean();
     bean.setValue("BEAN");
     assertEquals(bean, mapper.read(xml, ignoreUnknown()));
   }
 
   public void testUnknownElementAfterPropertyDoesNotOverwriteIt() throws XMLStreamException {
-    String xml = "<Bean><value>BEAN</value><unknown><value>LEAKED</value></unknown></Bean>";
+    String xml = "<bean><value>BEAN</value><unknown><value>LEAKED</value></unknown></bean>";
     Bean bean = new Bean();
     bean.setValue("BEAN");
     assertEquals(bean, mapper.read(xml, ignoreUnknown()));
   }
 
   public void testEmptyUnknownElementIsSkipped() throws XMLStreamException {
-    String xml = "<Bean><unknown/><value>BEAN</value></Bean>";
+    String xml = "<bean><unknown/><value>BEAN</value></bean>";
     Bean bean = new Bean();
     bean.setValue("BEAN");
     assertEquals(bean, mapper.read(xml, ignoreUnknown()));

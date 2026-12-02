@@ -32,18 +32,18 @@ public class SqlTimeTest extends GWTTestCase {
     assertEquals(
         new Time(0),
         TimeBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><TimeBean><val/></TimeBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><timeBean><val/></timeBean>")
             .getVal());
     assertEquals(
         new Time(0),
         TimeBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><TimeBean><val/></TimeBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><timeBean><val/></timeBean>")
             .getVal());
     assertEquals(
         new Time(1377543971773l),
         TimeBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><TimeBean><val>1377543971773</val></TimeBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><timeBean><val>1377543971773</val></timeBean>")
             .getVal());
   }
 }

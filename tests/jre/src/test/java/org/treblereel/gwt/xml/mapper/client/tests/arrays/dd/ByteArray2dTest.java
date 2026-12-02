@@ -31,10 +31,10 @@ public class ByteArray2dTest {
   private static final ByteArray2d_XMLMapperImpl mapper = ByteArray2d_XMLMapperImpl.INSTANCE;
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><ByteArray2d><array>AAsWIQ==</array><array>APXq3w==</array><array>AGScAA==</array><array>AAAAAA==</array></ByteArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><byteArray2D><array>AAsWIQ==</array><array>APXq3w==</array><array>AGScAA==</array><array>AAAAAA==</array></byteArray2D>";
 
   private static final String XML2 =
-      "<?xml version='1.0' encoding='UTF-8'?><ByteArray2d><array>AAsWIQ==</array><array>APXq3w==</array><array>AGScAA==</array><array>AAAAAA==</array><array2>AAsWIQ==</array2><array2>APXq3w==</array2><array2>AGScAA==</array2><array2>AAAAAA==</array2></ByteArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><byteArray2D><array>AAsWIQ==</array><array>APXq3w==</array><array>AGScAA==</array><array>AAAAAA==</array><array2>AAsWIQ==</array2><array2>APXq3w==</array2><array2>AGScAA==</array2><array2>AAAAAA==</array2></byteArray2D>";
 
   @Test
   public void testDeserializeValue() throws XMLStreamException {

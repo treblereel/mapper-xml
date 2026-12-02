@@ -28,13 +28,13 @@ public class ShortBoxedTest extends GWTTestCase {
     return "org.treblereel.gwt.xml.mapper.MapperTest";
   }
 
-  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><ShortType/>";
+  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><shortType/>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>0</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>0</check></shortType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>17222</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>17222</check></shortType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>-17222</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>-17222</check></shortType>";
 
   private ShortBoxedTest_ShortType_XMLMapperImpl mapper =
       ShortBoxedTest_ShortType_XMLMapperImpl.INSTANCE;

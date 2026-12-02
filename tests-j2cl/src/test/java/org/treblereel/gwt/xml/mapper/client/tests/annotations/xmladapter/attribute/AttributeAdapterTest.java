@@ -26,7 +26,7 @@ import org.junit.Test;
 public class AttributeAdapterTest {
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><BeanWithAttribute value=\"test value\"/>";
+      "<?xml version='1.0' encoding='UTF-8'?><beanWithAttribute value=\"test value\"/>";
   private static final String ATTRIBUTE_VALUE = "test value";
 
   BeanWithAttribute_XMLMapperImpl mapper = BeanWithAttribute_XMLMapperImpl.INSTANCE;

@@ -15,6 +15,7 @@
  */
 package org.treblereel.gwt.xml.mapper.api;
 
+import java.util.function.Consumer;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLIterator;
@@ -116,4 +117,25 @@ public interface XMLDeserializationContext extends XMLMappingContext {
    * @return a {@link XMLDeserializerParameters} object.
    */
   XMLDeserializerParameters defaultParameters();
+
+  /**
+   * Records the object identified by an {@code @XmlID} value, so that {@code @XmlIDREF} references
+   * to it can be resolved.
+   *
+   * @param id the identifier
+   * @param instance the identified object
+   */
+  void addId(String id, Object instance);
+
+  /**
+   * Records an {@code @XmlIDREF} reference, resolved by {@link #resolveIdReferences()} once the
+   * whole document is read, since a reference may come before the object it points to.
+   *
+   * @param id the identifier referenced
+   * @param resolver receives the referenced object; it is not called if no object has the id
+   */
+  void addIdReference(String id, Consumer<Object> resolver);
+
+  /** Resolves the references recorded by {@link #addIdReference} and forgets all identifiers. */
+  void resolveIdReferences();
 }

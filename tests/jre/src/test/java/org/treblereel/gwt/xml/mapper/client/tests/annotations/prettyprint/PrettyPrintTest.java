@@ -37,9 +37,9 @@ public class PrettyPrintTest {
           + "<person id=\"1\">\n"
           + "  <name>Ann</name>\n"
           + "  <middle xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>\n"
-          + "  <address>\n"
+          + "  <home>\n"
           + "    <city>Oslo</city>\n"
-          + "  </address>\n"
+          + "  </home>\n"
           + "  <alias>A</alias>\n"
           + "  <alias>B</alias>\n"
           + "  <tags>\n"
@@ -60,8 +60,8 @@ public class PrettyPrintTest {
     Person person = new Person();
     person.id = "1";
     person.name = "Ann";
-    person.address = new Address();
-    person.address.city = "Oslo";
+    person.home = new Address();
+    person.home.city = "Oslo";
     person.alias = Arrays.asList("A", "B");
     person.tag = Arrays.asList("a", "b");
     person.price = new Money();
@@ -98,12 +98,12 @@ public class PrettyPrintTest {
   public void testEmptyChild() throws XMLStreamException {
     Person person = new Person();
     person.id = "2";
-    person.address = new Address();
+    person.home = new Address();
 
     assertEquals(
         "<?xml version='1.0' encoding='UTF-8'?>\n<person id=\"2\">\n"
             + "  <middle xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>\n"
-            + "  <address/>\n</person>",
+            + "  <home/>\n</person>",
         mapper.write(person, pretty()));
   }
 

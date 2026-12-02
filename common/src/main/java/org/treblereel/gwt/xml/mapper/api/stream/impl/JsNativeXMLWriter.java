@@ -70,7 +70,7 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public XMLWriter beginArray() throws XMLStreamException {
     Element array = xml.createElement(deferredName);
-    stack.getFirst().appendChild(array);
+    appendChildElement(array);
     stack.push(array);
     enterElement(null);
     return this;
@@ -78,6 +78,7 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public XMLWriter endArray() throws XMLStreamException {
+    appendWhitespace(whitespaceBeforeEnd());
     stack.pop();
     exitElement();
     return this;
@@ -90,7 +91,7 @@ public class JsNativeXMLWriter implements XMLWriter {
       root = element;
       xml.appendChild(root);
     } else {
-      stack.getFirst().appendChild(element);
+      appendChildElement(element);
     }
     stack.push(element);
 
@@ -107,7 +108,7 @@ public class JsNativeXMLWriter implements XMLWriter {
       root = element;
       xml.appendChild(root);
     } else {
-      stack.getFirst().appendChild(element);
+      appendChildElement(element);
     }
     stack.push(element);
     enterElement(namespace);
@@ -122,7 +123,7 @@ public class JsNativeXMLWriter implements XMLWriter {
       root = element;
       xml.appendChild(root);
     } else {
-      stack.getFirst().appendChild(element);
+      appendChildElement(element);
     }
     stack.push(element);
     enterElement(null);
@@ -131,6 +132,7 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public XMLWriter endObject() throws XMLStreamException {
+    appendWhitespace(whitespaceBeforeEnd());
     stack.pop();
     exitElement();
     return this;
@@ -157,7 +159,7 @@ public class JsNativeXMLWriter implements XMLWriter {
     Element element = xml.createElement(deferredName);
     element.textContent = value;
 
-    stack.getFirst().appendChild(element);
+    appendChildElement(element);
     return this;
   }
 
@@ -168,8 +170,20 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public XMLWriter nullValue() throws XMLStreamException {
-    stack.getFirst().appendChild(xml.createElement(deferredName));
+    appendChildElement(xml.createElement(deferredName));
     return this;
+  }
+
+  /** Appends an element to the innermost open element, after the whitespace of pretty print. */
+  private void appendChildElement(Element element) {
+    appendWhitespace(whitespaceBeforeChild());
+    stack.getFirst().appendChild(element);
+  }
+
+  private void appendWhitespace(String whitespace) {
+    if (whitespace != null) {
+      stack.getFirst().appendChild(xml.createTextNode(whitespace));
+    }
   }
 
   @Override
@@ -182,7 +196,7 @@ public class JsNativeXMLWriter implements XMLWriter {
     Element element = xml.createElement(deferredName);
     element.setAttributeNS(XMLNS_NS, "xmlns:xsi", XSI_NS);
     element.setAttributeNS(XSI_NS, "xsi:nil", "true");
-    stack.getFirst().appendChild(element);
+    appendChildElement(element);
     return this;
   }
 
@@ -231,7 +245,7 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public String getOutput() {
     String result = new XMLSerializer().serializeToString(xml);
-    return HEADER + result;
+    return HEADER + (isPrettyPrint() ? "\n" : "") + result;
   }
 
   @Override

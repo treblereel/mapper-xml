@@ -35,7 +35,7 @@ public class Person {
   @XmlElement(nillable = true)
   public String middle;
 
-  public Address address;
+  public Address home;
 
   public List<String> alias;
 

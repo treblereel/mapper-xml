@@ -32,11 +32,11 @@ public class StringTest extends GWTTestCase {
     assertEquals(
         "XML",
         StringBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><StringBean><val>XML</val></StringBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><stringBean><val>XML</val></stringBean>")
             .getVal());
     assertNull(
         StringBean_XMLMapperImpl.INSTANCE
-            .read("<?xml version='1.0' encoding='UTF-8'?><StringBean><val></val></StringBean>")
+            .read("<?xml version='1.0' encoding='UTF-8'?><stringBean><val></val></stringBean>")
             .getVal());
   }
 
@@ -44,11 +44,11 @@ public class StringTest extends GWTTestCase {
     StringBean_XMLMapperImpl mapper = StringBean_XMLMapperImpl.INSTANCE;
 
     StringBean test = new StringBean();
-    assertEquals("<?xml version='1.0' encoding='UTF-8'?><StringBean/>", mapper.write(test));
+    assertEquals("<?xml version='1.0' encoding='UTF-8'?><stringBean/>", mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
     test.setVal("XML");
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><StringBean><val>XML</val></StringBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><stringBean><val>XML</val></stringBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

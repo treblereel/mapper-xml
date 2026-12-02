@@ -29,9 +29,9 @@ public class IntegerArray2dTest extends GWTTestCase {
   private final IntegerArray2d test = new IntegerArray2d();
   private final IntegerArray2d_XMLMapperImpl mapper = IntegerArray2d_XMLMapperImpl.INSTANCE;
   private final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><IntegerArray2d><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array></IntegerArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><integerArray2D><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array></integerArray2D>";
   private final String XML2 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntegerArray2d><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array><array2><array2>1</array2><array2>2</array2><array2>3</array2><array2>4</array2><array2>5</array2><array2>6</array2></array2></IntegerArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><integerArray2D><array><array>1</array><array>2</array><array>3</array><array>4</array><array>5</array><array>6</array></array><array2><array2>1</array2><array2>2</array2><array2>3</array2><array2>4</array2><array2>5</array2><array2>6</array2></array2></integerArray2D>";
 
   public void testDeserializeValue() throws XMLStreamException {
     int[][] arrays = new int[][] {{1, 2, 3}, {4, 5, 6}};

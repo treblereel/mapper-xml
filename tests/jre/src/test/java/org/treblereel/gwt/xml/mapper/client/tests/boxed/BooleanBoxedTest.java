@@ -29,11 +29,11 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 @J2clTestInput(BooleanBoxedTest.class)
 public class BooleanBoxedTest {
 
-  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><BooleanBean/>";
+  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><booleanBean/>";
   private static final String XML_TRUE =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>true</check></BooleanBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>true</check></booleanBean>";
   private static final String XML_FALSE =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>false</check></BooleanBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>false</check></booleanBean>";
 
   private BooleanBoxedTest_BooleanBean_XMLMapperImpl mapper =
       BooleanBoxedTest_BooleanBean_XMLMapperImpl.INSTANCE;

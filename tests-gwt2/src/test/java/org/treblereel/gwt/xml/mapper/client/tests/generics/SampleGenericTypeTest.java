@@ -28,7 +28,7 @@ public class SampleGenericTypeTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><SampleGenericType><field1>setField1</field1><field2>1</field2><field3>setField3</field3></SampleGenericType>";
+      "<?xml version='1.0' encoding='UTF-8'?><sampleGenericType><field1>setField1</field1><field2>1</field2><field3>setField3</field3></sampleGenericType>";
   SampleGenericType_XMLMapperImpl mapper = SampleGenericType_XMLMapperImpl.INSTANCE;
 
   public void test() throws XMLStreamException {

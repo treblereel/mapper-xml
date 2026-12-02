@@ -29,7 +29,7 @@ public class NamespaceTest {
   NSTest_XMLMapperImpl mapper = NSTest_XMLMapperImpl.INSTANCE;
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><NSTest xmlns=\"http://www.omg.org/bpmn20\"><value xmlns=\"\">ZZZ</value><value2 xmlns=\"\"><value2>XXX</value2></value2></NSTest>";
+      "<?xml version='1.0' encoding='UTF-8'?><nsTest xmlns=\"http://www.omg.org/bpmn20\"><value xmlns=\"\">ZZZ</value><value2 xmlns=\"\"><value2>XXX</value2></value2></nsTest>";
 
   @Test
   public void test() throws XMLStreamException {

@@ -28,7 +28,7 @@ public class MyTestBeanTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><MyTestBean><value><value>TEST</value></value><value2 value=\"TEST2\"/></MyTestBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><myTestBean><value><value>TEST</value></value><value2 value=\"TEST2\"/></myTestBean>";
 
   MyTestBean_XMLMapperImpl mapper = MyTestBean_XMLMapperImpl.INSTANCE;
 

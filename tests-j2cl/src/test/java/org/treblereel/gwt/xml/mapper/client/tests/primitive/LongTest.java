@@ -28,15 +28,15 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class LongTest {
 
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value/></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value/></longType>";
   private static final String XML_TAG_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value></value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value></value></longType>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>0</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>0</value></longType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>17222</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>17222</value></longType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><LongType><value>-17222</value></LongType>";
+      "<?xml version='1.0' encoding='UTF-8'?><longType><value>-17222</value></longType>";
 
   private LongTest_LongType_XMLMapperImpl mapper = LongTest_LongType_XMLMapperImpl.INSTANCE;
 

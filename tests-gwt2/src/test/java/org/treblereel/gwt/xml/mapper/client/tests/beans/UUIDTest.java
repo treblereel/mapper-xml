@@ -35,21 +35,21 @@ public class UUIDTest extends GWTTestCase {
         UUID.fromString(uuid),
         mapper
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><UUIDBean><val>"
+                "<?xml version='1.0' encoding='UTF-8'?><uuidBean><val>"
                     + uuid
-                    + "</val></UUIDBean>")
+                    + "</val></uuidBean>")
             .getVal());
     assertNull(
-        mapper.read("<?xml version='1.0' encoding='UTF-8'?><UUIDBean><val/></UUIDBean>").getVal());
+        mapper.read("<?xml version='1.0' encoding='UTF-8'?><uuidBean><val/></uuidBean>").getVal());
   }
 
   public void testSerializeValue() throws XMLStreamException {
     UUIDBean test = new UUIDBean();
-    assertEquals("<?xml version='1.0' encoding='UTF-8'?><UUIDBean/>", mapper.write(test));
+    assertEquals("<?xml version='1.0' encoding='UTF-8'?><uuidBean/>", mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
     test.setVal(UUID.fromString(uuid));
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><UUIDBean><val>" + uuid + "</val></UUIDBean>",
+        "<?xml version='1.0' encoding='UTF-8'?><uuidBean><val>" + uuid + "</val></uuidBean>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

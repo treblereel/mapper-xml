@@ -34,13 +34,13 @@ import org.treblereel.gwt.xml.mapper.client.tests.beans.date.DateBean_XMLMapperI
 public class DateTest {
 
   private static final String XML_TIMESTAMP =
-      "<?xml version='1.0' encoding='UTF-8'?><DateBean val2=\"1377543971773\"><val>1377543971773</val></DateBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><dateBean val2=\"1377543971773\"><val>1377543971773</val></dateBean>";
 
   private static final String XML_ISO =
-      "<?xml version='1.0' encoding='UTF-8'?><DateBean val2=\"2013-08-26T19:06:11.773Z\"><val>2013-08-26T19:06:11.773Z</val></DateBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><dateBean val2=\"2013-08-26T19:06:11.773Z\"><val>2013-08-26T19:06:11.773Z</val></dateBean>";
 
   private static final String XML_ISO_NULL =
-      "<?xml version='1.0' encoding='UTF-8'?><DateBean val2=\"\"><val/></DateBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><dateBean val2=\"\"><val/></dateBean>";
 
   private final DateBean_XMLMapperImpl mapper = DateBean_XMLMapperImpl.INSTANCE;
 
@@ -65,7 +65,7 @@ public class DateTest {
     assertNull(
         mapper
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><DateBean><val/></DateBean>",
+                "<?xml version='1.0' encoding='UTF-8'?><dateBean><val/></dateBean>",
                 deserializationContext)
             .getVal());
 

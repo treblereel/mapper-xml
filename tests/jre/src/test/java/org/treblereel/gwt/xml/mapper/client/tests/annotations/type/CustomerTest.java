@@ -28,7 +28,7 @@ public class CustomerTest {
   Customer_XMLMapperImpl mapper = Customer_XMLMapperImpl.INSTANCE;
 
   private static final String xml =
-      "<?xml version='1.0' encoding='UTF-8'?><Customer xmlns=\"http://www.omg.org/bpmn20\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><id>1112</id><firstName>setFirstName</firstName><lastName>setLastName</lastName><notInPropOrder>setNotInPropOrder</notInPropOrder></Customer>";
+      "<?xml version='1.0' encoding='UTF-8'?><customer xmlns=\"http://www.omg.org/bpmn20\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><id>1112</id><firstName>setFirstName</firstName><lastName>setLastName</lastName><notInPropOrder>setNotInPropOrder</notInPropOrder></customer>";
 
   @Test
   public void testSerializeValue() throws XMLStreamException {

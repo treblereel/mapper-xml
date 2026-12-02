@@ -32,7 +32,7 @@ public class XmlValueHolderTest {
     XmlValueHolder test = new XmlValueHolder();
     test.name = "testName";
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><XmlValueHolder xmlns=\"http://www.example.org/package\"><![CDATA[testName]]></XmlValueHolder>",
+        "<?xml version='1.0' encoding='UTF-8'?><xmlValueHolder xmlns=\"http://www.example.org/package\"><![CDATA[testName]]></xmlValueHolder>",
         mapper.write(test));
     assertEquals(test, mapper.read(mapper.write(test)));
   }

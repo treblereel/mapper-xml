@@ -22,6 +22,7 @@ import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementRef;
+import jakarta.xml.bind.annotation.XmlElementRefs;
 import java.lang.annotation.Annotation;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -458,6 +459,16 @@ public class TypeUtils {
                                             .equals("type")) {
                                           value = (TypeMirror) entry.getValue().getValue();
                                         }
+                                      }
+                                      if (name == null && value != null) {
+                                        // without a name, a reference is the root element of
+                                        // its type and an element is named after the property
+                                        name =
+                                            clazz.equals(XmlElementRefs.class)
+                                                ? context
+                                                    .getBeanDefinition(value)
+                                                    .getXmlRootElement()
+                                                : element.getSimpleName().toString();
                                       }
                                       if (name != null && value != null) {
                                         map.put(name, value);

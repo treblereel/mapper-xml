@@ -31,8 +31,8 @@ import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.unqualif
 public class UnqualifiedTest {
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><Outer xmlns=\"urn:outer\"><title>T</title>"
-          + "<inner><name xmlns=\"\">N</name></inner></Outer>";
+      "<?xml version='1.0' encoding='UTF-8'?><outer xmlns=\"urn:outer\"><title>T</title>"
+          + "<inner><name xmlns=\"\">N</name></inner></outer>";
 
   @Test
   public void testWriteAndRead() throws XMLStreamException {

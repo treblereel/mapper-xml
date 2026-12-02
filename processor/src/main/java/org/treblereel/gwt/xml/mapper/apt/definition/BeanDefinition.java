@@ -57,6 +57,7 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XmlUnwrappedCollection;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlXsiType;
 import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
+import org.treblereel.gwt.xml.mapper.apt.XmlNames;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
@@ -216,11 +217,37 @@ public class BeanDefinition extends Definition {
     return "BeanDefinition{" + "element=" + element + '}';
   }
 
+  /**
+   * Returns the name of the root element: {@code @XmlRootElement(name)}, else the class name
+   * converted as JAXB does, {@code Person} to {@code person}.
+   */
   public String getXmlRootElement() {
     if (xmlRootElement != null && !xmlRootElement.name().equals(DEFAULT)) {
       return xmlRootElement.name();
     }
-    return getElement().getSimpleName().toString();
+    return XmlNames.toXmlName(getElement().getSimpleName().toString());
+  }
+
+  /**
+   * Returns the name of the type, the value of {@code xsi:type} for it: {@code @XmlType(name)},
+   * else the class name converted as JAXB does.
+   */
+  public String getXmlTypeName() {
+    if (xmlType != null && !xmlType.name().equals(DEFAULT) && !xmlType.name().isEmpty()) {
+      return xmlType.name();
+    }
+    return XmlNames.toXmlName(getElement().getSimpleName().toString());
+  }
+
+  /**
+   * Returns the names this type was known by before the JAXB naming rules were followed: its class
+   * name and its root element name. They are still accepted when reading.
+   */
+  public Set<String> getLegacyNames() {
+    Set<String> result = new LinkedHashSet<>();
+    result.add(getElement().getSimpleName().toString());
+    result.add(getXmlRootElement());
+    return result;
   }
 
   public List<Pair<String, String>> getXmlNs() {

@@ -30,12 +30,12 @@ public class BooleanArray2dTest extends GWTTestCase {
 
   private static final BooleanArray2d_XMLMapperImpl mapper = BooleanArray2d_XMLMapperImpl.INSTANCE;
 
-  private static final String XML0 = "<?xml version='1.0' encoding='UTF-8'?><BooleanArray2d/>";
+  private static final String XML0 = "<?xml version='1.0' encoding='UTF-8'?><booleanArray2D/>";
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanArray2d><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>false</array><array>true</array><array>false</array><array>true</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array></BooleanArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanArray2D><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>false</array><array>true</array><array>false</array><array>true</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array></booleanArray2D>";
   private static final String XML2 =
-      "<?xml version='1.0' encoding='UTF-8'?><BooleanArray2d><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>false</array><array>true</array><array>false</array><array>true</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2><array2><array2>false</array2><array2>true</array2><array2>false</array2><array2>true</array2></array2><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2></BooleanArray2d>";
+      "<?xml version='1.0' encoding='UTF-8'?><booleanArray2D><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array><array>false</array><array>true</array><array>false</array><array>true</array></array><array><array>true</array><array>false</array><array>true</array><array>false</array></array><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2><array2><array2>false</array2><array2>true</array2><array2>false</array2><array2>true</array2></array2><array2><array2>true</array2><array2>false</array2><array2>true</array2><array2>false</array2></array2></booleanArray2D>";
   private static final boolean[][] array =
       new boolean[][] {
         {true, false, true, false},

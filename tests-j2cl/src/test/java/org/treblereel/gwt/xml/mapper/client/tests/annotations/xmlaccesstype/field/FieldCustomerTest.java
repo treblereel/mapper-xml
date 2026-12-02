@@ -27,7 +27,7 @@ import org.junit.Test;
 public class FieldCustomerTest {
 
   private static final String xml =
-      "<?xml version='1.0' encoding='UTF-8'?><Customer id=\"1112\"><firstName><![CDATA[setFirstName]]></firstName><lastName>setLastName</lastName><names>AAAA</names><names>BBB</names><names>CCCC</names></Customer>";
+      "<?xml version='1.0' encoding='UTF-8'?><customer id=\"1112\"><firstName><![CDATA[setFirstName]]></firstName><lastName>setLastName</lastName><names>AAAA</names><names>BBB</names><names>CCCC</names></customer>";
   private static final Customer_XMLMapperImpl mapper = Customer_XMLMapperImpl.INSTANCE;
 
   @Test

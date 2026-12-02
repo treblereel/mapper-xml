@@ -89,6 +89,7 @@ public class UnsupportedAnnotationsCheckTest {
                 "  @XmlElement(nillable = true) public String nillable;",
                 "  @XmlElement(nillable = true) public List<String> nillableList;",
                 "  @XmlElement(defaultValue = \"x\") public String withDefault;",
+                "  @XmlElement(defaultValue = \"x\") public A complexWithDefault;",
                 "  @XmlElementWrapper(nillable = true) public List<String> wrapped;",
                 "  @XmlElements({@XmlElement(name = \"a\", type = A.class, namespace = \"urn:a\")})",
                 "  public List<A> choice;",
@@ -100,7 +101,8 @@ public class UnsupportedAnnotationsCheckTest {
         warnings,
         "@XmlElement(nillable) on an array, collection or map is not supported by mapper-xml"
             + " and is ignored",
-        "@XmlElement(defaultValue) is not supported by mapper-xml and is ignored",
+        "@XmlElement(defaultValue) on a property with complex content is not supported by"
+            + " mapper-xml and is ignored",
         "@XmlElementWrapper(nillable) is not supported by mapper-xml and is ignored");
   }
 

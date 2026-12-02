@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
@@ -125,8 +126,12 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
       if (element.nillable() && isMultiValued(field.asType(), context)) {
         warn(context, field, "@XmlElement(nillable) on an array, collection or map" + IGNORED);
       }
-      if (!NO_DEFAULT_VALUE.equals(element.defaultValue())) {
-        warn(context, field, "@XmlElement(defaultValue)" + IGNORED);
+      if (!NO_DEFAULT_VALUE.equals(element.defaultValue())
+          && !isSimpleContent(field.asType(), context)) {
+        warn(
+            context,
+            field,
+            "@XmlElement(defaultValue) on a property with complex content" + IGNORED);
       }
     }
 
@@ -149,6 +154,13 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
                 + " on a method is ignored by mapper-xml, annotate the field instead");
       }
     }
+  }
+
+  private static boolean isSimpleContent(TypeMirror type, GenerationContext context) {
+    return type.getKind().isPrimitive()
+        || context.getTypeUtils().isSimpleType(type)
+        || (type.getKind() == TypeKind.DECLARED
+            && ((DeclaredType) type).asElement().getKind() == ElementKind.ENUM);
   }
 
   private static boolean isMultiValued(TypeMirror type, GenerationContext context) {

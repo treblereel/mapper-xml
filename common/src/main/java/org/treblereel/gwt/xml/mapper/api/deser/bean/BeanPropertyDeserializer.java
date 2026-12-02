@@ -60,9 +60,23 @@ public abstract class BeanPropertyDeserializer<T, V>
   public void deserialize(XMLReader reader, T bean, XMLDeserializationContext ctx)
       throws XMLStreamException {
     V value = deserialize(reader, ctx);
+    if (value == null && getDefaultValue() != null) {
+      // the element is present but empty: it takes the default value, as in JAXB
+      value = deserialize(getDefaultValue(), ctx);
+    }
     if (value != null) {
       setValue(bean, value, ctx);
     }
+  }
+
+  /**
+   * Returns the value of an element of this property that is present but empty, set with {@code
+   * XmlElement(defaultValue)}. A missing element does not take it.
+   *
+   * @return the default value, or null if there is none
+   */
+  protected String getDefaultValue() {
+    return null;
   }
 
   /**

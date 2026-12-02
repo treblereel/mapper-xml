@@ -46,6 +46,7 @@ public abstract class XMLSerializer<T> {
 
   private final Map<String, String> generatedPrefixes = new HashMap<>();
   protected String namespace;
+  private boolean namespaceFixed;
 
   protected String prefix;
 
@@ -201,7 +202,22 @@ public abstract class XMLSerializer<T> {
   }
 
   public XMLSerializer<T> setNamespace(String namespace) {
+    if (!namespaceFixed) {
+      this.namespace = namespace;
+    }
+    return this;
+  }
+
+  /**
+   * Sets a namespace that the enclosing property does not override, as for an entry of {@code
+   * XmlElements} with its own namespace.
+   *
+   * @param namespace the namespace of the element
+   * @return this serializer
+   */
+  public XMLSerializer<T> fixNamespace(String namespace) {
     this.namespace = namespace;
+    this.namespaceFixed = true;
     return this;
   }
 

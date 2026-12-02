@@ -46,15 +46,14 @@ public class DefaultBeanFieldDefinition extends FieldDefinition {
   public Expression getFieldDeserializer(PropertyDefinition field, CompilationUnit cu) {
     if (field != null && isPolymorphic(field)) {
       Pair<Class, Map<String, TypeMirror>> pair = maybePolymorphicType(field, bean);
-      String inheritance =
-          pair.key.equals(XmlElementRefs.class) ? "xsiTagChooser" : "xsiTypeChooser";
+      String inheritance = isElementChoice(pair.key) ? "xsiTagChooser" : "xsiTypeChooser";
 
       // TODO refactoring, single field, annotated with @XmlElementRefs and @XmlElementWrapper
       String arg = "reader";
       if ((!context.getTypeUtils().isCollection(field.getBean())
               && !context.getTypeUtils().isIterable(field.getBean())
               && !TypeUtils.isArray(field.getBean()))
-          && field.getProperty().getAnnotation(XmlElementRefs.class) != null
+          && field.isElementChoice()
           && field.getProperty().getAnnotation(XmlElementWrapper.class) != null) {
         arg = "nextTag.apply(reader)";
       }

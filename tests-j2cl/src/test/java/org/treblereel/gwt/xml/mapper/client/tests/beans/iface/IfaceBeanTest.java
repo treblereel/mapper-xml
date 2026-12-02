@@ -40,7 +40,7 @@ public class IfaceBeanTest {
 
     String userXml = userMapper.write(user);
     assertEquals(
-        "<?xml version='1.0' encoding='UTF-8'?><User><user>test</user><iAddress xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"_Address1\"><address>iAddress</address></iAddress></User>",
+        "<?xml version='1.0' encoding='UTF-8'?><User><user>test</user><_Address1><address>iAddress</address></_Address1></User>",
         userXml);
     assertEquals(user, userMapper.read(userXml));
   }

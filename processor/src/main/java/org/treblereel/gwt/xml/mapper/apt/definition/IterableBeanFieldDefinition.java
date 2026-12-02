@@ -21,7 +21,6 @@ import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.google.auto.common.MoreTypes;
-import jakarta.xml.bind.annotation.XmlElementRefs;
 import java.util.Map;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.TypeMirror;
@@ -50,9 +49,7 @@ public class IterableBeanFieldDefinition extends FieldDefinition {
 
     Pair<Class, Map<String, TypeMirror>> maybePolymorphicType = maybePolymorphicType(field, bean);
     String inheritance =
-        maybePolymorphicType.key.equals(XmlElementRefs.class)
-            ? "Inheritance.TAG"
-            : "Inheritance.XSI";
+        isElementChoice(maybePolymorphicType.key) ? "Inheritance.TAG" : "Inheritance.XSI";
     TypeMirror typeMirror =
         context
             .getTypeUtils()

@@ -80,8 +80,8 @@ public class NoneAccessorTypeTest {
 
     String xml = orderMapper.write(order);
     assertTrue(xml, xml.contains("<tags>"));
-    assertTrue(xml, xml.contains("xsi:type=\"circle\""));
-    assertTrue(xml, xml.contains("xsi:type=\"square\""));
+    assertTrue(xml, xml.contains("<circle>"));
+    assertTrue(xml, xml.contains("<square>"));
     assertFalse(xml, xml.contains("ignored"));
 
     Order result = orderMapper.read(xml);

@@ -37,6 +37,7 @@ import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
+import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 import org.treblereel.gwt.xml.mapper.apt.generator.MapperGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
@@ -193,6 +194,10 @@ public class BeanProcessor {
     }
 
     List<ExecutableElement> constructors = ElementFilter.constructorsIn(type.getEnclosedElements());
+    if (BeanDefinition.getFactoryMethod(type) != null) {
+      // instances are created by the factory method of @XmlType, not by a constructor
+      constructors = java.util.Collections.emptyList();
+    }
     if (!constructors.isEmpty()) {
       long nonArgConstructorCount =
           constructors.stream()

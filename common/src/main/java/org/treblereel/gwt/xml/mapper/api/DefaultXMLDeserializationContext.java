@@ -44,9 +44,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    * Deserialization options
    */
   private final boolean failOnUnknownProperties;
-  private final boolean acceptSingleValueAsArray;
   private final boolean wrapExceptions;
-  private final boolean useSafeEval;
   private final boolean readUnknownEnumValuesAsNull;
   private final boolean useBrowserTimezone;
   private final XMLIterator iterator;
@@ -56,16 +54,12 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
   private DefaultXMLDeserializationContext(
       boolean failOnUnknownProperties,
-      boolean acceptSingleValueAsArray,
       boolean wrapExceptions,
-      boolean useSafeEval,
       boolean readUnknownEnumValuesAsNull,
       boolean useBrowserTimezone,
       boolean readDateAsTimestamps) {
     this.failOnUnknownProperties = failOnUnknownProperties;
-    this.acceptSingleValueAsArray = acceptSingleValueAsArray;
     this.wrapExceptions = wrapExceptions;
-    this.useSafeEval = useSafeEval;
     this.readUnknownEnumValuesAsNull = readUnknownEnumValuesAsNull;
     this.useBrowserTimezone = useBrowserTimezone;
     this.readDateAsTimestamps = readDateAsTimestamps;
@@ -91,30 +85,6 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   @Override
   public boolean isFailOnUnknownProperties() {
     return failOnUnknownProperties;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>isAcceptSingleValueAsArray
-   *
-   * @see Builder#acceptSingleValueAsArray(boolean)
-   */
-  @Override
-  public boolean isAcceptSingleValueAsArray() {
-    return acceptSingleValueAsArray;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>isUseSafeEval
-   *
-   * @see Builder#useSafeEval(boolean)
-   */
-  @Override
-  public boolean isUseSafeEval() {
-    return useSafeEval;
   }
 
   /**
@@ -167,36 +137,9 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    * <p>Trace an error with current reader state and returns a corresponding exception.
    */
   @Override
-  public XMLDeserializationException traceError(String message) throws XMLStreamException {
-    return traceError(message, null);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>Trace an error with current reader state and returns a corresponding exception.
-   */
-  @Override
-  public XMLDeserializationException traceError(String message, XMLReader reader)
-      throws XMLStreamException {
+  public XMLDeserializationException traceError(String message) {
     getLogger().log(Level.SEVERE, message);
-    traceReaderInfo(reader);
     return new XMLDeserializationException(message);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>Trace an error and returns a corresponding exception.
-   */
-  @Override
-  public RuntimeException traceError(RuntimeException cause) {
-    getLogger().log(Level.SEVERE, "Error during deserialization", cause);
-    if (wrapExceptions) {
-      return new XMLDeserializationException(cause);
-    } else {
-      return cause;
-    }
   }
 
   /**
@@ -207,9 +150,9 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   @Override
   public RuntimeException traceError(RuntimeException cause, XMLReader reader)
       throws XMLStreamException {
-    RuntimeException exception = traceError(cause);
+    getLogger().log(Level.SEVERE, "Error during deserialization", cause);
     traceReaderInfo(reader);
-    return exception;
+    return wrapExceptions ? new XMLDeserializationException(cause) : cause;
   }
 
   /** {@inheritDoc} */
@@ -284,11 +227,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
     protected boolean failOnUnknownProperties = true;
 
-    protected boolean acceptSingleValueAsArray = false;
-
     protected boolean wrapExceptions = true;
-
-    protected boolean useSafeEval = true;
 
     protected boolean readUnknownEnumValuesAsNull = false;
 
@@ -317,24 +256,6 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
     }
 
     /**
-     * Feature that determines whether it is acceptable to coerce non-array (in JSON) values to work
-     * with Java collection (arrays, java.util.Collection) types. If enabled, collection
-     * deserializers will try to handle non-array values as if they had "implicit" surrounding JSON
-     * array. This feature is meant to be used for compatibility/interoperability reasons, to work
-     * with packages (such as XML-to-JSON converters) that leave out JSON array in cases where there
-     * is just a single element in array.
-     *
-     * <p>Feature is disabled by default.
-     *
-     * @param acceptSingleValueAsArray true if should acceptSingleValueAsArray
-     * @return the builder
-     */
-    public Builder acceptSingleValueAsArray(boolean acceptSingleValueAsArray) {
-      this.acceptSingleValueAsArray = acceptSingleValueAsArray;
-      return this;
-    }
-
-    /**
      * Feature that determines whether xml-mapper code should catch and wrap {@link
      * RuntimeException}s (but never {@link Error}s!) to add additional information about location
      * (within input) of problem or not. If enabled, exceptions will be caught and re-thrown; this
@@ -349,18 +270,6 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
      */
     public Builder wrapExceptions(boolean wrapExceptions) {
       this.wrapExceptions = wrapExceptions;
-      return this;
-    }
-
-    /**
-     * to deserialize JsType <br>
-     * <br>
-     *
-     * @param useSafeEval true if should useSafeEval
-     * @return the builder
-     */
-    public Builder useSafeEval(boolean useSafeEval) {
-      this.useSafeEval = useSafeEval;
       return this;
     }
 
@@ -397,9 +306,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
     public final XMLDeserializationContext build() {
       return new DefaultXMLDeserializationContext(
           failOnUnknownProperties,
-          acceptSingleValueAsArray,
           wrapExceptions,
-          useSafeEval,
           readUnknownEnumValuesAsNull,
           useBrowserTimezone,
           readDateAsTimestamp);

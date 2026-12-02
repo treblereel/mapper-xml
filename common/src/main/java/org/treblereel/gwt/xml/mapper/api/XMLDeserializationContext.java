@@ -37,20 +37,6 @@ public interface XMLDeserializationContext extends XMLMappingContext {
   boolean isFailOnUnknownProperties();
 
   /**
-   * isAcceptSingleValueAsArray.
-   *
-   * @return a boolean.
-   */
-  boolean isAcceptSingleValueAsArray();
-
-  /**
-   * isUseSafeEval.
-   *
-   * @return a boolean.
-   */
-  boolean isUseSafeEval();
-
-  /**
    * isReadUnknownEnumValuesAsNull.
    *
    * @return a boolean.
@@ -82,25 +68,7 @@ public interface XMLDeserializationContext extends XMLMappingContext {
    * @param message a {@link String} object.
    * @return a {@link XMLDeserializationException} object.
    */
-  XMLDeserializationException traceError(String message) throws XMLStreamException;
-
-  /**
-   * traceError.
-   *
-   * @param message a {@link String} object.
-   * @param reader a {@link XMLReader} object.
-   * @return a {@link XMLDeserializationException} object.
-   */
-  XMLDeserializationException traceError(String message, XMLReader reader)
-      throws XMLStreamException;
-
-  /**
-   * traceError.
-   *
-   * @param cause a {@link RuntimeException} object.
-   * @return a {@link RuntimeException} object.
-   */
-  RuntimeException traceError(RuntimeException cause);
+  XMLDeserializationException traceError(String message);
 
   /**
    * traceError.

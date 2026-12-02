@@ -59,26 +59,6 @@ public class IterableXMLDeserializer<T> extends BaseIterableXMLDeserializer<Iter
   public Iterable<T> doDeserialize(
       XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
       throws XMLStreamException {
-    /*        if (XMLToken.BEGIN_ARRAY == reader.peek()) {
-
-        Collection<T> result = new ArrayList<T>();
-
-        reader.beginArray();
-        while (XMLToken.END_ARRAY != reader.peek()) {
-            result.add(deserializer.deserialize(reader, ctx, params));
-        }
-        reader.endArray();
-        return result;
-
-    } else if (ctx.isAcceptSingleValueAsArray()) {
-
-        Collection<T> result = new ArrayList<T>();
-        result.add(deserializer.deserialize(reader, ctx, params));
-        return result;
-
-    } else {
-        throw ctx.traceError("Cannot deserialize a java.lang.Iterable out of " + reader.peek() + " token", reader);
-    }*/
     throw new UnsupportedOperationException();
   }
 }

@@ -122,21 +122,43 @@ public class UnsupportedAnnotationsCheckTest {
   public void testWarnsOnUnsupportedClassAnnotations() throws IOException {
     List<String> warnings =
         compile(
-            source("p.Base", "@XmlTransient public class Base {", "  public String base;", "}"),
             source(
                 "p.Bean",
                 "@XMLMapper @XmlAccessorOrder(XmlAccessOrder.ALPHABETICAL)",
                 "@XmlType(factoryClass = Bean.class, factoryMethod = \"create\")",
-                "public class Bean extends Base {",
+                "public class Bean {",
                 "  public String value;",
                 "  public static Bean create() { return new Bean(); }",
                 "}"));
     assertWarnings(
         warnings,
-        "@XmlTransient on a class is not supported by mapper-xml and is ignored",
         "@XmlAccessorOrder(ALPHABETICAL) is not supported by mapper-xml and is ignored",
         "@XmlType(factoryClass) is not supported by mapper-xml and is ignored",
         "@XmlType(factoryMethod) is not supported by mapper-xml and is ignored");
+  }
+
+  @Test
+  public void testTransientSuperclassHasNoWarnings() throws IOException {
+    // As the spec requires, the properties of a @XmlTransient superclass are mapped in the subclass
+    List<String> warnings =
+        compile(
+            source("p.Base", "@XmlTransient public class Base {", "  public String base;", "}"),
+            source(
+                "p.Bean",
+                "@XMLMapper public class Bean extends Base {",
+                "  public String value;",
+                "}"));
+    assertEquals(Collections.emptyList(), warnings);
+  }
+
+  @Test
+  public void testWarnsOnMappedTransientClass() throws IOException {
+    List<String> warnings =
+        compile(
+            source("p.Base", "@XmlTransient public class Base {", "  public String base;", "}"),
+            source("p.Bean", "@XMLMapper public class Bean {", "  public Base base;", "}"));
+    assertWarnings(
+        warnings, "@XmlTransient on a mapped class is not supported by mapper-xml and is ignored");
   }
 
   @Test

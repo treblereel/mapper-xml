@@ -30,6 +30,18 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 public abstract class BeanPropertyDeserializer<T, V>
     extends HasDeserializerAndParameters<V, XMLDeserializer<V>> {
 
+  /**
+   * Returns the key an attribute property is registered under in a bean's map of property
+   * deserializers. Attributes get their own keys so that an attribute and a child element with the
+   * same local name do not replace each other.
+   *
+   * @param name the local name of the attribute
+   * @return the key for the attribute
+   */
+  public static String attributeKey(String name) {
+    return "@" + name;
+  }
+
   private boolean cdata = false;
 
   public BeanPropertyDeserializer() {}

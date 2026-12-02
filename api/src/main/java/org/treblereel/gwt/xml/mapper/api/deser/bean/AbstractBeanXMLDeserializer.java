@@ -130,7 +130,8 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     if (reader.getAttributeCount() > 0) {
       for (int i = 0; i < reader.getAttributeCount(); i++) {
         String propertyName = getPropertyName(reader.getAttributeName(i));
-        BeanPropertyDeserializer<T, ?> property = deserializers.get(propertyName);
+        BeanPropertyDeserializer<T, ?> property =
+            deserializers.get(BeanPropertyDeserializer.attributeKey(propertyName));
         if (property != null) {
           processed = true;
           if (reader.getAttributeValue(i) != null) {

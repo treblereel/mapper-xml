@@ -46,6 +46,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
   private final boolean writeEmptyXMLArrays;
   private final boolean orderMapEntriesByKeys;
   private final boolean wrapExceptions;
+  private final boolean prettyPrint;
+  private final String indent;
 
   private DefaultXMLSerializationContext(
       boolean serializeNulls,
@@ -54,7 +56,9 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       boolean writeNullMapValues,
       boolean writeEmptyXMLArrays,
       boolean orderMapEntriesByKeys,
-      boolean wrapExceptions) {
+      boolean wrapExceptions,
+      boolean prettyPrint,
+      String indent) {
     this.serializeNulls = serializeNulls;
     this.writeDatesAsTimestamps = writeDatesAsTimestamps;
     this.writeDateKeysAsTimestamps = writeDateKeysAsTimestamps;
@@ -62,6 +66,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     this.writeEmptyXMLArrays = writeEmptyXMLArrays;
     this.orderMapEntriesByKeys = orderMapEntriesByKeys;
     this.wrapExceptions = wrapExceptions;
+    this.prettyPrint = prettyPrint;
+    this.indent = indent;
   }
 
   /**
@@ -152,7 +158,21 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
    */
   @Override
   public XMLWriter newXMLWriter() throws XMLStreamException {
-    return new XMLWriterHolder().newXMLReader();
+    XMLWriter writer = new XMLWriterHolder().newXMLReader();
+    if (prettyPrint) {
+      writer.setIndent(indent);
+    }
+    return writer;
+  }
+
+  @Override
+  public boolean isPrettyPrint() {
+    return prettyPrint;
+  }
+
+  @Override
+  public String getIndent() {
+    return indent;
   }
 
   /**
@@ -260,6 +280,10 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     protected boolean orderMapEntriesByKeys = false;
 
     protected boolean wrapExceptions = true;
+
+    protected boolean prettyPrint = false;
+
+    protected String indent = "  ";
 
     protected boolean wrapCollections = true;
 
@@ -382,6 +406,30 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       return this;
     }
 
+    /**
+     * Determines whether the output is indented: each child element on its own line, one level of
+     * indentation deeper than its parent, while elements with text only stay on one line. Off by
+     * default.
+     *
+     * @param prettyPrint true to indent the output
+     * @return the builder
+     */
+    public Builder prettyPrint(boolean prettyPrint) {
+      this.prettyPrint = prettyPrint;
+      return this;
+    }
+
+    /**
+     * Sets the string written for each level of indentation when pretty print is on.
+     *
+     * @param indent the indentation, two spaces by default
+     * @return the builder
+     */
+    public Builder indent(String indent) {
+      this.indent = indent;
+      return this;
+    }
+
     public final XMLSerializationContext build() {
       return new DefaultXMLSerializationContext(
           serializeNulls,
@@ -390,7 +438,9 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
           writeNullMapValues,
           writeEmptyXMLArrays,
           orderMapEntriesByKeys,
-          wrapExceptions);
+          wrapExceptions,
+          prettyPrint,
+          indent);
     }
   }
 

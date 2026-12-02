@@ -166,7 +166,8 @@ public class UnsupportedAnnotationsCheckTest {
   }
 
   @Test
-  public void testWarnsOnUnqualifiedSchemaOnce() throws IOException {
+  public void testSchemaFormsHaveNoWarnings() throws IOException {
+    // elementFormDefault and attributeFormDefault are both supported
     List<String> warnings =
         compile(
             packageInfo(
@@ -174,12 +175,7 @@ public class UnsupportedAnnotationsCheckTest {
                 "@XmlSchema(namespace = \"urn:p\", attributeFormDefault = XmlNsForm.QUALIFIED)"),
             source("p.Bean", "@XMLMapper public class Bean {", "  public Other other;", "}"),
             source("p.Other", "public class Other {", "  public String value;", "}"));
-    assertWarnings(
-        warnings,
-        "@XmlSchema(elementFormDefault = UNSET) is not supported by mapper-xml:"
-            + " local elements are written in the namespace \"urn:p\", as with QUALIFIED",
-        "@XmlSchema(attributeFormDefault = QUALIFIED) is not supported by mapper-xml:"
-            + " attributes are written without a namespace unless @XmlAttribute(namespace) is set");
+    assertEquals(Collections.emptyList(), warnings);
   }
 
   @Test

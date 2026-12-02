@@ -40,6 +40,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   protected boolean beginNs = true;
 
   private Deque<Node> stack = new ArrayDeque<>();
+  /** The default namespace in scope for each open element, innermost first. */
+  private final Deque<String> defaultNamespaces = new ArrayDeque<>();
+
   private Map<String, String> namespacePrefixes = new HashMap<>();
 
   private Document xml;
@@ -64,12 +67,14 @@ public class JsNativeXMLWriter implements XMLWriter {
     Element array = xml.createElement(deferredName);
     stack.getFirst().appendChild(array);
     stack.push(array);
+    enterElement(null);
     return this;
   }
 
   @Override
   public XMLWriter endArray() throws XMLStreamException {
     stack.pop();
+    exitElement();
     return this;
   }
 
@@ -84,6 +89,7 @@ public class JsNativeXMLWriter implements XMLWriter {
     }
     stack.push(element);
 
+    enterElement(null);
     return this;
   }
 
@@ -99,6 +105,7 @@ public class JsNativeXMLWriter implements XMLWriter {
       stack.getFirst().appendChild(element);
     }
     stack.push(element);
+    enterElement(namespace);
     return this;
   }
 
@@ -113,12 +120,14 @@ public class JsNativeXMLWriter implements XMLWriter {
       stack.getFirst().appendChild(element);
     }
     stack.push(element);
+    enterElement(null);
     return this;
   }
 
   @Override
   public XMLWriter endObject() throws XMLStreamException {
     stack.pop();
+    exitElement();
     return this;
   }
 
@@ -219,7 +228,38 @@ public class JsNativeXMLWriter implements XMLWriter {
   public void writeDefaultNamespace(String namespace) throws XMLStreamException {
     if (beginNs) {
       ((Element) stack.getFirst()).setAttribute("xmlns", namespace);
+      declareDefaultNamespace(namespace);
     }
+  }
+
+  @Override
+  public String inScopeDefaultNamespace() {
+    String namespace = defaultNamespaces.peek();
+    return namespace == null ? "" : namespace;
+  }
+
+  /**
+   * Records that an element was started.
+   *
+   * @param defaultNamespace the default namespace it declares, or null if it inherits one
+   */
+  protected void enterElement(String defaultNamespace) {
+    defaultNamespaces.push(defaultNamespace != null ? defaultNamespace : inScopeDefaultNamespace());
+  }
+
+  /** Records that the innermost element was ended. */
+  protected void exitElement() {
+    if (!defaultNamespaces.isEmpty()) {
+      defaultNamespaces.pop();
+    }
+  }
+
+  /** Records that the innermost element declares a default namespace. */
+  protected void declareDefaultNamespace(String namespace) {
+    if (!defaultNamespaces.isEmpty()) {
+      defaultNamespaces.pop();
+    }
+    defaultNamespaces.push(namespace);
   }
 
   @Override

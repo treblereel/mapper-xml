@@ -174,6 +174,12 @@ public interface XMLWriter {
 
   void writeDefaultNamespace(String namespace) throws XMLStreamException;
 
+  /**
+   * @return the default namespace in scope at the current position, the empty string when there is
+   *     none
+   */
+  String inScopeDefaultNamespace();
+
   void writeNamespace(String prefix, String namespace) throws XMLStreamException;
 
   void endNs();

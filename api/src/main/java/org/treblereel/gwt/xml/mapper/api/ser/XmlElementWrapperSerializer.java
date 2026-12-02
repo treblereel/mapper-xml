@@ -38,14 +38,7 @@ public class XmlElementWrapperSerializer<T> extends XMLSerializer<T> {
   public void doSerialize(
       XMLWriter writer, T value, XMLSerializationContext ctx, XMLSerializerParameters params)
       throws XMLStreamException {
-    if (defaultNamespace != null) {
-      String prefix = getPrefix(defaultNamespace);
-      if (prefix != null) {
-        writer.beginObject(prefix, defaultNamespace, name);
-      } else writer.beginObject(defaultNamespace, name);
-    } else {
-      writer.beginObject(name);
-    }
+    beginElement(writer, name, defaultNamespace);
     internalXMLSerializer.setParent(parent).serialize(writer, value, ctx, params);
     writer.endObject();
   }

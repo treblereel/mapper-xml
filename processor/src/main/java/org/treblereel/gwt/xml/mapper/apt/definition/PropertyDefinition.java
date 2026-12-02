@@ -24,10 +24,12 @@ import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlCData;
 import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
-import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlNsForm;
 import jakarta.xml.bind.annotation.XmlSchema;
+import jakarta.xml.bind.annotation.XmlType;
 import jakarta.xml.bind.annotation.XmlValue;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
@@ -106,6 +108,12 @@ public class PropertyDefinition extends Definition {
   }
 
   public String getNamespace() {
+    if (property.getAnnotation(XmlElementRef.class) != null
+        || property.getAnnotation(XmlElementRefs.class) != null) {
+      // the element of a reference is the root element of the referenced type, in its namespace
+      return null;
+    }
+
     if (property.getAnnotation(XmlElement.class) != null
         && !property.getAnnotation(XmlElement.class).namespace().equals(DEFAULT)) {
       return property.getAnnotation(XmlElement.class).namespace();
@@ -116,20 +124,58 @@ public class PropertyDefinition extends Definition {
       return property.getAnnotation(XmlAttribute.class).namespace();
     }
 
-    XmlRootElement parent = property.getEnclosingElement().getAnnotation(XmlRootElement.class);
-    if (parent != null && parent.namespace() != null && !parent.namespace().equals(DEFAULT)) {
-      return parent.namespace();
+    if (isXmlValue()) {
+      return null;
     }
+    if (isAttribute()) {
+      // an attribute without a prefix has no namespace, unless attributeFormDefault = QUALIFIED
+      XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+      return schema != null && schema.attributeFormDefault() == XmlNsForm.QUALIFIED
+          ? emptyToNull(getClassNamespace())
+          : null;
+    }
+    return isQualified() ? getClassNamespace() : "";
+  }
 
-    XmlSchema schema = null;
-    if (!context.getTypeUtils().isSimpleType(bean) && !bean.getKind().equals(TypeKind.ARRAY)) {
-      schema =
-          MoreElements.getPackage(MoreTypes.asTypeElement(bean)).getAnnotation(XmlSchema.class);
+  /**
+   * Returns the namespace of the class declaring the property, the one its qualified local elements
+   * are in: {@code @XmlType(namespace)}, else the namespace of {@code @XmlSchema} on its package,
+   * else no namespace.
+   */
+  private String getClassNamespace() {
+    XmlType xmlType = property.getEnclosingElement().getAnnotation(XmlType.class);
+    if (xmlType != null && !xmlType.namespace().equals(DEFAULT)) {
+      return xmlType.namespace();
     }
-    if (schema != null && !schema.namespace().isEmpty()) {
-      return schema.namespace();
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null ? schema.namespace() : "";
+  }
+
+  private static String emptyToNull(String namespace) {
+    return namespace == null || namespace.isEmpty() ? null : namespace;
+  }
+
+  /**
+   * Tells whether the element of this property is in the namespace of its class. As Jakarta XML
+   * Binding requires, an element without an explicit namespace has no namespace unless the package
+   * of the class declaring the property is {@code @XmlSchema(elementFormDefault = QUALIFIED)}.
+   * Attributes and {@code @XmlValue} have no element of their own and are reported as qualified.
+   */
+  public boolean isQualified() {
+    if (isAttribute() || isXmlValue()) {
+      return true;
     }
-    return null;
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element != null && !element.namespace().equals(DEFAULT)) {
+      return true;
+    }
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
+  }
+
+  private boolean isWrapperQualified() {
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
   }
 
   public boolean isAttribute() {
@@ -300,10 +346,11 @@ public class PropertyDefinition extends Definition {
         !property.getAnnotation(XmlElementWrapper.class).name().equals(DEFAULT)
             ? property.getAnnotation(XmlElementWrapper.class).name()
             : getPropertyName();
+    // the wrapper element follows the rule of a local element of the class
     String namespace =
         !property.getAnnotation(XmlElementWrapper.class).namespace().equals(DEFAULT)
             ? property.getAnnotation(XmlElementWrapper.class).namespace()
-            : null;
+            : isWrapperQualified() ? getClassNamespace() : "";
     return new Pair<>(name, namespace);
   }
 

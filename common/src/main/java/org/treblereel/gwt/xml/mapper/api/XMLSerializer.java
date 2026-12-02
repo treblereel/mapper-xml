@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,7 @@ public abstract class XMLSerializer<T> {
 
   protected XMLSerializer parent;
 
+  private final Map<String, String> generatedPrefixes = new HashMap<>();
   protected String namespace;
 
   protected String prefix;
@@ -300,15 +302,12 @@ public abstract class XMLSerializer<T> {
   }
 
   protected void writeAttribute(XMLWriter writer, String value) throws XMLStreamException {
-    if (namespace != null && !namespace.equals(parent.getNamespace())) {
+    if (namespace != null && !namespace.isEmpty()) {
+      // an attribute is in a namespace only through a prefix
       String prefix = getPrefix(namespace);
       if (prefix == null) {
-        throw new XMLStreamException(
-            "Unable to process property "
-                + propertyName
-                + " with namespace "
-                + namespace
-                + ", set namespace prefix in @XmlSchema");
+        prefix = generatedPrefix(namespace);
+        writer.writeNamespace(prefix, namespace);
       }
       writer.writeAttribute(prefix + ":" + propertyName, value);
     } else {
@@ -316,20 +315,51 @@ public abstract class XMLSerializer<T> {
     }
   }
 
+  /**
+   * Returns a prefix for a namespace that no {@code @XmlNs} declares, as JAXB does: {@code ns1},
+   * {@code ns2}... The same namespace gets the same prefix within a document.
+   */
+  private String generatedPrefix(String namespace) {
+    XMLSerializer<?> root = this;
+    while (root.parent != null) {
+      root = root.parent;
+    }
+    String prefix = root.generatedPrefixes.get(namespace);
+    if (prefix == null) {
+      prefix = "ns" + (root.generatedPrefixes.size() + 1);
+      root.generatedPrefixes.put(namespace, prefix);
+    }
+    return prefix;
+  }
+
+  /**
+   * Starts an element in a namespace, as Jakarta XML Binding writes it: without a declaration when
+   * the namespace is already the default one in scope, with a prefix when {@code @XmlNs} declares
+   * one, or else with a default namespace declaration, {@code xmlns=""} for no namespace.
+   *
+   * @param writer the writer
+   * @param name the local name of the element
+   * @param elementNamespace the namespace of the element, or null to inherit the default one
+   */
+  protected void beginElement(XMLWriter writer, String name, String elementNamespace)
+      throws XMLStreamException {
+    if (elementNamespace == null || elementNamespace.equals(writer.inScopeDefaultNamespace())) {
+      writer.beginObject(name);
+      return;
+    }
+    String prefix = elementNamespace.isEmpty() ? null : getPrefix(elementNamespace);
+    if (prefix != null) {
+      writer.beginObject(prefix, elementNamespace, name);
+    } else {
+      writer.beginObject(elementNamespace, name);
+    }
+  }
+
   protected void beginObject(XMLWriter writer) throws XMLStreamException {
     if (type.equals(PropertyType.XML_VALUE)) {
       return;
     }
-    if (namespace != null) {
-      String prefix = getPrefix(namespace);
-      if (prefix != null) {
-        writer.beginObject(prefix, namespace, propertyName);
-      } else {
-        writer.beginObject(namespace, propertyName);
-      }
-    } else {
-      writer.beginObject(propertyName);
-    }
+    beginElement(writer, propertyName, namespace);
   }
 
   protected void writeValue(XMLWriter writer, String value) throws XMLStreamException {
@@ -337,17 +367,12 @@ public abstract class XMLSerializer<T> {
       writer.writeCharacters(value);
       return;
     }
-    if (namespace != null) {
-      String prefix = getPrefix(namespace);
-      if (prefix == null) {
-        writer.beginObject(namespace, propertyName);
-      } else {
-        writer.beginObject(prefix, namespace, propertyName);
-      }
+    if (namespace == null || namespace.equals(writer.inScopeDefaultNamespace())) {
+      writer.value(value);
+    } else {
+      beginElement(writer, propertyName, namespace);
       writer.writeCharacters(value);
       writer.endObject();
-    } else {
-      writer.value(value);
     }
   }
 

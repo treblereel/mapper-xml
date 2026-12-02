@@ -16,6 +16,11 @@
 
 package org.treblereel.gwt.xml.mapper.api;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.xml.stream.XMLStreamException;
@@ -45,6 +50,8 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   private final boolean readUnknownEnumValuesAsNull;
   private final boolean useBrowserTimezone;
   private final XMLIterator iterator;
+  private final Map<String, Object> ids = new HashMap<>();
+  private final List<IdReference> idReferences = new ArrayList<>();
   private final boolean readDateAsTimestamps;
 
   private DefaultXMLDeserializationContext(
@@ -209,6 +216,43 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   @Override
   public XMLDeserializerParameters defaultParameters() {
     return MapperContextProvider.get().defaultDeserializerParameters();
+  }
+
+  @Override
+  public void addId(String id, Object instance) {
+    if (id != null) {
+      ids.put(id, instance);
+    }
+  }
+
+  @Override
+  public void addIdReference(String id, Consumer<Object> resolver) {
+    if (id != null) {
+      idReferences.add(new IdReference(id, resolver));
+    }
+  }
+
+  @Override
+  public void resolveIdReferences() {
+    for (IdReference reference : idReferences) {
+      Object target = ids.get(reference.id);
+      if (target != null) {
+        reference.resolver.accept(target);
+      }
+    }
+    idReferences.clear();
+    ids.clear();
+  }
+
+  private static final class IdReference {
+
+    private final String id;
+    private final Consumer<Object> resolver;
+
+    private IdReference(String id, Consumer<Object> resolver) {
+      this.id = id;
+      this.resolver = resolver;
+    }
   }
 
   /** {@inheritDoc} */

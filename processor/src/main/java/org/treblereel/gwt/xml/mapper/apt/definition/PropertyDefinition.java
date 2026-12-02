@@ -28,6 +28,8 @@ import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlElements;
+import jakarta.xml.bind.annotation.XmlID;
+import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlNsForm;
 import jakarta.xml.bind.annotation.XmlSchema;
 import jakarta.xml.bind.annotation.XmlType;
@@ -217,6 +219,31 @@ public class PropertyDefinition extends Definition {
         && !context.getTypeUtils().isCollection(type)
         && !context.getTypeUtils().isIterable(type)
         && !context.getTypeUtils().isMap(type);
+  }
+
+  /** @return true if the property references objects by their {@code @XmlID} */
+  public boolean isXmlIdRef() {
+    return property.getAnnotation(XmlIDREF.class) != null;
+  }
+
+  /** @return true if the property is a collection of {@code @XmlIDREF} references */
+  public boolean isXmlIdRefCollection() {
+    return isXmlIdRef() && XmlIdRefFieldDefinition.isCollection(getBean(), context);
+  }
+
+  /** @return true if the property holds the identifier of the bean */
+  public boolean isXmlId() {
+    return property.getAnnotation(XmlID.class) != null;
+  }
+
+  /** @return the class to instantiate for a collection of references */
+  public String getXmlIdRefCollectionClass() {
+    String result = XmlListSupport.collectionClass(getBean());
+    if (result == null) {
+      throw new GenerationException(
+          "Unable to instantiate " + getBean() + " for @XmlIDREF " + property);
+    }
+    return result;
   }
 
   public boolean isXmlValue() {

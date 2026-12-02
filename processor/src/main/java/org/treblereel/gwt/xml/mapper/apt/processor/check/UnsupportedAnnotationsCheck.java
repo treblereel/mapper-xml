@@ -24,8 +24,6 @@ import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlAttachmentRef;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
-import jakarta.xml.bind.annotation.XmlID;
-import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlInlineBinaryData;
 import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlMimeType;
@@ -71,8 +69,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
           XmlMixed.class,
           XmlAnyElement.class,
           XmlAnyAttribute.class,
-          XmlID.class,
-          XmlIDREF.class,
           XmlMimeType.class,
           XmlInlineBinaryData.class,
           XmlAttachmentRef.class);

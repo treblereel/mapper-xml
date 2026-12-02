@@ -27,7 +27,6 @@ import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlMimeType;
 import jakarta.xml.bind.annotation.XmlMixed;
 import jakarta.xml.bind.annotation.XmlTransient;
-import jakarta.xml.bind.annotation.XmlType;
 import java.lang.annotation.Annotation;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -42,7 +41,6 @@ import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.DeclaredType;
-import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
@@ -92,16 +90,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
     // requires. Mapping the transient class itself is an error in JAXB, but here it is mapped.
     if (type.getAnnotation(XmlTransient.class) != null) {
       warn(context, type, "@XmlTransient on a mapped class" + IGNORED);
-    }
-
-    XmlType xmlType = type.getAnnotation(XmlType.class);
-    if (xmlType != null) {
-      if (!isDefaultFactoryClass(xmlType)) {
-        warn(context, type, "@XmlType(factoryClass)" + IGNORED);
-      }
-      if (!xmlType.factoryMethod().isEmpty()) {
-        warn(context, type, "@XmlType(factoryMethod)" + IGNORED);
-      }
     }
   }
 
@@ -168,18 +156,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
         || context.getTypeUtils().isCollection(type)
         || context.getTypeUtils().isIterable(type)
         || context.getTypeUtils().isMap(type);
-  }
-
-  private static boolean isDefaultFactoryClass(XmlType xmlType) {
-    try {
-      return xmlType.factoryClass() == XmlType.DEFAULT.class;
-    } catch (MirroredTypeException e) {
-      TypeMirror factory = e.getTypeMirror();
-      return factory.getKind() == TypeKind.DECLARED
-          && MoreElements.asType(((DeclaredType) factory).asElement())
-              .getQualifiedName()
-              .contentEquals(XmlType.DEFAULT.class.getCanonicalName());
-    }
   }
 
   private void warn(GenerationContext context, Element element, String message) {

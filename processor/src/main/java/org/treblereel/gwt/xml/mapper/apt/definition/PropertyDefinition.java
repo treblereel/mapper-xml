@@ -156,6 +156,22 @@ public class PropertyDefinition extends Definition {
     return property.getAnnotation(XmlElementWrapper.class) != null;
   }
 
+  /**
+   * Tells whether a null value is written as {@code xsi:nil="true"}. Only single-valued properties
+   * are supported: for arrays, collections and maps {@code nillable} is still ignored.
+   */
+  public boolean isNillable() {
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element == null || !element.nillable() || isAttribute() || isXmlValue()) {
+      return false;
+    }
+    TypeMirror type = getBean();
+    return !type.getKind().equals(TypeKind.ARRAY)
+        && !context.getTypeUtils().isCollection(type)
+        && !context.getTypeUtils().isIterable(type)
+        && !context.getTypeUtils().isMap(type);
+  }
+
   public boolean isXmlValue() {
     return property.getAnnotation(XmlValue.class) != null;
   }

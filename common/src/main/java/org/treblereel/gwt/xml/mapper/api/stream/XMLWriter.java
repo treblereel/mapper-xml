@@ -115,6 +115,14 @@ public interface XMLWriter {
   XMLWriter nullValue() throws XMLStreamException;
 
   /**
+   * Encodes {@code null} as an empty element marked with {@code xsi:nil="true"}, as Jakarta XML
+   * Binding does for a nillable element.
+   *
+   * @return this writer.
+   */
+  XMLWriter nilValue() throws XMLStreamException;
+
+  /**
    * Encodes {@code value}.
    *
    * @param value a boolean.

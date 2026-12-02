@@ -35,6 +35,9 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     implements InternalDeserializer<T, AbstractBeanXMLDeserializer<T>> {
 
+  private static final QName XSI_NIL =
+      new QName("http://www.w3.org/2001/XMLSchema-instance", "nil");
+
   protected final InstanceBuilder<T> instanceBuilder;
   private final IdentityDeserializationInfo defaultIdentityInfo;
   private MapLike<BeanPropertyDeserializer<T, ?>> deserializers;
@@ -161,7 +164,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                     if (!propertyName.getLocalPart().equals(getRootNodeName())) {
                       BeanPropertyDeserializer<T, ?> property =
                           getPropertyDeserializer(propertyName.getLocalPart(), ctx1);
-                      if (property != null) {
+                      if (property != null && isNil(reader1)) {
+                        // xsi:nil="true" stands for null: the property keeps its default value
+                        skipElement(reader1);
+                      } else if (property != null) {
                         ctx1.defaultParameters()
                             .setTypeInfo(
                                 new TypeDeserializationInfo<>(propertyName.getLocalPart()));
@@ -181,6 +187,20 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     }
 
     return result;
+  }
+
+  /** Tells whether the element the reader is on is marked with {@code xsi:nil="true"}. */
+  private static boolean isNil(XMLReader reader) throws XMLStreamException {
+    if (reader.peek() != XMLStreamConstants.START_ELEMENT) {
+      return false;
+    }
+    for (int i = 0; i < reader.getAttributeCount(); i++) {
+      if (XSI_NIL.equals(reader.getAttributeName(i))) {
+        String value = reader.getAttributeValue(i);
+        return "true".equals(value) || "1".equals(value);
+      }
+    }
+    return false;
   }
 
   /**

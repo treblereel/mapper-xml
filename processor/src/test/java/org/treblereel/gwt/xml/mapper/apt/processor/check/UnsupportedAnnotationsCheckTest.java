@@ -87,6 +87,7 @@ public class UnsupportedAnnotationsCheckTest {
                 "p.Bean",
                 "@XMLMapper public class Bean {",
                 "  @XmlElement(nillable = true) public String nillable;",
+                "  @XmlElement(nillable = true) public List<String> nillableList;",
                 "  @XmlElement(defaultValue = \"x\") public String withDefault;",
                 "  @XmlElementWrapper(nillable = true) public List<String> wrapped;",
                 "  @XmlElements({@XmlElement(name = \"a\", type = A.class, namespace = \"urn:a\")})",
@@ -97,7 +98,8 @@ public class UnsupportedAnnotationsCheckTest {
                 "}"));
     assertWarnings(
         warnings,
-        "@XmlElement(nillable) is not supported by mapper-xml and is ignored",
+        "@XmlElement(nillable) on an array, collection or map is not supported by mapper-xml"
+            + " and is ignored",
         "@XmlElement(defaultValue) is not supported by mapper-xml and is ignored",
         "@XmlElementWrapper(nillable) is not supported by mapper-xml and is ignored",
         "@XmlElement(namespace) inside @XmlElements is not supported by mapper-xml and is ignored");

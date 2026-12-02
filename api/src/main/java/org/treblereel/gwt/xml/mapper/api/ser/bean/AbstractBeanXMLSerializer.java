@@ -197,7 +197,9 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
 
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (!propertySerializer.isAttribute()) {
-        if (propertySerializer.getValue(value, ctx) == null && !ctx.isSerializeNulls()) {
+        if (propertySerializer.getValue(value, ctx) == null
+            && !ctx.isSerializeNulls()
+            && !propertySerializer.isNillable()) {
           continue;
         }
         if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {

@@ -160,8 +160,8 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
 
     XmlElement element = field.getAnnotation(XmlElement.class);
     if (element != null) {
-      if (element.nillable()) {
-        warn(context, field, "@XmlElement(nillable)" + IGNORED);
+      if (element.nillable() && isMultiValued(field.asType(), context)) {
+        warn(context, field, "@XmlElement(nillable) on an array, collection or map" + IGNORED);
       }
       if (!NO_DEFAULT_VALUE.equals(element.defaultValue())) {
         warn(context, field, "@XmlElement(defaultValue)" + IGNORED);
@@ -193,6 +193,13 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
                 + " on a method is ignored by mapper-xml, annotate the field instead");
       }
     }
+  }
+
+  private static boolean isMultiValued(TypeMirror type, GenerationContext context) {
+    return type.getKind() == TypeKind.ARRAY
+        || context.getTypeUtils().isCollection(type)
+        || context.getTypeUtils().isIterable(type)
+        || context.getTypeUtils().isMap(type);
   }
 
   private static boolean isDefaultFactoryClass(XmlType xmlType) {

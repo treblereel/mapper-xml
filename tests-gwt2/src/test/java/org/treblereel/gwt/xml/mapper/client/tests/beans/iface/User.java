@@ -36,9 +36,9 @@ public class User implements IUser {
   private IAddress iAddress;
 
   @XmlElements({
-    @XmlElement(name = "_Address1", type = Address.class),
-    @XmlElement(name = "_Address2", type = Address2.class),
-    @XmlElement(name = "_Address3", type = Address3.class)
+    @XmlElement(name = "iAddressList_Address1", type = Address.class),
+    @XmlElement(name = "iAddressList_Address2", type = Address2.class),
+    @XmlElement(name = "iAddressList_Address3", type = Address3.class)
   })
   private List<IAddress> iAddressList;
 
@@ -74,7 +74,7 @@ public class User implements IUser {
   @XmlElementRefs({@XmlElementRef(name = "iAddressOneElm_Address3", type = Address3.class)})
   private List<IAddress> iAddressOneElm;
 
-  @XmlElements({@XmlElement(name = "_Address3", type = Address3.class)})
+  @XmlElements({@XmlElement(name = "iAddress2OneElm_Address3", type = Address3.class)})
   private List<IAddress> iAddress2OneElm;
 
   @Override

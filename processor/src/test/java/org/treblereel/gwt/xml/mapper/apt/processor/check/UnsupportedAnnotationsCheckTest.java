@@ -103,8 +103,7 @@ public class UnsupportedAnnotationsCheckTest {
         "@XmlElement(nillable) on an array, collection or map is not supported by mapper-xml"
             + " and is ignored",
         "@XmlElement(defaultValue) is not supported by mapper-xml and is ignored",
-        "@XmlElementWrapper(nillable) is not supported by mapper-xml and is ignored",
-        "@XmlElement(namespace) inside @XmlElements is not supported by mapper-xml and is ignored");
+        "@XmlElementWrapper(nillable) is not supported by mapper-xml and is ignored");
   }
 
   @Test

@@ -27,6 +27,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlNsForm;
 import jakarta.xml.bind.annotation.XmlSchema;
 import jakarta.xml.bind.annotation.XmlType;
@@ -89,7 +90,7 @@ public class PropertyDefinition extends Definition {
   public String getPropertyName() {
     if (property.getAnnotation(XmlElementWrapper.class) != null
         && !property.getAnnotation(XmlElementWrapper.class).name().equals(DEFAULT)) {
-      if (property.getAnnotation(XmlElementRefs.class) != null) {
+      if (isElementChoice()) {
         return property.getAnnotation(XmlElementWrapper.class).name();
       }
     }
@@ -222,8 +223,31 @@ public class PropertyDefinition extends Definition {
     return property.getAnnotation(XmlValue.class) != null;
   }
 
+  /**
+   * Tells whether the element of the property is chosen by the type of its value, with {@code
+   * XmlElements} or {@code XmlElementRefs}, rather than named after the property.
+   */
+  public boolean isElementChoice() {
+    return property.getAnnotation(XmlElements.class) != null
+        || property.getAnnotation(XmlElementRefs.class) != null;
+  }
+
+  /**
+   * @return the element names of an {@link #isElementChoice() element choice} and their types, or
+   *     null
+   */
+  public Map<String, TypeMirror> getElementChoices() {
+    if (asTypeMirror() == null) {
+      return null;
+    }
+    if (property.getAnnotation(XmlElements.class) != null) {
+      return TypeUtils.getXmlElements(context, getProperty(), XmlElements.class);
+    }
+    return getXmlElementRefs();
+  }
+
   public boolean isUnWrapped() {
-    if (property.getAnnotation(XmlElementRefs.class) != null) {
+    if (isElementChoice()) {
       if (property.getAnnotation(XmlElementWrapper.class) != null) {
         return false;
       }

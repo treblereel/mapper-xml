@@ -30,7 +30,7 @@ public class NamespaceTest extends GWTTestCase {
   NSTest_XMLMapperImpl mapper = NSTest_XMLMapperImpl.INSTANCE;
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><NSTest xmlns=\"http://www.ci\"><value xmlns=\"http://www.ci\">ZZZ</value><value2><value2 xmlns=\"http://www.ci\">XXX</value2></value2></NSTest>";
+      "<?xml version='1.0' encoding='UTF-8'?><NSTest xmlns=\"http://www.ci\"><value xmlns=\"\">ZZZ</value><value2 xmlns=\"\"><value2>XXX</value2></value2></NSTest>";
 
   public void test() throws XMLStreamException {
     NSTest test1 = new NSTest();

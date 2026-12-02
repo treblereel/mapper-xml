@@ -90,6 +90,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible
   public DefaultXMLWriter beginArray() throws XMLStreamException {
     out.writeStartElement(deferredName);
+    enterElement(null);
     return this;
   }
 
@@ -98,6 +99,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible
   public DefaultXMLWriter endArray() throws XMLStreamException {
     out.writeEndElement();
+    exitElement();
     return this;
   }
 
@@ -110,6 +112,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     }
     out.writeStartElement(name);
     objCounter++;
+    enterElement(null);
     return this;
   }
 
@@ -123,6 +126,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     out.writeAttribute("xmlns", namespace);
 
     objCounter++;
+    enterElement(namespace);
     return this;
   }
 
@@ -136,6 +140,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     out.setPrefix(prefix, namespace);
     out.writeStartElement(namespace, name);
     objCounter++;
+    enterElement(null);
     return this;
   }
 
@@ -148,6 +153,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     if (objCounter == 0) {
       out.writeEndDocument();
     }
+    exitElement();
     return this;
   }
 
@@ -284,6 +290,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     if (beginNs && writeDefaultNamespace) {
       out.writeDefaultNamespace(namespace);
       writeDefaultNamespace = false;
+      declareDefaultNamespace(namespace);
     }
   }
 

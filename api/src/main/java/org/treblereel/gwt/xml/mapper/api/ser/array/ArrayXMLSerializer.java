@@ -78,6 +78,7 @@ public class ArrayXMLSerializer<T> extends BasicArrayXMLSerializer<T[]> {
           .apply(value.getClass())
           .setParent(this)
           .setPropertyName(propertyName)
+          .setNamespace(namespace)
           .serialize(writer, value, ctx, params);
     }
     endObject(writer, isWrapCollections);

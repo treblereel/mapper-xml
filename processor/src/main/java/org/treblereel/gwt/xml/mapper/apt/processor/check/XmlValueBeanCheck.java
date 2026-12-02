@@ -26,6 +26,7 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
+import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 7/11/21 */
@@ -59,9 +60,11 @@ public class XmlValueBeanCheck implements BeanCheck {
 
   private void checkThereIsOnlyOneXmlValueOrXmlAttr(
       TypeElement type, Set<Element> elements, GenerationContext context) {
+    boolean annotatedOnly = BeanDefinition.mapsAnnotatedFieldsOnly(type);
     long count =
         elements.stream()
             .filter(f -> f.getKind().isField())
+            .filter(f -> !annotatedOnly || BeanDefinition.hasMappingAnnotation(f))
             .filter(f -> f.getAnnotation(XmlValue.class) == null)
             .filter(f -> f.getAnnotation(XmlAttribute.class) == null)
             .filter(f -> f.getAnnotation(XmlTransient.class) == null)

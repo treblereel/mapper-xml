@@ -22,12 +22,18 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlCData;
 import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementRef;
+import jakarta.xml.bind.annotation.XmlElementRefs;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlNs;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlSchema;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.XmlType;
+import jakarta.xml.bind.annotation.XmlValue;
+import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,6 +45,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.lang.model.element.Element;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
@@ -46,6 +53,7 @@ import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.MirroredTypesException;
 import javax.lang.model.type.TypeMirror;
 import org.treblereel.gwt.xml.mapper.api.annotation.TargetNamespace;
+import org.treblereel.gwt.xml.mapper.api.annotation.XmlUnwrappedCollection;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlXsiType;
 import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
@@ -62,8 +70,21 @@ public class BeanDefinition extends Definition {
   private final XmlAccessorType xmlAccessorType;
   private final XmlSeeAlso xmlSeeAlso;
   private Set<PropertyDefinition> fields = new LinkedHashSet<>();
-  private Class<? extends Annotation>[] allowedPropertyAnnotations =
-      new Class[] {XmlAttribute.class, XmlCData.class, XmlElement.class};
+
+  /** The annotations that map a field when the bean uses {@link XmlAccessType#NONE}. */
+  private static final List<Class<? extends Annotation>> MAPPING_ANNOTATIONS =
+      Arrays.asList(
+          XmlAttribute.class,
+          XmlCData.class,
+          XmlElement.class,
+          XmlElements.class,
+          XmlElementRef.class,
+          XmlElementRefs.class,
+          XmlElementWrapper.class,
+          XmlValue.class,
+          XmlJavaTypeAdapter.class,
+          XmlUnwrappedCollection.class);
+
   private static final String DEFAULT = "##default";
 
   public BeanDefinition(TypeElement element, GenerationContext context) {
@@ -76,31 +97,44 @@ public class BeanDefinition extends Definition {
     xmlSchema = MoreElements.getPackage(element).getAnnotation(XmlSchema.class);
     xmlSeeAlso = getElement().getAnnotation(XmlSeeAlso.class);
 
-    /** Since we can't use reflection we ll process all this cases as default */
-    loadProperties(
-        !(xmlAccessorType == null
-            || xmlAccessorType.value().equals(XmlAccessType.FIELD)
-            || xmlAccessorType.value().equals(XmlAccessType.PROPERTY)
-            || xmlAccessorType.value().equals(XmlAccessType.PUBLIC_MEMBER)));
+    loadProperties();
+  }
+
+  /**
+   * Tells whether only annotated fields of the type are mapped, which is the case for {@link
+   * XmlAccessType#NONE}. Since we can't use reflection, the other access types are all processed as
+   * the default: every field is mapped.
+   *
+   * @param type the bean type
+   * @return true if fields without a mapping annotation are not mapped
+   */
+  public static boolean mapsAnnotatedFieldsOnly(TypeElement type) {
+    XmlAccessorType accessorType = type.getAnnotation(XmlAccessorType.class);
+    return accessorType != null && accessorType.value().equals(XmlAccessType.NONE);
+  }
+
+  /**
+   * Tells whether the field carries an annotation that maps it to XML.
+   *
+   * @param field the field
+   * @return true if the field is mapped even when the bean uses {@link XmlAccessType#NONE}
+   */
+  public static boolean hasMappingAnnotation(Element field) {
+    for (Class<? extends Annotation> annotation : MAPPING_ANNOTATIONS) {
+      if (field.getAnnotation(annotation) != null) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public TypeElement getElement() {
     return element;
   }
 
-  private void loadProperties(boolean annotated) {
-    Predicate<VariableElement> isAnnotated =
-        field -> {
-          if (annotated) {
-            for (Class<? extends Annotation> anno : allowedPropertyAnnotations) {
-              if (field.getAnnotation(anno) != null) {
-                return true;
-              }
-            }
-            return false;
-          }
-          return true;
-        };
+  private void loadProperties() {
+    boolean annotatedOnly = mapsAnnotatedFieldsOnly(element);
+    Predicate<VariableElement> isAnnotated = field -> !annotatedOnly || hasMappingAnnotation(field);
 
     Stream<PropertyDefinition> stream = getPropertyDefinitionAsStream(isAnnotated);
 

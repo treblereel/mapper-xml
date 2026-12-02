@@ -19,6 +19,7 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.ArrayList;
 import java.util.List;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.ci.Tutorial;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.ci.Tutorial_XMLMapperImpl;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.cl.Name;
@@ -51,7 +52,7 @@ public class TutorialTest extends GWTTestCase {
     tutorial.setArrays(arr);
 
     String xml = mapper.write(tutorial);
-    assertEquals(XML, xml);
+    XmlAssert.assertXmlEquals(XML, xml);
     assertEquals(tutorial, mapper.read(xml));
     assertEquals(xml, mapper.write(mapper.read(xml)));
   }

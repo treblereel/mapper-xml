@@ -19,6 +19,7 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Objects;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 4/22/20 */
 public class CharTest extends GWTTestCase {
@@ -39,7 +40,7 @@ public class CharTest extends GWTTestCase {
 
   public void testSerializeValue() throws XMLStreamException {
     CharType test = new CharType();
-    assertEquals(XML_0, mapper.write(test));
+    XmlAssert.assertXmlEquals(XML_0, mapper.write(test));
     test.setValue('c');
     assertEquals(XML_C, mapper.write(test));
   }

@@ -31,8 +31,6 @@ import jakarta.xml.bind.annotation.XmlInlineBinaryData;
 import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlMimeType;
 import jakarta.xml.bind.annotation.XmlMixed;
-import jakarta.xml.bind.annotation.XmlNsForm;
-import jakarta.xml.bind.annotation.XmlSchema;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.XmlType;
 import java.lang.annotation.Annotation;
@@ -45,7 +43,6 @@ import java.util.Set;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.element.PackageElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.DeclaredType;
@@ -87,7 +84,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
   @Override
   public void check(TypeElement type, GenerationContext context) {
     checkType(type, context);
-    checkPackage(MoreElements.getPackage(type), context);
     for (VariableElement field : context.getTypeUtils().getAllFieldsIn(type)) {
       checkField(field, context);
     }
@@ -124,30 +120,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
     }
     if (order != null && order.value() == XmlAccessOrder.ALPHABETICAL && !hasPropOrder) {
       warn(context, orderOwner, "@XmlAccessorOrder(ALPHABETICAL)" + IGNORED);
-    }
-  }
-
-  private void checkPackage(PackageElement pkg, GenerationContext context) {
-    XmlSchema schema = pkg.getAnnotation(XmlSchema.class);
-    if (schema == null) {
-      return;
-    }
-    if (!schema.namespace().isEmpty() && schema.elementFormDefault() != XmlNsForm.QUALIFIED) {
-      warn(
-          context,
-          pkg,
-          "@XmlSchema(elementFormDefault = "
-              + schema.elementFormDefault()
-              + ") is not supported by mapper-xml: local elements are written in the namespace \""
-              + schema.namespace()
-              + "\", as with QUALIFIED");
-    }
-    if (schema.attributeFormDefault() == XmlNsForm.QUALIFIED) {
-      warn(
-          context,
-          pkg,
-          "@XmlSchema(attributeFormDefault = QUALIFIED) is not supported by mapper-xml:"
-              + " attributes are written without a namespace unless @XmlAttribute(namespace) is set");
     }
   }
 

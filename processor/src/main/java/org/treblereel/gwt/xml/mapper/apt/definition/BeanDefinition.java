@@ -240,16 +240,12 @@ public class BeanDefinition extends Definition {
     return result;
   }
 
+  /**
+   * Returns the namespace of the root element of the bean. {@code @XmlRootElement(namespace)} and
+   * {@code @XmlType(namespace)} can both be set: the latter is the namespace of the qualified local
+   * elements of the class.
+   */
   public String getNamespace() {
-    if (xmlType != null
-        && !xmlType.namespace().equals(DEFAULT)
-        && xmlRootElement != null
-        && !xmlRootElement.namespace().equals(DEFAULT)) {
-      throw new GenerationException(
-          "Apply one namespace dicloration at a time. @XmlType and @XmlRootElement contain namespace declaration at "
-              + getElement());
-    }
-
     if (xmlRootElement != null && !xmlRootElement.namespace().equals(DEFAULT)) {
       return xmlRootElement.namespace();
     }

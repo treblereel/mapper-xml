@@ -165,6 +165,8 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                             .setTypeInfo(
                                 new TypeDeserializationInfo<>(propertyName.getLocalPart()));
                         property.deserialize(reader1, bean, ctx1);
+                      } else {
+                        skipElement(reader1);
                       }
                     }
                     return bean;
@@ -178,6 +180,29 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     }
 
     return result;
+  }
+
+  /**
+   * Moves the reader from the start of an element to its matching end, so that nothing inside an
+   * element without a property is read into the bean. The bean iterator expects to find the reader
+   * on that end tag, just as it does after a property has been deserialized.
+   */
+  private static void skipElement(XMLReader reader) throws XMLStreamException {
+    int depth = 0;
+    while (true) {
+      int event = reader.peek();
+      if (event == XMLStreamConstants.START_ELEMENT) {
+        depth++;
+      } else if (event == XMLStreamConstants.END_ELEMENT) {
+        depth--;
+        if (depth == 0) {
+          return;
+        }
+      } else if (event == XMLStreamConstants.END_DOCUMENT || !reader.hasNext()) {
+        return;
+      }
+      reader.next();
+    }
   }
 
   private String getPropertyName(QName property) {

@@ -225,7 +225,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    */
   public static class Builder {
 
-    protected boolean failOnUnknownProperties = true;
+    protected boolean failOnUnknownProperties = false;
 
     protected boolean wrapExceptions = true;
 
@@ -233,7 +233,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
     protected boolean useBrowserTimezone = false;
 
-    private boolean readDateAsTimestamp = true;
+    private boolean readDateAsTimestamp = false;
 
     private Builder() {}
 
@@ -244,8 +244,9 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
      * all other handling methods for unknown properties have been tried, and property remains
      * unhandled.
      *
-     * <p>Feature is enabled by default (meaning that a {@link XMLDeserializationException} will be
-     * thrown if an unknown property is encountered).
+     * <p>Feature is disabled by default, as in Jakarta XML Binding: unknown elements and attributes
+     * are skipped. When enabled, a {@link XMLDeserializationException} is thrown if an unknown
+     * property is encountered.
      *
      * @param failOnUnknownProperties true if should fail on unknown properties
      * @return the builder

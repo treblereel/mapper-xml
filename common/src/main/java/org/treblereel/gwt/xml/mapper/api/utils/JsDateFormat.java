@@ -44,7 +44,12 @@ public final class JsDateFormat implements MapperContext.DateFormat {
 
   @Override
   public Date parse(boolean useBrowserTimezone, String pattern, Boolean hasTz, String date) {
-    double value = JsDate.parse(date);
-    return new Date((long) value);
+    // JavaScript reads a date alone as UTC midnight, Jakarta XML Binding as local midnight
+    String value = date;
+    if (value != null && value.length() == 10 && value.charAt(4) == '-' && value.charAt(7) == '-') {
+      value = value + "T00:00:00";
+    }
+    double millis = JsDate.parse(value);
+    return new Date((long) millis);
   }
 }

@@ -21,6 +21,7 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
+import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 9/3/20 */
 public class FailOnUnknownPropertiesTest extends GWTTestCase {
@@ -73,6 +74,22 @@ public class FailOnUnknownPropertiesTest extends GWTTestCase {
     Bean bean = new Bean();
     bean.setValue("BEAN");
     assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  public void testUnknownElementsAreIgnoredByDefault() throws XMLStreamException {
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(XML));
+  }
+
+  public void testFailOnUnknownPropertiesWhenAsked() throws XMLStreamException {
+    try {
+      mapper.read(
+          XML, DefaultXMLDeserializationContext.builder().failOnUnknownProperties(true).build());
+      fail("an unknown element must fail");
+    } catch (XMLDeserializationException expected) {
+      // expected
+    }
   }
 
   private static XMLDeserializationContext ignoreUnknown() {

@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.client.tests.beans;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
@@ -24,6 +25,7 @@ import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
+import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 9/3/20 */
 @J2clTestInput(FailOnUnknownPropertiesTest.class)
@@ -77,6 +79,24 @@ public class FailOnUnknownPropertiesTest {
     Bean bean = new Bean();
     bean.setValue("BEAN");
     assertEquals(bean, mapper.read(xml, ignoreUnknown()));
+  }
+
+  @Test
+  public void testUnknownElementsAreIgnoredByDefault() throws XMLStreamException {
+    Bean bean = new Bean();
+    bean.setValue("BEAN");
+    assertEquals(bean, mapper.read(XML));
+  }
+
+  @Test
+  public void testFailOnUnknownPropertiesWhenAsked() throws XMLStreamException {
+    try {
+      mapper.read(
+          XML, DefaultXMLDeserializationContext.builder().failOnUnknownProperties(true).build());
+      fail("an unknown element must fail");
+    } catch (XMLDeserializationException expected) {
+      // expected
+    }
   }
 
   private static XMLDeserializationContext ignoreUnknown() {

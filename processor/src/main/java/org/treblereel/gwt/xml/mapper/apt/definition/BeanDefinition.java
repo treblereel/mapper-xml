@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.apt.definition;
 
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlAccessOrder;
 import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorOrder;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlCData;
@@ -37,6 +39,8 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -140,7 +144,20 @@ public class BeanDefinition extends Definition {
     Stream<PropertyDefinition> stream = getPropertyDefinitionAsStream(isAnnotated);
 
     if (xmlType == null || Arrays.stream(xmlType.propOrder()).allMatch(p -> p.equals(""))) {
-      stream.forEach(elm -> fields.add(elm));
+      stream.collect(Collectors.toList()).stream()
+          .collect(
+              Collectors.groupingBy(
+                  p -> p.getProperty().getEnclosingElement(),
+                  LinkedHashMap::new,
+                  Collectors.toList()))
+          .forEach(
+              (declaringClass, properties) -> {
+                if (isAlphabetical((TypeElement) declaringClass)) {
+                  properties.sort(
+                      Comparator.comparing(p -> p.getProperty().getSimpleName().toString()));
+                }
+                fields.addAll(properties);
+              });
     } else {
       Set<String> propOrder = new LinkedHashSet<>(Arrays.asList(xmlType.propOrder()));
       Map<String, PropertyDefinition> temp =
@@ -166,6 +183,19 @@ public class BeanDefinition extends Definition {
           .filter(v -> !propOrder.contains(v.getKey()))
           .forEach(v -> fields.add(v.getValue()));
     }
+  }
+
+  /**
+   * Tells whether the properties declared in a class are ordered by name: {@code
+   * XmlAccessorOrder(ALPHABETICAL)} on the class, inherited from a superclass, or on its package.
+   * The properties of a superclass still come before those of its subclasses.
+   */
+  private static boolean isAlphabetical(TypeElement declaringClass) {
+    XmlAccessorOrder order = declaringClass.getAnnotation(XmlAccessorOrder.class);
+    if (order == null) {
+      order = MoreElements.getPackage(declaringClass).getAnnotation(XmlAccessorOrder.class);
+    }
+    return order != null && order.value() == XmlAccessOrder.ALPHABETICAL;
   }
 
   private Stream<PropertyDefinition> getPropertyDefinitionAsStream(

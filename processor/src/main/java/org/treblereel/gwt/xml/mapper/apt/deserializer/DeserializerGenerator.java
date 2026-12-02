@@ -185,7 +185,7 @@ public class DeserializerGenerator extends AbstractGenerator {
             body -> {
               body.addStatement(expressionStmt);
               for (PropertyDefinition field : beanDefinition.getFields()) {
-                if (field.isUnWrapped() && (field.hasXmlSeeAlso() || field.hasXmlElementRefs())) {
+                if (field.isUnWrapped() && (field.hasXmlSeeAlso() || field.isElementChoice())) {
                   addBeanPropertyDeserializerInstance(
                       body, beanDefinition.getElement(), beanDefinition, field);
                 } else {
@@ -240,8 +240,8 @@ public class DeserializerGenerator extends AbstractGenerator {
           new MethodCallExpr(new NameExpr("map"), "put")
               .addArgument(new StringLiteralExpr(field.asTypeElement().getSimpleName().toString()))
               .addArgument(field.getPropertyName()));
-    } else if (field.hasXmlElementRefs()) {
-      for (String typeElement : field.getXmlElementRefs().keySet()) {
+    } else if (field.isElementChoice()) {
+      for (String typeElement : field.getElementChoices().keySet()) {
         body.addStatement(
             new MethodCallExpr(new NameExpr("map"), "put")
                 .addArgument(new StringLiteralExpr(typeElement))

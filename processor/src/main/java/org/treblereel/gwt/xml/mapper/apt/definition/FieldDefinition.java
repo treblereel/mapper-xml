@@ -158,6 +158,15 @@ public abstract class FieldDefinition extends Definition {
 
   public abstract Expression getFieldDeserializer(PropertyDefinition field, CompilationUnit cu);
 
+  /**
+   * @param annotation the annotation {@link #maybePolymorphicType} found
+   * @return true if the element is chosen by name, as for {@code XmlElements} and {@code
+   *     XmlElementRefs}, rather than by {@code xsi:type}
+   */
+  protected static boolean isElementChoice(Class annotation) {
+    return annotation.equals(XmlElements.class) || annotation.equals(XmlElementRefs.class);
+  }
+
   protected Pair<Class, Map<String, TypeMirror>> maybePolymorphicType(
       PropertyDefinition field, TypeMirror type) {
     if (field != null && field.getProperty() != null) {
@@ -275,8 +284,7 @@ public abstract class FieldDefinition extends Definition {
     cu.addImport(Function.class);
     cu.addImport(Inheritance.class);
     Pair<Class, Map<String, TypeMirror>> pair = maybePolymorphicType(field, type);
-    String inheritance =
-        pair.key.equals(XmlElementRefs.class) ? "Inheritance.TAG" : "Inheritance.XSI";
+    String inheritance = isElementChoice(pair.key) ? "Inheritance.TAG" : "Inheritance.XSI";
     for (Map.Entry<String, TypeMirror> typeElement : pair.value.entrySet()) {
       MethodCallExpr methodCallExpr =
           new MethodCallExpr(
@@ -287,6 +295,12 @@ public abstract class FieldDefinition extends Definition {
                   "setType")
               .addArgument(new StringLiteralExpr(typeElement.getKey()))
               .addArgument(new NameExpr(inheritance));
+      String entryNamespace = explicitNamespaces(field).get(typeElement.getKey());
+      if (entryNamespace != null) {
+        methodCallExpr =
+            new MethodCallExpr(methodCallExpr, "fixNamespace")
+                .addArgument(new StringLiteralExpr(entryNamespace));
+      }
       // TODO
       if (inheritance.equals("Inheritance.XSI")) {
         methodCallExpr =
@@ -311,6 +325,23 @@ public abstract class FieldDefinition extends Definition {
                                       .addArgument(new NameExpr("value"))))
                       .setThenStmt(returnStmt));
     }
+  }
+
+  /** @return the namespaces set explicitly on the entries of {@code XmlElements}, by name */
+  private static Map<String, String> explicitNamespaces(PropertyDefinition field) {
+    Map<String, String> result = new HashMap<>();
+    XmlElements elements =
+        field != null && field.getProperty() != null
+            ? field.getProperty().getAnnotation(XmlElements.class)
+            : null;
+    if (elements != null) {
+      for (jakarta.xml.bind.annotation.XmlElement element : elements.value()) {
+        if (!"##default".equals(element.namespace())) {
+          result.put(element.name(), element.namespace());
+        }
+      }
+    }
+    return result;
   }
 
   public abstract Expression getFieldSerializer(PropertyDefinition field, CompilationUnit cu);

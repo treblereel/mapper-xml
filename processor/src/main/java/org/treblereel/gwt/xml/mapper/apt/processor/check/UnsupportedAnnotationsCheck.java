@@ -24,7 +24,6 @@ import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlAttachmentRef;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
-import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlID;
 import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlInlineBinaryData;
@@ -152,12 +151,6 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
     XmlElementWrapper wrapper = field.getAnnotation(XmlElementWrapper.class);
     if (wrapper != null && wrapper.nillable()) {
       warn(context, field, "@XmlElementWrapper(nillable)" + IGNORED);
-    }
-
-    XmlElements elements = field.getAnnotation(XmlElements.class);
-    if (elements != null
-        && Arrays.stream(elements.value()).anyMatch(e -> !DEFAULT.equals(e.namespace()))) {
-      warn(context, field, "@XmlElement(namespace) inside @XmlElements" + IGNORED);
     }
   }
 

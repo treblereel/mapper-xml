@@ -219,6 +219,12 @@ public class MapperSuite {
             .class);
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.prettyprint.PrettyPrintTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.ElementOrderRecordTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.ElementOrderWriteTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.ElementOrderEditTest.class);
     return suite;
   }
 }

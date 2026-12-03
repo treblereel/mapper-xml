@@ -16,11 +16,14 @@
 
 package org.treblereel.gwt.xml.mapper.api.ser.bean;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.ElementOrder;
 import org.treblereel.gwt.xml.mapper.api.PropertyType;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
@@ -189,32 +192,78 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
 
   private void serializeAttribute(XMLWriter writer, T value, XMLSerializationContext ctx)
       throws XMLStreamException {
+    List<BeanPropertySerializer> attributes = new ArrayList<>();
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (propertySerializer.isAttribute()) {
-        propertySerializer.setParent(this).serialize(writer, value, ctx);
+        attributes.add(propertySerializer);
       }
+    }
+    ElementOrder order = ctx.getElementOrder();
+    List<String> recorded = order == null ? null : order.attributesOf(value);
+    if (recorded != null) {
+      attributes = OrderedProperties.attributes(attributes, recorded);
+    }
+    for (BeanPropertySerializer<T, ?> propertySerializer : attributes) {
+      propertySerializer.setParent(this).serialize(writer, value, ctx);
     }
   }
 
   private void serializeProperties(XMLWriter writer, T value, XMLSerializationContext ctx)
       throws XMLStreamException {
-
+    ElementOrder order = ctx.getElementOrder();
+    List<ElementOrder.Entry> recorded = order == null ? null : order.elementsOf(value);
+    if (recorded != null) {
+      serializePropertiesInOrder(writer, value, ctx, recorded);
+      return;
+    }
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (!propertySerializer.isAttribute()) {
-        if (propertySerializer.getValue(value, ctx) == null
-            && !ctx.isSerializeNulls()
-            && !propertySerializer.isNillable()) {
-          continue;
-        }
-        if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {
-          propertySerializer
-              .setParent(this)
-              .setPropertyType(PropertyType.XML_VALUE)
-              .serialize(writer, value, ctx);
-        } else {
-          propertySerializer.setParent(this).serialize(writer, value, ctx);
+        serializeProperty(writer, value, ctx, propertySerializer);
+      }
+    }
+  }
+
+  /** Writes the element properties in the order recorded when the bean was read. */
+  private void serializePropertiesInOrder(
+      XMLWriter writer, T value, XMLSerializationContext ctx, List<ElementOrder.Entry> recorded)
+      throws XMLStreamException {
+    List<BeanPropertySerializer> elements = new ArrayList<>();
+    Map<BeanPropertySerializer, Integer> sizes = new HashMap<>();
+    for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
+      if (!propertySerializer.isAttribute()) {
+        elements.add(propertySerializer);
+        if (propertySerializer.isRepeatedElement()) {
+          sizes.put(propertySerializer, ItemSlices.size(propertySerializer.getValue(value, ctx)));
         }
       }
+    }
+    for (OrderedProperties.Step step : OrderedProperties.elements(elements, recorded, sizes)) {
+      if (step.from < 0) {
+        serializeProperty(writer, value, ctx, step.serializer);
+      } else {
+        step.serializer.setParent(this).serializeItems(writer, value, ctx, step.from, step.to);
+      }
+    }
+  }
+
+  private void serializeProperty(
+      XMLWriter writer,
+      T value,
+      XMLSerializationContext ctx,
+      BeanPropertySerializer<T, ?> propertySerializer)
+      throws XMLStreamException {
+    if (propertySerializer.getValue(value, ctx) == null
+        && !ctx.isSerializeNulls()
+        && !propertySerializer.isNillable()) {
+      return;
+    }
+    if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {
+      propertySerializer
+          .setParent(this)
+          .setPropertyType(PropertyType.XML_VALUE)
+          .serialize(writer, value, ctx);
+    } else {
+      propertySerializer.setParent(this).serialize(writer, value, ctx);
     }
   }
 

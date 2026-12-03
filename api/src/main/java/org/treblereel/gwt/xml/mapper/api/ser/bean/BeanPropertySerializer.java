@@ -78,19 +78,40 @@ public abstract class BeanPropertySerializer<T, V> extends HasSerializer<V, XMLS
    */
   public void serialize(XMLWriter writer, T bean, XMLSerializationContext ctx)
       throws XMLStreamException {
+    serializeValue(writer, getValue(bean, ctx), ctx);
+  }
+
+  /**
+   * Serializes the items [from, to) of a property whose items are written as separate elements,
+   * where an element order puts them.
+   *
+   * @param writer writer
+   * @param bean bean containing the property to serialize
+   * @param ctx context of the serialization process
+   * @param from the index of the first item
+   * @param to the index after the last item
+   */
+  public void serializeItems(
+      XMLWriter writer, T bean, XMLSerializationContext ctx, int from, int to)
+      throws XMLStreamException {
+    serializeValue(writer, (V) ItemSlices.slice(getValue(bean, ctx), from, to), ctx);
+  }
+
+  private void serializeValue(XMLWriter writer, V value, XMLSerializationContext ctx)
+      throws XMLStreamException {
     writer.unescapeName(propertyName);
-    if (isNillable() && getValue(bean, ctx) == null) {
+    if (isNillable() && value == null) {
       writer.nilValue();
       return;
     }
-    getSerializer(getValue(bean, ctx) != null ? getValue(bean, ctx).getClass() : null)
+    getSerializer(value != null ? value.getClass() : null)
         .setPropertyName(propertyName)
         .setPropertyType(type)
         .setNamespace(getNamespace())
         .setPrefix(getPrefix())
         .setParent(parent)
         .isAttribute(isAttribute())
-        .serialize(writer, getValue(bean, ctx), ctx, getParameters());
+        .serialize(writer, value, ctx, getParameters());
   }
 
   /**
@@ -121,6 +142,16 @@ public abstract class BeanPropertySerializer<T, V> extends HasSerializer<V, XMLS
    * @return true if the property is nillable
    */
   protected boolean isNillable() {
+    return false;
+  }
+
+  /**
+   * Tells whether the property is an array or a collection whose items are written as separate
+   * elements, each of which an element order can place.
+   *
+   * @return true for repeated elements
+   */
+  protected boolean isRepeatedElement() {
     return false;
   }
 

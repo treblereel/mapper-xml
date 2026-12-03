@@ -31,6 +31,7 @@ import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlID;
 import jakarta.xml.bind.annotation.XmlIDREF;
+import jakarta.xml.bind.annotation.XmlList;
 import jakarta.xml.bind.annotation.XmlNsForm;
 import jakarta.xml.bind.annotation.XmlSchema;
 import jakarta.xml.bind.annotation.XmlType;
@@ -269,6 +270,34 @@ public class PropertyDefinition extends Definition {
             || (type.getKind().equals(TypeKind.DECLARED)
                 && MoreTypes.asElement(type).getKind().equals(ElementKind.ENUM));
     return simple ? element.defaultValue() : null;
+  }
+
+  /**
+   * Tells whether the property is an array, a collection or an iterable whose items are written as
+   * separate elements, each of which an element order can place: not wrapped, not an {@code
+   * XmlList} value, not a map, a 2D array or a {@code byte[]}.
+   */
+  public boolean isRepeatedElement() {
+    TypeMirror type = getBean();
+    boolean array = type.getKind().equals(TypeKind.ARRAY);
+    if (!array
+        && !context.getTypeUtils().isCollection(type)
+        && !context.getTypeUtils().isIterable(type)) {
+      return false;
+    }
+    if (isWrapped() || isAttribute() || isXmlValue()) {
+      return false;
+    }
+    if (property.getAnnotation(XmlList.class) != null
+        && XmlListSupport.isSupported(type, context)) {
+      return false;
+    }
+    if (array) {
+      TypeMirror component = ((ArrayType) type).getComponentType();
+      return !component.getKind().equals(TypeKind.ARRAY)
+          && !component.getKind().equals(TypeKind.BYTE);
+    }
+    return true;
   }
 
   public boolean isXmlValue() {

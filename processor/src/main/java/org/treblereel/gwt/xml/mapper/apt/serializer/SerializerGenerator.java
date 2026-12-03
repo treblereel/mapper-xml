@@ -349,6 +349,7 @@ public class SerializerGenerator extends AbstractGenerator {
     getValue(anonymousClassBody, beanDefinition, propertyDefinition);
     isAttribute(anonymousClassBody, propertyDefinition);
     isNillable(anonymousClassBody, propertyDefinition);
+    isRepeatedElement(anonymousClassBody, propertyDefinition);
     getNamespace(anonymousClassBody, propertyDefinition);
     getPrefix(anonymousClassBody, beanDefinition, propertyDefinition);
   }
@@ -448,6 +449,24 @@ public class SerializerGenerator extends AbstractGenerator {
       method.setModifiers(Modifier.Keyword.PROTECTED);
       method.addAnnotation(Override.class);
       method.setName("isNillable");
+      method.setType(new ClassOrInterfaceType().setName("boolean"));
+      method
+          .getBody()
+          .ifPresent(
+              body ->
+                  body.addAndGetStatement(
+                      new ReturnStmt().setExpression(new BooleanLiteralExpr(true))));
+      anonymousClassBody.add(method);
+    }
+  }
+
+  private void isRepeatedElement(
+      NodeList<BodyDeclaration<?>> anonymousClassBody, PropertyDefinition propertyDefinition) {
+    if (propertyDefinition.isRepeatedElement()) {
+      MethodDeclaration method = new MethodDeclaration();
+      method.setModifiers(Modifier.Keyword.PROTECTED);
+      method.addAnnotation(Override.class);
+      method.setName("isRepeatedElement");
       method.setType(new ClassOrInterfaceType().setName("boolean"));
       method
           .getBody()

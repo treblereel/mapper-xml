@@ -75,17 +75,26 @@ final class ItemSlices {
   }
 
   /** @return a copy of the items [from, to) of the value, of the same kind of value */
-  static Object slice(Object value, int from, int to) {
+  /**
+   * Returns the value in a form whose items {@link #slice} reaches by index: a list for an {@link
+   * Iterable}, the value itself for an array. Done once per write, so that writing the items one by
+   * one does not walk the collection for each of them.
+   */
+  static Object indexed(Object value) {
     if (value instanceof Iterable) {
       List<Object> result = new ArrayList<>();
-      int index = 0;
       for (Object item : (Iterable<?>) value) {
-        if (index >= from && index < to) {
-          result.add(item);
-        }
-        index++;
+        result.add(item);
       }
       return result;
+    }
+    return value;
+  }
+
+  /** The items [from, to) of a value returned by {@link #indexed}. */
+  static Object slice(Object value, int from, int to) {
+    if (value instanceof List) {
+      return new ArrayList<>(((List<?>) value).subList(from, to));
     }
     if (value instanceof Object[]) {
       return Arrays.copyOfRange((Object[]) value, from, to);

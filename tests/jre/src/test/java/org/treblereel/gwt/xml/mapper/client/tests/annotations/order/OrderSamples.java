@@ -28,5 +28,13 @@ public final class OrderSamples {
           + "<tags><tag>t1</tag><tag>t2</tag></tags>"
           + "<steps><a>A1</a><b>B1</b></steps><steps><b>B2</b><a>A2</a></steps></task>";
 
+  /** SOURCE written without an order: attributes and elements in the order of the fields. */
+  public static final String FIELD_ORDER =
+      "<?xml version='1.0' encoding='UTF-8'?><task id=\"1\" name=\"N\"><title>T</title><owner>O</owner>"
+          + "<due xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>"
+          + "<alias>a1</alias><alias>a2</alias><phone>p1</phone><codes>c2</codes><codes>c1</codes>"
+          + "<step><b>B</b><a>A</a></step><steps><b>B1</b><a>A1</a></steps><steps><b>B2</b><a>A2</a></steps>"
+          + "<tags><tag>t1</tag><tag>t2</tag></tags><link><href>h</href></link><note><text>n</text></note></task>";
+
   private OrderSamples() {}
 }

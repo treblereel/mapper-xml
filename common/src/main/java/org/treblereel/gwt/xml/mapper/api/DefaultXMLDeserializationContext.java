@@ -51,13 +51,16 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   private final Map<String, Object> ids = new HashMap<>();
   private final List<IdReference> idReferences = new ArrayList<>();
   private final boolean readDateAsTimestamps;
+  private final ElementOrder elementOrder;
 
   private DefaultXMLDeserializationContext(
       boolean failOnUnknownProperties,
       boolean wrapExceptions,
       boolean readUnknownEnumValuesAsNull,
       boolean useBrowserTimezone,
-      boolean readDateAsTimestamps) {
+      boolean readDateAsTimestamps,
+      ElementOrder elementOrder) {
+    this.elementOrder = elementOrder;
     this.failOnUnknownProperties = failOnUnknownProperties;
     this.wrapExceptions = wrapExceptions;
     this.readUnknownEnumValuesAsNull = readUnknownEnumValuesAsNull;
@@ -157,6 +160,11 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
   /** {@inheritDoc} */
   @Override
+  public ElementOrder getElementOrder() {
+    return elementOrder;
+  }
+
+  @Override
   public XMLDeserializerParameters defaultParameters() {
     return MapperContextProvider.get().defaultDeserializerParameters();
   }
@@ -235,6 +243,8 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
     private boolean readDateAsTimestamp = false;
 
+    private ElementOrder elementOrder;
+
     private Builder() {}
 
     /**
@@ -310,7 +320,20 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
           wrapExceptions,
           readUnknownEnumValuesAsNull,
           useBrowserTimezone,
-          readDateAsTimestamp);
+          readDateAsTimestamp,
+          elementOrder);
+    }
+
+    /**
+     * Records the order of the elements and attributes of every bean read, so that writing with
+     * {@code keepOrder} can follow it.
+     *
+     * @param elementOrder where to record it
+     * @return the builder
+     */
+    public Builder recordOrder(ElementOrder elementOrder) {
+      this.elementOrder = elementOrder;
+      return this;
     }
   }
 

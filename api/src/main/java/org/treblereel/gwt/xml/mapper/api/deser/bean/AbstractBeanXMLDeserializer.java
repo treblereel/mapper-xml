@@ -21,6 +21,7 @@ import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.ElementOrder;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
@@ -141,6 +142,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
             deserializers.get(BeanPropertyDeserializer.attributeKey(propertyName));
         if (property != null) {
           processed = true;
+          recordAttribute(ctx, instance, property);
           if (reader.getAttributeValue(i) != null) {
             ctx.defaultParameters().setTypeInfo(new TypeDeserializationInfo<T>(propertyName));
             property.deserialize(reader.getAttributeValue(i), instance, ctx);
@@ -148,6 +150,8 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
         } else if (anyAttribute != null && isWildcardAttribute(reader.getAttributeName(i))) {
           if (otherAttributes == null) {
             otherAttributes = new LinkedHashMap<>();
+            // all of them are written together, where the first one was
+            recordAttribute(ctx, instance, anyAttribute);
           }
           otherAttributes.put(reader.getAttributeName(i), reader.getAttributeValue(i));
         }
@@ -181,6 +185,9 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                         || !propertyName.getLocalPart().equals(getRootNodeName())) {
                       BeanPropertyDeserializer<T, ?> property =
                           getPropertyDeserializer(propertyName.getLocalPart(), ctx1);
+                      if (property != null) {
+                        recordElement(ctx1, bean, property);
+                      }
                       if (property != null && isNil(reader1)) {
                         // xsi:nil="true" stands for null: the property keeps its default value
                         skipElement(reader1);
@@ -216,6 +223,24 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
         && !XSI_NIL.getNamespaceURI().equals(namespace)
         && !"xmlns".equals(name.getPrefix())
         && !"xmlns".equals(name.getLocalPart());
+  }
+
+  /** Records an attribute of the bean in the element order, when one is being recorded. */
+  private static void recordAttribute(
+      XMLDeserializationContext ctx, Object bean, BeanPropertyDeserializer<?, ?> property) {
+    ElementOrder order = ctx.getElementOrder();
+    if (order != null && property.getPropertyName() != null) {
+      order.recordAttribute(bean, property.getPropertyName());
+    }
+  }
+
+  /** Records a child element of the bean in the element order, when one is being recorded. */
+  private static void recordElement(
+      XMLDeserializationContext ctx, Object bean, BeanPropertyDeserializer<?, ?> property) {
+    ElementOrder order = ctx.getElementOrder();
+    if (order != null && property.getPropertyName() != null) {
+      order.recordElement(bean, property.getPropertyName());
+    }
   }
 
   /** Tells whether the element the reader is on is marked with {@code xsi:nil="true"}. */

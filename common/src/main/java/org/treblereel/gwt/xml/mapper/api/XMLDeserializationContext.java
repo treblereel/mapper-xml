@@ -87,6 +87,12 @@ public interface XMLDeserializationContext extends XMLMappingContext {
   XMLDeserializerParameters defaultParameters();
 
   /**
+   * @return where the order of elements and attributes is recorded while reading, or null when it
+   *     is not
+   */
+  ElementOrder getElementOrder();
+
+  /**
    * Records the object identified by an {@code @XmlID} value, so that {@code @XmlIDREF} references
    * to it can be resolved.
    *

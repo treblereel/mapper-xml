@@ -135,4 +135,15 @@ public class ElementOrderEditTest extends GWTTestCase {
             task,
             DefaultXMLSerializationContext.builder().keepOrder(order).prettyPrint(true).build()));
   }
+
+  public void testCollectionSetToNullWithSerializeNulls() throws XMLStreamException {
+    Task task = read();
+    task.alias = null;
+    String written =
+        mapper.write(
+            task,
+            DefaultXMLSerializationContext.builder().keepOrder(order).serializeNulls(true).build());
+    // a null collection is written once, where its first item was
+    assertTrue(written, written.contains("<title>T</title><alias/><phone>p1</phone><codes>"));
+  }
 }

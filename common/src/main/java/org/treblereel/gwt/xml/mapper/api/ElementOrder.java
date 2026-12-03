@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,12 +48,9 @@ public final class ElementOrder {
    */
   public void recordElement(Object bean, String property) {
     Record record = record(bean);
-    int index = 0;
-    for (Entry entry : record.elements) {
-      if (entry.property.equals(property)) {
-        index++;
-      }
-    }
+    Integer count = record.occurrences.get(property);
+    int index = count == null ? 0 : count;
+    record.occurrences.put(property, index + 1);
     record.elements.add(new Entry(property, index));
   }
 
@@ -100,6 +98,7 @@ public final class ElementOrder {
 
     private final List<Entry> elements = new ArrayList<>();
     private final List<String> attributes = new ArrayList<>();
+    private final Map<String, Integer> occurrences = new HashMap<>();
   }
 
   /** A child element: the property it maps to and its occurrence among that property's elements. */

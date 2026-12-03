@@ -36,5 +36,22 @@ public final class OrderSamples {
           + "<step><b>B</b><a>A</a></step><steps><b>B1</b><a>A1</a></steps><steps><b>B2</b><a>A2</a></steps>"
           + "<tags><tag>t1</tag><tag>t2</tag></tags><link><href>h</href></link><note><text>n</text></note></task>";
 
+  /** SOURCE with pretty print. */
+  public static final String PRETTY =
+      "<?xml version='1.0' encoding='UTF-8'?>\n"
+          + "<task name=\"N\" id=\"1\">\n"
+          + "  <owner>O</owner>\n"
+          + "  <step>\n    <a>A</a>\n    <b>B</b>\n  </step>\n"
+          + "  <title>T</title>\n"
+          + "  <alias>a1</alias>\n  <phone>p1</phone>\n  <alias>a2</alias>\n"
+          + "  <codes>c2</codes>\n  <codes>c1</codes>\n"
+          + "  <due xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>\n"
+          + "  <link>\n    <href>h</href>\n  </link>\n"
+          + "  <note>\n    <text>n</text>\n  </note>\n"
+          + "  <tags>\n    <tag>t1</tag>\n    <tag>t2</tag>\n  </tags>\n"
+          + "  <steps>\n    <a>A1</a>\n    <b>B1</b>\n  </steps>\n"
+          + "  <steps>\n    <b>B2</b>\n    <a>A2</a>\n  </steps>\n"
+          + "</task>";
+
   private OrderSamples() {}
 }

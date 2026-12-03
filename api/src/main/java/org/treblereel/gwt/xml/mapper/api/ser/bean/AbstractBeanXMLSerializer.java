@@ -229,11 +229,17 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
       throws XMLStreamException {
     List<BeanPropertySerializer> elements = new ArrayList<>();
     Map<BeanPropertySerializer, Integer> sizes = new HashMap<>();
+    Map<BeanPropertySerializer, Object> items = new HashMap<>();
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (!propertySerializer.isAttribute()) {
         elements.add(propertySerializer);
-        if (propertySerializer.isRepeatedElement()) {
-          sizes.put(propertySerializer, ItemSlices.size(propertySerializer.getValue(value, ctx)));
+        Object propertyValue;
+        // a null collection is written as a whole, under today's rules for nulls
+        if (propertySerializer.isRepeatedElement()
+            && (propertyValue = propertySerializer.getValue(value, ctx)) != null) {
+          Object indexed = ItemSlices.indexed(propertyValue);
+          items.put(propertySerializer, indexed);
+          sizes.put(propertySerializer, ItemSlices.size(indexed));
         }
       }
     }
@@ -241,7 +247,9 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
       if (step.from < 0) {
         serializeProperty(writer, value, ctx, step.serializer);
       } else {
-        step.serializer.setParent(this).serializeItems(writer, value, ctx, step.from, step.to);
+        step.serializer
+            .setParent(this)
+            .serializeItems(writer, items.get(step.serializer), ctx, step.from, step.to);
       }
     }
   }

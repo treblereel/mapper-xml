@@ -92,9 +92,9 @@ public abstract class BeanPropertySerializer<T, V> extends HasSerializer<V, XMLS
    * @param to the index after the last item
    */
   public void serializeItems(
-      XMLWriter writer, T bean, XMLSerializationContext ctx, int from, int to)
+      XMLWriter writer, Object items, XMLSerializationContext ctx, int from, int to)
       throws XMLStreamException {
-    serializeValue(writer, (V) ItemSlices.slice(getValue(bean, ctx), from, to), ctx);
+    serializeValue(writer, (V) ItemSlices.slice(items, from, to), ctx);
   }
 
   private void serializeValue(XMLWriter writer, V value, XMLSerializationContext ctx)

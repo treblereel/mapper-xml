@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.client.tests.annotations.order;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
@@ -144,5 +145,17 @@ public class ElementOrderEditTest {
         mapper.write(
             task,
             DefaultXMLSerializationContext.builder().keepOrder(order).prettyPrint(true).build()));
+  }
+
+  @Test
+  public void testCollectionSetToNullWithSerializeNulls() throws XMLStreamException {
+    Task task = read();
+    task.alias = null;
+    String written =
+        mapper.write(
+            task,
+            DefaultXMLSerializationContext.builder().keepOrder(order).serializeNulls(true).build());
+    // a null collection is written once, where its first item was
+    assertTrue(written, written.contains("<title>T</title><alias/><phone>p1</phone><codes>"));
   }
 }

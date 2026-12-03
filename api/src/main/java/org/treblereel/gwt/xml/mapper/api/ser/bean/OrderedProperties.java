@@ -51,7 +51,8 @@ final class OrderedProperties {
   /**
    * @param serializers the element properties, in the order of the fields
    * @param entries the recorded child elements of the bean
-   * @param sizes the number of items of each repeated-element property
+   * @param sizes the number of items of each repeated-element property; a property missing here
+   *     (its value is null) is placed as a whole at its first entry
    */
   static List<Step> elements(
       List<BeanPropertySerializer> serializers,
@@ -67,7 +68,7 @@ final class OrderedProperties {
       if (serializer == null) {
         continue;
       }
-      if (serializer.isRepeatedElement()) {
+      if (sizes.containsKey(serializer)) {
         placed.add(serializer);
         Integer known = highest.get(serializer);
         highest.put(
@@ -92,11 +93,7 @@ final class OrderedProperties {
         steps.add(at, new Step(serializer, from, size));
       }
     }
-    for (BeanPropertySerializer serializer : serializers) {
-      if (!placed.contains(serializer)) {
-        steps.add(insertionPoint(steps, serializers, serializer), new Step(serializer, -1, -1));
-      }
-    }
+    addUnplaced(steps, serializers, placed);
     return steps;
   }
 
@@ -115,11 +112,7 @@ final class OrderedProperties {
         steps.add(new Step(serializer, -1, -1));
       }
     }
-    for (BeanPropertySerializer serializer : serializers) {
-      if (!placed.contains(serializer)) {
-        steps.add(insertionPoint(steps, serializers, serializer), new Step(serializer, -1, -1));
-      }
-    }
+    addUnplaced(steps, serializers, placed);
     List<BeanPropertySerializer> result = new ArrayList<>();
     for (Step step : steps) {
       result.add(step.serializer);
@@ -127,18 +120,31 @@ final class OrderedProperties {
     return result;
   }
 
-  /** Before the first step of a property declared after the given one, else at the end. */
-  private static int insertionPoint(
+  /**
+   * Adds the properties without an entry, each before the first step of a property declared after
+   * it, else at the end.
+   */
+  private static void addUnplaced(
       List<Step> steps,
       List<BeanPropertySerializer> serializers,
-      BeanPropertySerializer serializer) {
-    int declared = serializers.indexOf(serializer);
-    for (int i = 0; i < steps.size(); i++) {
-      if (serializers.indexOf(steps.get(i).serializer) > declared) {
-        return i;
+      Set<BeanPropertySerializer> placed) {
+    Map<BeanPropertySerializer, Integer> declared = new HashMap<>();
+    for (int i = 0; i < serializers.size(); i++) {
+      declared.put(serializers.get(i), i);
+    }
+    for (int i = 0; i < serializers.size(); i++) {
+      BeanPropertySerializer serializer = serializers.get(i);
+      if (!placed.contains(serializer)) {
+        int at = steps.size();
+        for (int j = 0; j < steps.size(); j++) {
+          if (declared.get(steps.get(j).serializer) > i) {
+            at = j;
+            break;
+          }
+        }
+        steps.add(at, new Step(serializer, -1, -1));
       }
     }
-    return steps.size();
   }
 
   private static Map<String, BeanPropertySerializer> byName(

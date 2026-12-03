@@ -47,6 +47,7 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
   private final boolean orderMapEntriesByKeys;
   private final boolean wrapExceptions;
   private final boolean prettyPrint;
+  private final ElementOrder elementOrder;
   private final String indent;
 
   private DefaultXMLSerializationContext(
@@ -58,7 +59,9 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       boolean orderMapEntriesByKeys,
       boolean wrapExceptions,
       boolean prettyPrint,
-      String indent) {
+      String indent,
+      ElementOrder elementOrder) {
+    this.elementOrder = elementOrder;
     this.serializeNulls = serializeNulls;
     this.writeDatesAsTimestamps = writeDatesAsTimestamps;
     this.writeDateKeysAsTimestamps = writeDateKeysAsTimestamps;
@@ -163,6 +166,11 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       writer.setIndent(indent);
     }
     return writer;
+  }
+
+  @Override
+  public ElementOrder getElementOrder() {
+    return elementOrder;
   }
 
   @Override
@@ -284,6 +292,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     protected boolean prettyPrint = false;
 
     protected String indent = "  ";
+
+    protected ElementOrder elementOrder;
 
     protected boolean wrapCollections = true;
 
@@ -453,7 +463,20 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
           orderMapEntriesByKeys,
           wrapExceptions,
           prettyPrint,
-          indent);
+          indent,
+          elementOrder);
+    }
+
+    /**
+     * Writes the beans read with {@code recordOrder} in the order recorded then, instead of the
+     * order of their fields.
+     *
+     * @param elementOrder the recorded order
+     * @return the builder
+     */
+    public Builder keepOrder(ElementOrder elementOrder) {
+      this.elementOrder = elementOrder;
+      return this;
     }
   }
 

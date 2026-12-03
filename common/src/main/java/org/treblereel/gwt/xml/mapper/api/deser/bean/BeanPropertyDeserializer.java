@@ -91,6 +91,16 @@ public abstract class BeanPropertyDeserializer<T, V>
    */
   public abstract void setValue(T bean, V value, XMLDeserializationContext ctx);
 
+  /**
+   * Returns the name of the property, the key of its entries in an {@code ElementOrder}: the same
+   * name its serializer has.
+   *
+   * @return the property name, or null if it is not known
+   */
+  public String getPropertyName() {
+    return null;
+  }
+
   public void deserialize(String value, T bean, XMLDeserializationContext ctx) {
     setValue(bean, deserialize(value, ctx), ctx);
   }

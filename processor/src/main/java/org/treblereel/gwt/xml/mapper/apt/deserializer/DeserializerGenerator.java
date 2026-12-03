@@ -226,6 +226,7 @@ public class DeserializerGenerator extends AbstractGenerator {
             .setAnonymousClassBody(anonymousClassBody));
     addNewDeserializer(field, anonymousClassBody);
     setValue(type, typeArg, beanDefinition, field, anonymousClassBody);
+    getPropertyName(field, anonymousClassBody);
 
     ExpressionStmt expressionStmt = new ExpressionStmt();
     VariableDeclarationExpr variableDeclarationExpr = new VariableDeclarationExpr();
@@ -295,6 +296,7 @@ public class DeserializerGenerator extends AbstractGenerator {
                     .setAnonymousClassBody(anonymousClassBody)));
     addNewDeserializer(field, anonymousClassBody);
     setValue(type, typeArg, beanDefinition, field, anonymousClassBody);
+    getPropertyName(field, anonymousClassBody);
     isAttribute(anonymousClassBody, field);
     if (field.getDefaultValue() != null) {
       MethodDeclaration defaultValue = new MethodDeclaration();
@@ -378,6 +380,26 @@ public class DeserializerGenerator extends AbstractGenerator {
           beanProperty.addArgument(expr).addArgument(new StringLiteralExpr(field.getWrapped().key));
     }
     return expr;
+  }
+
+  /**
+   * Generates {@code getPropertyName()}, which returns the name the serializer of the property has:
+   * the key of the property's entries in an {@code ElementOrder}.
+   */
+  private void getPropertyName(
+      PropertyDefinition field, NodeList<BodyDeclaration<?>> anonymousClassBody) {
+    MethodDeclaration method = new MethodDeclaration();
+    method.setModifiers(Modifier.Keyword.PUBLIC);
+    method.addAnnotation(Override.class);
+    method.setName("getPropertyName");
+    method.setType(new ClassOrInterfaceType().setName("String"));
+    method
+        .getBody()
+        .ifPresent(
+            body ->
+                body.addAndGetStatement(
+                    new ReturnStmt(new StringLiteralExpr(field.getPropertyName()))));
+    anonymousClassBody.add(method);
   }
 
   private void setValue(

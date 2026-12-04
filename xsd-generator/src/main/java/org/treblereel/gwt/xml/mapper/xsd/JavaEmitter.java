@@ -378,7 +378,9 @@ public class JavaEmitter {
   }
 
   private static String javadoc(String text) {
-    String cleaned = text.trim().replace("*/", "*&#47;").replace("@", "{@literal @}");
+    // a backslash could start a unicode escape, which javac reads even in comments
+    String cleaned =
+        text.trim().replace("\\", "&#92;").replace("*/", "*&#47;").replace("@", "{@literal @}");
     return " " + cleaned.replaceAll("\\s*\\n\\s*", "\n ") + " ";
   }
 

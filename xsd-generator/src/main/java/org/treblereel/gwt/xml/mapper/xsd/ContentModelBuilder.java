@@ -316,6 +316,12 @@ final class ContentModelBuilder {
       XSElementDeclaration head, List<XSElementDeclaration> group, int max) {
     XSTypeDefinition headType = head.getTypeDefinition();
     TypeRef base = headType.getName() != null ? collector.classOfType(headType) : null;
+    for (XSElementDeclaration member : group) {
+      if (!collector.isSubclass(member.getTypeDefinition(), headType)) {
+        // a member whose class copies the base instead of extending it
+        base = null;
+      }
+    }
     if (base == null) {
       base = TypeRef.of(Object.class);
     }

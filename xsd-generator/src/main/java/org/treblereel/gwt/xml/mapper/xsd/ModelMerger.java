@@ -69,18 +69,31 @@ public class ModelMerger {
       properties.put(property.javaName(), property);
     }
     Set<String> inB = new LinkedHashSet<>();
+    List<String> order = new ArrayList<>(properties.keySet());
+    String previous = null;
     for (JavaProperty property : b.properties()) {
       inB.add(property.javaName());
       JavaProperty known = properties.get(property.javaName());
+      if (known == null) {
+        // after the property that precedes it in this schema, so that sequences keep their order
+        int at = previous == null ? 0 : order.indexOf(previous) + 1;
+        order.add(at, property.javaName());
+      }
       properties.put(
           property.javaName(),
           known == null ? optional(property) : merge(a, known, property, sourceA, sourceB));
+      previous = property.javaName();
     }
     for (JavaProperty property : a.properties()) {
       if (!inB.contains(property.javaName())) {
         properties.put(property.javaName(), optional(property));
       }
     }
+    Map<String, JavaProperty> ordered = new LinkedHashMap<>();
+    for (String name : order) {
+      ordered.put(name, properties.get(name));
+    }
+    properties = ordered;
     Map<String, JavaClass> nested = new LinkedHashMap<>();
     for (JavaClass type : a.nestedClasses()) {
       nested.put(type.name(), type);
@@ -169,7 +182,12 @@ public class ModelMerger {
     Map<String, String> constants = new LinkedHashMap<>(a.constantToValue());
     for (Map.Entry<String, String> constant : b.constantToValue().entrySet()) {
       if (!constants.containsValue(constant.getValue())) {
-        constants.putIfAbsent(constant.getKey(), constant.getValue());
+        String name = constant.getKey();
+        int n = 2;
+        while (constants.containsKey(name)) {
+          name = constant.getKey() + "_" + n++;
+        }
+        constants.put(name, constant.getValue());
       }
     }
     return new JavaEnum(a.packageName(), a.name(), constants, a.javadoc());

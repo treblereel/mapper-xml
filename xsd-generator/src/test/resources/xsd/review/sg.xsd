@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="drawing"><xs:complexType><xs:sequence><xs:element ref="shape"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="shape" abstract="true" type="Shape"/>
+  <xs:element name="circle" type="Circle" substitutionGroup="shape"/>
+  <xs:element name="group" type="Group" substitutionGroup="shape"/>
+  <xs:complexType name="Shape"><xs:sequence><xs:element name="id" type="xs:string"/></xs:sequence></xs:complexType>
+  <xs:complexType name="Circle"><xs:complexContent><xs:extension base="Shape"><xs:sequence><xs:element name="r" type="xs:int"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Group"><xs:complexContent><xs:extension base="Shape">
+    <xs:choice maxOccurs="unbounded"><xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:string"/></xs:choice>
+  </xs:extension></xs:complexContent></xs:complexType>
+</xs:schema>

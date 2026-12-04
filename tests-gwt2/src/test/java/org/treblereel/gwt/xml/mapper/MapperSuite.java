@@ -247,6 +247,7 @@ public class MapperSuite {
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.xmlattr
             .XmlNamespaceAttributeTest.class);
+    suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.xsd.GeneratedModelTest.class);
     return suite;
   }
 }

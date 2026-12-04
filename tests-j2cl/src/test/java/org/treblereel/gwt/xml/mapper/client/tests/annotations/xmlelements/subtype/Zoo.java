@@ -32,4 +32,10 @@ public class Zoo {
   public List<Animal> animals;
 
   public Mouse mouse;
+
+  @XmlElements({
+    @XmlElement(name = "pet", type = Animal.class),
+    @XmlElement(name = "kitten", type = Cat.class)
+  })
+  public Animal pet;
 }

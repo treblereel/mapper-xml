@@ -107,4 +107,16 @@ public class XmlElementsSubtypeTest {
         "<?xml version='1.0' encoding='UTF-8'?><zoo><animals><name>m</name></animals></zoo>",
         mapper.write(zoo));
   }
+
+  @Test
+  public void testSingleChoiceWithDifferentClasses() throws XMLStreamException {
+    Zoo first = new Zoo();
+    first.pet = animal("a");
+    Zoo second = new Zoo();
+    second.pet = cat("c");
+    assertEquals(DECLARATION + "<zoo><pet><name>a</name></pet></zoo>", mapper.write(first));
+    assertEquals(
+        DECLARATION + "<zoo><kitten><name>c</name><indoor>false</indoor></kitten></zoo>",
+        mapper.write(second));
+  }
 }

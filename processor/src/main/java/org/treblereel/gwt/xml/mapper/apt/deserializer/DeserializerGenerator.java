@@ -271,7 +271,19 @@ public class DeserializerGenerator extends AbstractGenerator {
   }
 
   private void addAliasToMap(BlockStmt body, PropertyDefinition field) {
-    if (field.hasXmlSeeAlso()) {
+    // an element choice names its elements itself, whatever @XmlSeeAlso its type has
+    if (field.isElementChoice()) {
+      Set<String> locals = new LinkedHashSet<>();
+      for (String key : field.getElementChoices().keySet()) {
+        locals.add(ElementNames.localPart(key));
+      }
+      for (String typeElement : locals) {
+        body.addStatement(
+            new MethodCallExpr(new NameExpr("map"), "put")
+                .addArgument(new StringLiteralExpr(typeElement))
+                .addArgument(field.getPropertyName()));
+      }
+    } else if (field.hasXmlSeeAlso()) {
 
       Set<String> names = new LinkedHashSet<>();
       List<TypeElement> types = new ArrayList<>(Arrays.asList(field.getXmlSeeAlso()));
@@ -286,17 +298,6 @@ public class DeserializerGenerator extends AbstractGenerator {
         body.addStatement(
             new MethodCallExpr(new NameExpr("map"), "put")
                 .addArgument(new StringLiteralExpr(name))
-                .addArgument(field.getPropertyName()));
-      }
-    } else if (field.isElementChoice()) {
-      Set<String> locals = new LinkedHashSet<>();
-      for (String key : field.getElementChoices().keySet()) {
-        locals.add(ElementNames.localPart(key));
-      }
-      for (String typeElement : locals) {
-        body.addStatement(
-            new MethodCallExpr(new NameExpr("map"), "put")
-                .addArgument(new StringLiteralExpr(typeElement))
                 .addArgument(field.getPropertyName()));
       }
     }

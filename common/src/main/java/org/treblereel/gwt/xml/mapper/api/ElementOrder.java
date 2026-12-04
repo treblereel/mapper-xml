@@ -34,10 +34,49 @@ import java.util.Map;
 public final class ElementOrder {
 
   private final Map<Object, Record> records = new IdentityHashMap<>();
+  private final Map<Object, List<MiscNode>> prologs = new IdentityHashMap<>();
+  private final Map<Object, List<MiscNode>> epilogs = new IdentityHashMap<>();
 
   /** Forgets everything recorded. */
   public void clear() {
     records.clear();
+    prologs.clear();
+    epilogs.clear();
+  }
+
+  /**
+   * Records what precedes the root element of a document: comments, processing instructions and the
+   * {@code DOCTYPE}, in document order.
+   *
+   * @param root the bean read from the root element
+   * @param prolog the nodes before it
+   */
+  public void recordProlog(Object root, List<MiscNode> prolog) {
+    if (!prolog.isEmpty()) {
+      prologs.put(root, new ArrayList<>(prolog));
+    }
+  }
+
+  /**
+   * Records the comments and processing instructions after the root element of a document.
+   *
+   * @param root the bean read from the root element
+   * @param epilog the nodes after it
+   */
+  public void recordEpilog(Object root, List<MiscNode> epilog) {
+    if (!epilog.isEmpty()) {
+      epilogs.put(root, new ArrayList<>(epilog));
+    }
+  }
+
+  /** @return the nodes before the root element read into this bean, or null */
+  public List<MiscNode> prologOf(Object root) {
+    return prologs.get(root);
+  }
+
+  /** @return the nodes after the root element read into this bean, or null */
+  public List<MiscNode> epilogOf(Object root) {
+    return epilogs.get(root);
   }
 
   /**

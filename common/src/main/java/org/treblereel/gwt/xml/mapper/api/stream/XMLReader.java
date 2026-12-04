@@ -161,8 +161,8 @@ public interface XMLReader {
   boolean isPreserveWhitespace();
 
   /**
-   * While true, the comments and processing instructions the reader skips are queued, see {@link
-   * #drainMisc()}. Off by default.
+   * While true, the comments and processing instructions the reader skips, and the {@code DOCTYPE},
+   * are queued, see {@link #drainMisc()}. Off by default.
    *
    * @param collect whether to queue skipped comments and processing instructions
    */

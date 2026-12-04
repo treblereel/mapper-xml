@@ -248,8 +248,15 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public String getOutput() {
-    String result = new XMLSerializer().serializeToString(xml);
-    return HEADER + (isPrettyPrint() ? "\n" : "") + result;
+    StringBuilder result = new StringBuilder(HEADER);
+    // the prolog, the root element and the epilog, each on a line of its own with pretty print
+    for (int i = 0; i < xml.childNodes.getLength(); i++) {
+      if (isPrettyPrint()) {
+        result.append("\n");
+      }
+      result.append(new XMLSerializer().serializeToString(xml.childNodes.item(i)));
+    }
+    return result.toString();
   }
 
   @Override
@@ -456,6 +463,6 @@ public class JsNativeXMLWriter implements XMLWriter {
   @JsType(isNative = true, namespace = JsPackage.GLOBAL)
   public static class XMLSerializer {
     @JsMethod
-    public native String serializeToString(Document xml);
+    public native String serializeToString(Node node);
   }
 }

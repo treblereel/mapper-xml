@@ -53,6 +53,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible private boolean writeDefaultNamespace = true;
   @GwtIncompatible private int objCounter = 0;
   @GwtIncompatible private boolean documentStarted;
+  @GwtIncompatible private boolean documentEnded;
 
   @GwtIncompatible
   private com.ctc.wstx.stax.WstxOutputFactory xmlOutputFactory =
@@ -176,9 +177,6 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     whitespace(whitespaceBeforeEnd());
     out.writeEndElement();
     objCounter--;
-    if (objCounter == 0) {
-      out.writeEndDocument();
-    }
     exitElement();
     return this;
   }
@@ -310,6 +308,16 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public String getOutput() {
+    // the document is ended only now: comments and processing instructions may follow the root
+    if (documentStarted && !documentEnded) {
+      try {
+        out.writeEndDocument();
+        out.flush();
+      } catch (javax.xml.stream.XMLStreamException e) {
+        throw new IllegalStateException(e);
+      }
+      documentEnded = true;
+    }
     return sw.toString();
   }
 

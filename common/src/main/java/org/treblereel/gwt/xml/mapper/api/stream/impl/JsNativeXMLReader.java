@@ -157,7 +157,8 @@ public class JsNativeXMLReader implements XMLReader {
       if (candidate.misc != null) {
         if (candidate.misc.getKind() == MiscNode.Kind.DOCTYPE) {
           doctype = candidate.misc;
-        } else if (collectMisc) {
+        }
+        if (collectMisc) {
           misc.add(candidate.misc);
         }
         continue;

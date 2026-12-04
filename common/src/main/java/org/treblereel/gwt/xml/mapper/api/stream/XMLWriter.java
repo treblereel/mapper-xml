@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api.stream;
 
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * XMLWriter interface.
@@ -200,4 +201,43 @@ public interface XMLWriter {
   void writeSchemaLocation(String s, String schemaLocation) throws XMLStreamException;
 
   void writeTargetNamespace(String targetNamespace) throws XMLStreamException;
+
+  /**
+   * Writes a comment.
+   *
+   * @param text the text of the comment, without {@code <!--} and {@code -->}
+   */
+  void writeComment(String text) throws XMLStreamException;
+
+  /**
+   * Writes a processing instruction.
+   *
+   * @param target its target
+   * @param data its data, possibly empty or null
+   */
+  void writeProcessingInstruction(String target, String data) throws XMLStreamException;
+
+  /**
+   * Writes a {@code DOCTYPE}, before the root element.
+   *
+   * @param doctype a node of kind {@link MiscNode.Kind#DOCTYPE}
+   */
+  void writeDoctype(MiscNode doctype) throws XMLStreamException;
+
+  /**
+   * Writes markup as it is, as a child of the innermost open element.
+   *
+   * @param markup one well-formed element
+   * @throws XMLStreamException if the markup is not one well-formed element
+   */
+  void writeRaw(String markup) throws XMLStreamException;
+
+  /**
+   * Starts a part of the output that pretty print leaves alone: no line breaks or indentation are
+   * added until the matching {@link #endVerbatim()}. Calls nest.
+   */
+  void beginVerbatim();
+
+  /** Ends a part started by {@link #beginVerbatim()}. */
+  void endVerbatim();
 }

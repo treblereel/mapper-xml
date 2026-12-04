@@ -34,6 +34,7 @@ package org.treblereel.gwt.xml.mapper.api.stream.impl;
 
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.GwtIncompatible;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * DefaultXMLWriter class.
@@ -51,6 +52,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible private boolean serializeNulls = true;
   @GwtIncompatible private boolean writeDefaultNamespace = true;
   @GwtIncompatible private int objCounter = 0;
+  @GwtIncompatible private boolean documentStarted;
 
   @GwtIncompatible
   private com.ctc.wstx.stax.WstxOutputFactory xmlOutputFactory =
@@ -109,11 +111,14 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter beginObject(String name) throws XMLStreamException {
-    if (objCounter == 0) {
+    if (objCounter == 0 && !documentStarted) {
       out.writeStartDocument();
+      documentStarted = true;
       if (isPrettyPrint()) {
         out.writeCharacters("\n");
       }
+    } else if (objCounter == 0 && isPrettyPrint()) {
+      out.writeCharacters("\n");
     }
     whitespace(whitespaceBeforeChild());
     out.writeStartElement(name);
@@ -125,11 +130,14 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public DefaultXMLWriter beginObject(String namespace, String name) throws XMLStreamException {
-    if (objCounter == 0) {
+    if (objCounter == 0 && !documentStarted) {
       out.writeStartDocument();
+      documentStarted = true;
       if (isPrettyPrint()) {
         out.writeCharacters("\n");
       }
+    } else if (objCounter == 0 && isPrettyPrint()) {
+      out.writeCharacters("\n");
     }
     whitespace(whitespaceBeforeChild());
     out.writeStartElement(name);
@@ -144,11 +152,14 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible
   public DefaultXMLWriter beginObject(String prefix, String namespace, String name)
       throws XMLStreamException {
-    if (objCounter == 0) {
+    if (objCounter == 0 && !documentStarted) {
       out.writeStartDocument();
+      documentStarted = true;
       if (isPrettyPrint()) {
         out.writeCharacters("\n");
       }
+    } else if (objCounter == 0 && isPrettyPrint()) {
+      out.writeCharacters("\n");
     }
     whitespace(whitespaceBeforeChild());
     out.setPrefix(prefix, namespace);
@@ -357,6 +368,99 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   public void writeTargetNamespace(String targetNamespace) throws XMLStreamException {
     if (beginNs) {
       out.writeAttribute("targetNamespace", targetNamespace);
+    }
+  }
+
+  @Override
+  @GwtIncompatible
+  public void writeComment(String text) throws XMLStreamException {
+    beforeMisc();
+    out.writeComment(text);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void writeProcessingInstruction(String target, String data) throws XMLStreamException {
+    beforeMisc();
+    if (data == null || data.isEmpty()) {
+      out.writeProcessingInstruction(target);
+    } else {
+      out.writeProcessingInstruction(target, data);
+    }
+  }
+
+  @Override
+  @GwtIncompatible
+  public void writeDoctype(MiscNode doctype) throws XMLStreamException {
+    beforeMisc();
+    out.writeDTD(doctype.doctypeDeclaration());
+  }
+
+  @Override
+  @GwtIncompatible
+  public void writeRaw(String markup) throws XMLStreamException {
+    checkWellFormed(markup);
+    beforeMisc();
+    // close a pending start tag before writing raw markup into the element
+    out.writeCharacters("");
+    ((org.codehaus.stax2.XMLStreamWriter2) out).writeRaw(markup);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void beginVerbatim() {
+    super.beginVerbatim();
+  }
+
+  @Override
+  @GwtIncompatible
+  public void endVerbatim() {
+    super.endVerbatim();
+  }
+
+  /**
+   * Before a comment, processing instruction, DOCTYPE or raw markup: the declaration, if no element
+   * was started yet, else the whitespace of pretty print.
+   */
+  @GwtIncompatible
+  private void beforeMisc() throws XMLStreamException {
+    if (objCounter == 0) {
+      if (!documentStarted) {
+        out.writeStartDocument();
+        documentStarted = true;
+      }
+      if (isPrettyPrint()) {
+        out.writeCharacters("\n");
+      }
+      return;
+    }
+    whitespace(whitespaceBeforeChild());
+  }
+
+  @GwtIncompatible
+  private void checkWellFormed(String markup) throws XMLStreamException {
+    try {
+      javax.xml.stream.XMLStreamReader check =
+          new com.ctc.wstx.stax.WstxInputFactory()
+              .createXMLStreamReader(new java.io.StringReader(markup));
+      int elements = 0;
+      int depth = 0;
+      while (check.hasNext()) {
+        int event = check.next();
+        if (event == javax.xml.stream.XMLStreamConstants.START_ELEMENT) {
+          if (depth == 0) {
+            elements++;
+          }
+          depth++;
+        } else if (event == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+          depth--;
+        }
+      }
+      if (elements != 1) {
+        throw new XMLStreamException("Not one well-formed element: " + markup);
+      }
+    } catch (javax.xml.stream.XMLStreamException e) {
+      throw new XMLStreamException("Not one well-formed element: " + markup, e);
     }
   }
 

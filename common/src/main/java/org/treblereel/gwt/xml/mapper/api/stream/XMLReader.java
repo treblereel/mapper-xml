@@ -16,9 +16,11 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream;
 
+import java.util.List;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * XMLReader interface.
@@ -146,4 +148,41 @@ public interface XMLReader {
   String getAttributeValue(int index);
 
   String getAttributeType(int index);
+
+  /**
+   * While true, whitespace-only text between tags is reported as {@code CHARACTERS} instead of
+   * being skipped. Used by mixed content, where such text is content. Off by default.
+   *
+   * @param preserve whether to report whitespace-only text
+   */
+  void setPreserveWhitespace(boolean preserve);
+
+  /** @return whether whitespace-only text is currently reported */
+  boolean isPreserveWhitespace();
+
+  /**
+   * While true, the comments and processing instructions the reader skips are queued, see {@link
+   * #drainMisc()}. Off by default.
+   *
+   * @param collect whether to queue skipped comments and processing instructions
+   */
+  void setCollectMisc(boolean collect);
+
+  /**
+   * @return the comments and processing instructions skipped since the last call, in document
+   *     order; empty when there are none
+   */
+  List<MiscNode> drainMisc();
+
+  /** @return the {@code DOCTYPE} of the document once the reader has passed it, else null */
+  MiscNode getDoctype();
+
+  /**
+   * Reads the current element, which must be a {@code START_ELEMENT}, with its whole subtree as
+   * markup, and moves past its end tag. The markup is self-contained: the namespace declarations in
+   * scope that the subtree uses are declared on its root element.
+   *
+   * @return the markup of the element
+   */
+  String nextFragment() throws XMLStreamException;
 }

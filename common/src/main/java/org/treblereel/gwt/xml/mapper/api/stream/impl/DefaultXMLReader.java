@@ -120,6 +120,9 @@ public class DefaultXMLReader extends JsNativeXMLReader {
         }
       } else if (event == XMLStreamConstants.DTD) {
         doctype = readDoctype();
+        if (collectMisc && doctype != null) {
+          misc.add(doctype);
+        }
       } else if (!preserveWhitespace && isWhitespaceText()) {
         if (whitespace == null) {
           whitespace = new StringBuilder();

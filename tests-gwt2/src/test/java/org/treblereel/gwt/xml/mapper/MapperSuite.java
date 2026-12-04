@@ -235,6 +235,18 @@ public class MapperSuite {
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.CommentsTest.class);
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.PrologTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso.typeonly.SeeAlsoTypeOnlyTest
+            .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlelements.ns
+            .XmlElementsNamespaceTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlelements.subtype
+            .XmlElementsSubtypeTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.xmlattr
+            .XmlNamespaceAttributeTest.class);
     return suite;
   }
 }

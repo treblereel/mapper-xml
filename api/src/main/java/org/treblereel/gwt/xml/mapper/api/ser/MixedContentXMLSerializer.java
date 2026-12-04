@@ -21,6 +21,7 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
+import org.treblereel.gwt.xml.mapper.api.XmlFragment;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLSerializationException;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
@@ -75,6 +76,10 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
     }
     if (item instanceof String) {
       writer.writeCharacters((String) item);
+      return;
+    }
+    if (item instanceof XmlFragment) {
+      XmlAnyElementXMLSerializer.write(writer, item, propertyName);
       return;
     }
     XMLSerializer<Object> serializer = (XMLSerializer<Object>) alternatives.apply(item.getClass());

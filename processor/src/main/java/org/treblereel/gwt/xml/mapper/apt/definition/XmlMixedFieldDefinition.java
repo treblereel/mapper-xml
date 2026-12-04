@@ -33,6 +33,7 @@ import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.type.WildcardType;
+import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlElements;
 import java.util.Map;
 import java.util.function.Function;
@@ -78,9 +79,14 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
                                           alternative.getValue()))))));
     }
     body.addStatement(new ReturnStmt(new NullLiteralExpr()));
-    return new MethodCallExpr(
-            new NameExpr(MixedContentXMLDeserializer.class.getCanonicalName()), "newInstance")
-        .addArgument(function("String", XMLDeserializer.class.getSimpleName(), body));
+    MethodCallExpr deserializer =
+        new MethodCallExpr(
+                new NameExpr(MixedContentXMLDeserializer.class.getCanonicalName()), "newInstance")
+            .addArgument(function("String", XMLDeserializer.class.getSimpleName(), body));
+    if (field.getProperty().getAnnotation(XmlAnyElement.class) != null) {
+      deserializer = new MethodCallExpr(deserializer, "keepUnknownElements");
+    }
+    return deserializer;
   }
 
   @Override

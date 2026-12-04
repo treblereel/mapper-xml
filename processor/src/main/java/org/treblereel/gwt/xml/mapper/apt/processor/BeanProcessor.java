@@ -42,11 +42,13 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlMixedSupport;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 import org.treblereel.gwt.xml.mapper.apt.generator.MapperGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.BeanCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.UnsupportedAnnotationsCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlMixedCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlValueBeanCheck;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
@@ -63,6 +65,7 @@ public class BeanProcessor {
       new HashSet<BeanCheck>() {
         {
           add(new XmlValueBeanCheck());
+          add(new XmlMixedCheck());
           add(new UnsupportedAnnotationsCheck());
         }
       };
@@ -101,6 +104,11 @@ public class BeanProcessor {
   }
 
   private void processField(VariableElement field) {
+    if (checkField(field) && XmlMixedSupport.isMixed(field)) {
+      // the items are text and the alternatives, not the declared item type
+      XmlMixedSupport.alternatives(field, context).values().forEach(this::checkTypeAndAdd);
+      return;
+    }
     if (checkField(field)) {
       // Ensure the serializer/deserializer is generated for the fields concrete type, considering
       // XmlElement and XmlElementRef types

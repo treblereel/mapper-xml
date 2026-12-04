@@ -1,0 +1,129 @@
+/*
+ * Copyright © 2026 Treblereel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.treblereel.gwt.xml.mapper.api.deser;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
+import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
+import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
+import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
+
+/**
+ * Reads the whole content of an element with mixed content ({@code @XmlMixed}) into a list: each
+ * run of text, whitespace included, becomes a {@code String}, each child element the bean its
+ * alternative maps it to. Adjacent text and CDATA are joined. Child elements without an alternative
+ * are skipped. The reader starts on the start tag of the element and ends on its end tag.
+ */
+public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
+
+  private final Function<String, XMLDeserializer<?>> alternatives;
+
+  protected MixedContentXMLDeserializer(Function<String, XMLDeserializer<?>> alternatives) {
+    this.alternatives = alternatives;
+  }
+
+  /**
+   * @param alternatives the deserializer for a child element name, or null when it has none
+   * @return a new deserializer
+   */
+  public static MixedContentXMLDeserializer newInstance(
+      Function<String, XMLDeserializer<?>> alternatives) {
+    return new MixedContentXMLDeserializer(alternatives);
+  }
+
+  @Override
+  protected List<Object> doDeserialize(
+      XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
+      throws XMLStreamException {
+    List<Object> result = new ArrayList<>();
+    boolean preserve = reader.isPreserveWhitespace();
+    reader.setPreserveWhitespace(true);
+    try {
+      StringBuilder text = null;
+      reader.next();
+      while (true) {
+        int event = reader.peek();
+        if (event == XMLStreamConstants.CHARACTERS
+            || event == XMLStreamConstants.CDATA
+            || event == XMLStreamConstants.SPACE) {
+          if (text == null) {
+            text = new StringBuilder();
+          }
+          text.append(reader.rowValue());
+        } else if (event == XMLStreamConstants.START_ELEMENT) {
+          text = flush(result, text);
+          readElement(reader, ctx, params, result);
+        } else if (event == XMLStreamConstants.END_ELEMENT
+            || event == XMLStreamConstants.END_DOCUMENT
+            || !reader.hasNext()) {
+          flush(result, text);
+          return result;
+        }
+        reader.next();
+      }
+    } finally {
+      reader.setPreserveWhitespace(preserve);
+    }
+  }
+
+  /** Reads one child element; the reader ends on its end tag. */
+  protected void readElement(
+      XMLReader reader,
+      XMLDeserializationContext ctx,
+      XMLDeserializerParameters params,
+      List<Object> result)
+      throws XMLStreamException {
+    XMLDeserializer<?> deserializer = alternatives.apply(reader.peekNodeName().getLocalPart());
+    if (deserializer == null) {
+      skipElement(reader);
+      return;
+    }
+    Object value = deserializer.deserialize(reader, ctx, params);
+    if (value != null) {
+      result.add(value);
+    }
+  }
+
+  private static StringBuilder flush(List<Object> result, StringBuilder text) {
+    if (text != null && text.length() > 0) {
+      result.add(text.toString());
+    }
+    return null;
+  }
+
+  /** Moves the reader from the start of an element to its matching end. */
+  protected static void skipElement(XMLReader reader) throws XMLStreamException {
+    int depth = 0;
+    while (true) {
+      int event = reader.peek();
+      if (event == XMLStreamConstants.START_ELEMENT) {
+        depth++;
+      } else if (event == XMLStreamConstants.END_ELEMENT) {
+        depth--;
+        if (depth == 0) {
+          return;
+        }
+      } else if (event == XMLStreamConstants.END_DOCUMENT || !reader.hasNext()) {
+        return;
+      }
+      reader.next();
+    }
+  }
+}

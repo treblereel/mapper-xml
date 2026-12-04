@@ -81,8 +81,10 @@ public class ApplicationProcessor extends AbstractProcessor {
   private void processXmlElements(GenerationContext context, Class clazz) {
     Set<Element> elms = context.getRoundEnvironment().getElementsAnnotatedWith(clazz);
     for (Element elm : elms) {
-      TypeUtils.getXmlElements(context, MoreElements.asVariable(elm), clazz)
-          .forEach((k, v) -> beans.add(MoreTypes.asTypeElement(v)));
+      TypeUtils.getXmlElements(context, MoreElements.asVariable(elm), clazz).values().stream()
+          // a simple type is not a bean; the checks of the property report it where it matters
+          .filter(v -> !context.getTypeUtils().isSimpleType(v))
+          .forEach(v -> beans.add(MoreTypes.asTypeElement(v)));
     }
   }
 

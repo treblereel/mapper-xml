@@ -119,6 +119,20 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       String type,
       Map<String, String> bufferedProperties)
       throws XMLStreamException {
+    // whitespace-only text between the child elements of a bean is indentation, also when the
+    // bean sits inside mixed content, where the reader reports it
+    boolean preserveWhitespace = reader.isPreserveWhitespace();
+    reader.setPreserveWhitespace(false);
+    try {
+      return deserializeContent(reader, ctx, params);
+    } finally {
+      reader.setPreserveWhitespace(preserveWhitespace);
+    }
+  }
+
+  private T deserializeContent(
+      final XMLReader reader, final XMLDeserializationContext ctx, XMLDeserializerParameters params)
+      throws XMLStreamException {
     boolean processed = false;
     if (reader.peek() == XMLStreamConstants.START_DOCUMENT) {
       reader.next();
@@ -172,6 +186,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       String xmlValue = getXmlValuePropertyName();
 
       initDeserializers().get(xmlValue).deserialize(reader, instance, ctx);
+      processed = true;
+    } else if (getXmlMixedPropertyName() != null) {
+      // the whole content goes to the mixed property; the reader ends on the end tag of the bean
+      deserializers.get(getXmlMixedPropertyName()).deserialize(reader, instance, ctx);
       processed = true;
     } else {
       result =
@@ -295,6 +313,11 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
   protected abstract String getXmlRootElement();
 
   protected String getXmlValuePropertyName() {
+    return null;
+  }
+
+  /** @return the name of the {@code @XmlMixed} property that holds the whole content, or null */
+  protected String getXmlMixedPropertyName() {
     return null;
   }
 

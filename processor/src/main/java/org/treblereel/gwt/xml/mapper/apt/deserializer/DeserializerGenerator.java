@@ -139,6 +139,21 @@ public class DeserializerGenerator extends AbstractGenerator {
                             body.addStatement(
                                 new ReturnStmt(
                                     new StringLiteralExpr(xmlvalue.getPropertyName())))));
+
+    type.getFields().stream()
+        .filter(PropertyDefinition::isXmlMixed)
+        .findFirst()
+        .ifPresent(
+            mixed ->
+                declaration
+                    .addMethod("getXmlMixedPropertyName", Modifier.Keyword.PROTECTED)
+                    .addAnnotation(Override.class)
+                    .setType(String.class)
+                    .getBody()
+                    .ifPresent(
+                        body ->
+                            body.addStatement(
+                                new ReturnStmt(new StringLiteralExpr(mixed.getPropertyName())))));
   }
 
   @Override
@@ -194,7 +209,10 @@ public class DeserializerGenerator extends AbstractGenerator {
             body -> {
               body.addStatement(expressionStmt);
               for (PropertyDefinition field : beanDefinition.getFields()) {
-                if (field.isUnWrapped() && (field.hasXmlSeeAlso() || field.isElementChoice())) {
+                // a mixed property is found by its own name: it reads the whole content
+                if (!field.isXmlMixed()
+                    && field.isUnWrapped()
+                    && (field.hasXmlSeeAlso() || field.isElementChoice())) {
                   addBeanPropertyDeserializerInstance(
                       body, beanDefinition.getElement(), beanDefinition, field);
                 } else {

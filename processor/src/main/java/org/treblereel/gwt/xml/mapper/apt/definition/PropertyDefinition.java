@@ -285,7 +285,7 @@ public class PropertyDefinition extends Definition {
         && !context.getTypeUtils().isIterable(type)) {
       return false;
     }
-    if (isWrapped() || isAttribute() || isXmlValue()) {
+    if (isWrapped() || isAttribute() || isXmlValue() || isXmlMixed()) {
       return false;
     }
     if (property.getAnnotation(XmlList.class) != null
@@ -298,6 +298,11 @@ public class PropertyDefinition extends Definition {
           && !component.getKind().equals(TypeKind.BYTE);
     }
     return true;
+  }
+
+  /** @return true if the property holds mixed content, see {@link XmlMixedSupport} */
+  public boolean isXmlMixed() {
+    return XmlMixedSupport.isMixed(property);
   }
 
   public boolean isXmlValue() {

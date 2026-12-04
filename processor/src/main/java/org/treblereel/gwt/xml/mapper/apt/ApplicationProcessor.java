@@ -22,6 +22,7 @@ import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
+import jakarta.xml.bind.annotation.XmlType;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -99,10 +100,14 @@ public class ApplicationProcessor extends AbstractProcessor {
       e.getTypeMirrors()
           .forEach(
               type -> {
-                if (MoreTypes.asTypeElement(type).getAnnotation(XmlRootElement.class) == null) {
+                TypeElement listed = MoreTypes.asTypeElement(type);
+                // the xsi:type value is the @XmlType name, so a root element is not needed
+                if (listed.getAnnotation(XmlRootElement.class) == null
+                    && listed.getAnnotation(XmlType.class) == null) {
                   throw new GenerationException(
                       type
-                          + " must be annotated with @XmlRootElement because it's declared in @XmlSeeAlso at "
+                          + " must be annotated with @XmlType or @XmlRootElement because it's"
+                          + " declared in @XmlSeeAlso at "
                           + elm);
                 } else {
                   beans.add(MoreTypes.asTypeElement(type));

@@ -33,10 +33,19 @@
 package org.treblereel.gwt.xml.mapper.api.stream.impl;
 
 import java.io.StringReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.GwtIncompatible;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.utils.NumberUtils;
 
 public class DefaultXMLReader extends JsNativeXMLReader {
@@ -51,6 +60,11 @@ public class DefaultXMLReader extends JsNativeXMLReader {
    * the current CHARACTERS event until the next call to {@link #next()}.
    */
   @GwtIncompatible private String pendingWhitespace;
+
+  @GwtIncompatible private boolean preserveWhitespace;
+  @GwtIncompatible private boolean collectMisc;
+  @GwtIncompatible private List<MiscNode> misc = new ArrayList<>();
+  @GwtIncompatible private MiscNode doctype;
 
   @GwtIncompatible
   private final com.ctc.wstx.stax.WstxInputFactory xmlInputFactory =
@@ -83,20 +97,37 @@ public class DefaultXMLReader extends JsNativeXMLReader {
   }
 
   /**
-   * Skips whitespace-only text between tags, which is indentation rather than content. The one
-   * exception is whitespace that makes up the whole content of an element, which is kept. This
-   * matches what {@link JsNativeXMLReader} does in the browser.
+   * Skips what is not content: comments, processing instructions and the {@code DOCTYPE} (queued or
+   * remembered), and whitespace-only text between tags, which is indentation rather than content
+   * unless whitespace is being preserved. The one exception is whitespace that makes up the whole
+   * content of an element, which is kept. This matches what {@link JsNativeXMLReader} does in the
+   * browser.
    *
    * @param previous the event the reader was on before moving to the current one
    */
   @GwtIncompatible
-  private void skipIgnorableWhitespace(int previous) throws XMLStreamException {
+  private void skipNonContent(int previous) throws XMLStreamException {
     StringBuilder whitespace = null;
-    while (isWhitespaceText()) {
-      if (whitespace == null) {
-        whitespace = new StringBuilder();
+    while (true) {
+      int event = reader.getEventType();
+      if (event == XMLStreamConstants.COMMENT) {
+        if (collectMisc) {
+          misc.add(MiscNode.comment(reader.getText()));
+        }
+      } else if (event == XMLStreamConstants.PROCESSING_INSTRUCTION) {
+        if (collectMisc) {
+          misc.add(MiscNode.processingInstruction(reader.getPITarget(), reader.getPIData()));
+        }
+      } else if (event == XMLStreamConstants.DTD) {
+        doctype = readDoctype();
+      } else if (!preserveWhitespace && isWhitespaceText()) {
+        if (whitespace == null) {
+          whitespace = new StringBuilder();
+        }
+        whitespace.append(reader.getText());
+      } else {
+        break;
       }
-      whitespace.append(reader.getText());
       reader.next();
     }
     if (whitespace != null
@@ -104,6 +135,20 @@ public class DefaultXMLReader extends JsNativeXMLReader {
         && reader.getEventType() == XMLStreamConstants.END_ELEMENT) {
       pendingWhitespace = whitespace.toString();
     }
+  }
+
+  @GwtIncompatible
+  private MiscNode readDoctype() throws XMLStreamException {
+    org.codehaus.stax2.DTDInfo info = ((org.codehaus.stax2.XMLStreamReader2) reader).getDTDInfo();
+    if (info == null) {
+      return null;
+    }
+    String subset = info.getDTDInternalSubset();
+    return MiscNode.doctype(
+        info.getDTDRootName(),
+        info.getDTDPublicId(),
+        info.getDTDSystemId(),
+        subset == null || subset.trim().isEmpty() ? null : subset);
   }
 
   @GwtIncompatible
@@ -254,7 +299,213 @@ public class DefaultXMLReader extends JsNativeXMLReader {
     }
     int previous = reader.getEventType();
     reader.next();
-    skipIgnorableWhitespace(previous);
+    skipNonContent(previous);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void setPreserveWhitespace(boolean preserve) {
+    this.preserveWhitespace = preserve;
+  }
+
+  @Override
+  @GwtIncompatible
+  public boolean isPreserveWhitespace() {
+    return preserveWhitespace;
+  }
+
+  @Override
+  @GwtIncompatible
+  public void setCollectMisc(boolean collect) {
+    this.collectMisc = collect;
+  }
+
+  @Override
+  @GwtIncompatible
+  public List<MiscNode> drainMisc() {
+    if (misc.isEmpty()) {
+      return Collections.emptyList();
+    }
+    List<MiscNode> result = misc;
+    misc = new ArrayList<>();
+    return result;
+  }
+
+  @Override
+  @GwtIncompatible
+  public MiscNode getDoctype() {
+    return doctype;
+  }
+
+  @Override
+  @GwtIncompatible
+  public String nextFragment() throws XMLStreamException {
+    if (peek() != XMLStreamConstants.START_ELEMENT) {
+      throw new XMLStreamException("nextFragment() must be called on a start element");
+    }
+    try {
+      StringBuilder markup = new StringBuilder();
+      Deque<Map<String, String>> scopes = new ArrayDeque<>();
+      Deque<String> names = new ArrayDeque<>();
+      boolean open = startTag(markup, scopes, names);
+      while (!names.isEmpty()) {
+        reader.next();
+        int event = reader.getEventType();
+        if (event == XMLStreamConstants.START_ELEMENT) {
+          closeStartTag(markup, open);
+          open = startTag(markup, scopes, names);
+          continue;
+        }
+        if (event == XMLStreamConstants.END_ELEMENT) {
+          if (open) {
+            markup.append("/>");
+          } else {
+            markup.append("</").append(names.peek()).append('>');
+          }
+          open = false;
+          names.pop();
+          scopes.pop();
+          continue;
+        }
+        closeStartTag(markup, open);
+        open = false;
+        if (event == XMLStreamConstants.CHARACTERS || event == XMLStreamConstants.SPACE) {
+          escape(markup, reader.getText(), false);
+        } else if (event == XMLStreamConstants.CDATA) {
+          markup.append("<![CDATA[").append(reader.getText()).append("]]>");
+        } else if (event == XMLStreamConstants.COMMENT) {
+          markup.append("<!--").append(reader.getText()).append("-->");
+        } else if (event == XMLStreamConstants.PROCESSING_INSTRUCTION) {
+          String data = reader.getPIData();
+          markup.append("<?").append(reader.getPITarget());
+          if (data != null && !data.isEmpty()) {
+            markup.append(' ').append(data);
+          }
+          markup.append("?>");
+        } else if (event == XMLStreamConstants.ENTITY_REFERENCE) {
+          markup.append('&').append(reader.getLocalName()).append(';');
+        }
+      }
+      next();
+      return markup.toString();
+    } catch (javax.xml.stream.XMLStreamException e) {
+      throw new XMLStreamException(e);
+    }
+  }
+
+  /**
+   * Writes the start tag the reader is on, without its closing {@code >}, declaring the namespaces
+   * it uses that are not declared inside the fragment yet.
+   *
+   * @return true, the start tag is open
+   */
+  @GwtIncompatible
+  private boolean startTag(
+      StringBuilder markup, Deque<Map<String, String>> scopes, Deque<String> names) {
+    Map<String, String> declared = new LinkedHashMap<>();
+    for (int i = 0; i < reader.getNamespaceCount(); i++) {
+      declared.put(
+          nullToEmpty(reader.getNamespacePrefix(i)), nullToEmpty(reader.getNamespaceURI(i)));
+    }
+    Map<String, String> needed = new LinkedHashMap<>();
+    require(
+        needed,
+        declared,
+        scopes,
+        nullToEmpty(reader.getPrefix()),
+        nullToEmpty(reader.getNamespaceURI()));
+    for (int i = 0; i < reader.getAttributeCount(); i++) {
+      String prefix = nullToEmpty(reader.getAttributePrefix(i));
+      if (!prefix.isEmpty()) {
+        require(needed, declared, scopes, prefix, nullToEmpty(reader.getAttributeNamespace(i)));
+      }
+    }
+    String name = qualified(reader.getPrefix(), reader.getLocalName());
+    markup.append('<').append(name);
+    Map<String, String> scope = new HashMap<>(declared);
+    scope.putAll(needed);
+    for (Map.Entry<String, String> entry : declared.entrySet()) {
+      declaration(markup, entry.getKey(), entry.getValue());
+    }
+    for (Map.Entry<String, String> entry : needed.entrySet()) {
+      declaration(markup, entry.getKey(), entry.getValue());
+    }
+    for (int i = 0; i < reader.getAttributeCount(); i++) {
+      markup
+          .append(' ')
+          .append(qualified(reader.getAttributePrefix(i), reader.getAttributeLocalName(i)))
+          .append("=\"");
+      escape(markup, reader.getAttributeValue(i), true);
+      markup.append('"');
+    }
+    scopes.push(scope);
+    names.push(name);
+    return true;
+  }
+
+  @GwtIncompatible
+  private static void require(
+      Map<String, String> needed,
+      Map<String, String> declared,
+      Deque<Map<String, String>> scopes,
+      String prefix,
+      String namespace) {
+    if (declared.containsKey(prefix) || needed.containsKey(prefix)) {
+      return;
+    }
+    for (Map<String, String> scope : scopes) {
+      if (scope.containsKey(prefix)) {
+        if (!scope.get(prefix).equals(namespace)) {
+          needed.put(prefix, namespace);
+        }
+        return;
+      }
+    }
+    if (!prefix.isEmpty() || !namespace.isEmpty()) {
+      needed.put(prefix, namespace);
+    }
+  }
+
+  @GwtIncompatible
+  private static void declaration(StringBuilder markup, String prefix, String namespace) {
+    markup.append(prefix.isEmpty() ? " xmlns" : " xmlns:" + prefix).append("=\"");
+    escape(markup, namespace, true);
+    markup.append('"');
+  }
+
+  @GwtIncompatible
+  private static void closeStartTag(StringBuilder markup, boolean open) {
+    if (open) {
+      markup.append('>');
+    }
+  }
+
+  @GwtIncompatible
+  private static String qualified(String prefix, String localName) {
+    return prefix == null || prefix.isEmpty() ? localName : prefix + ':' + localName;
+  }
+
+  @GwtIncompatible
+  private static String nullToEmpty(String value) {
+    return value == null ? "" : value;
+  }
+
+  @GwtIncompatible
+  private static void escape(StringBuilder markup, String value, boolean attribute) {
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      if (c == '&') {
+        markup.append("&amp;");
+      } else if (c == '<') {
+        markup.append("&lt;");
+      } else if (c == '>' && !attribute) {
+        markup.append("&gt;");
+      } else if (c == '"' && attribute) {
+        markup.append("&quot;");
+      } else {
+        markup.append(c);
+      }
+    }
   }
 
   @Override

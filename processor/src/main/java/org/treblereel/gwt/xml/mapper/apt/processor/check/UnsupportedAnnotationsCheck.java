@@ -45,6 +45,7 @@ import javax.lang.model.util.ElementFilter;
 import javax.tools.Diagnostic;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.XmlListSupport;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlMixedSupport;
 
 /**
  * Warns about Jakarta XML Binding annotations and attributes that the processor accepts but does
@@ -83,6 +84,9 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
 
   private void checkField(VariableElement field, GenerationContext context) {
     for (Class<? extends Annotation> annotation : UNSUPPORTED_ON_FIELD) {
+      if (annotation == XmlMixed.class && XmlMixedSupport.isMixed(field)) {
+        continue;
+      }
       if (field.getAnnotation(annotation) != null) {
         warn(context, field, "@" + annotation.getSimpleName() + IGNORED);
       }

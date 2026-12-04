@@ -42,6 +42,9 @@ public class FieldDefinitionFactory {
     if (propertyDefinition.isXmlMixed()) {
       return new XmlMixedFieldDefinition(propertyDefinition.getBean(), context);
     }
+    if (propertyDefinition.isXmlAnyElement()) {
+      return new XmlAnyElementFieldDefinition(propertyDefinition.getBean(), context);
+    }
     if (propertyDefinition.isXmlAnyAttribute()) {
       XmlAnyAttributeFieldDefinition.check(propertyDefinition, context);
       return new XmlAnyAttributeFieldDefinition(propertyDefinition.getBean(), context);

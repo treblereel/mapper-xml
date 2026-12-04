@@ -41,6 +41,12 @@ public abstract class BeanPropertyDeserializer<T, V>
   /** The key of the {@code @XmlAnyAttribute} property, which takes the attributes left over. */
   public static final String ANY_ATTRIBUTE_KEY = "@*";
 
+  /**
+   * The key of the {@code @XmlAnyElement} property, which holds the child elements no other
+   * property maps, as {@link org.treblereel.gwt.xml.mapper.api.XmlFragment}s.
+   */
+  public static final String ANY_ELEMENT_KEY = "<*>";
+
   public static String attributeKey(String name) {
     return "@" + name;
   }

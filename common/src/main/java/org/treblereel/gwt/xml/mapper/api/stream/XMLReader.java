@@ -179,7 +179,7 @@ public interface XMLReader {
 
   /**
    * Reads the current element, which must be a {@code START_ELEMENT}, with its whole subtree as
-   * markup, and moves past its end tag. The markup is self-contained: the namespace declarations in
+   * markup, and moves to its end tag. The markup is self-contained: the namespace declarations in
    * scope that the subtree uses are declared on its root element.
    *
    * @return the markup of the element

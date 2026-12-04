@@ -386,7 +386,6 @@ public class DefaultXMLReader extends JsNativeXMLReader {
           markup.append('&').append(reader.getLocalName()).append(';');
         }
       }
-      next();
       return markup.toString();
     } catch (javax.xml.stream.XMLStreamException e) {
       throw new XMLStreamException(e);

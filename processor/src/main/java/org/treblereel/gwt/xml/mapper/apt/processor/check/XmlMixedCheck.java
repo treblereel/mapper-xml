@@ -16,6 +16,7 @@
 package org.treblereel.gwt.xml.mapper.apt.processor.check;
 
 import jakarta.xml.bind.annotation.XmlAnyAttribute;
+import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlList;
@@ -108,9 +109,9 @@ public class XmlMixedCheck implements BeanCheck {
     }
   }
 
-  /** Overridden when other annotations can stand for the alternatives. */
-  protected boolean allowsNoAlternatives(VariableElement field) {
-    return false;
+  /** With {@code @XmlAnyElement}, the elements are kept as fragments: alternatives are optional. */
+  private static boolean allowsNoAlternatives(VariableElement field) {
+    return field.getAnnotation(XmlAnyElement.class) != null;
   }
 
   private static boolean isBean(TypeMirror type, GenerationContext context) {

@@ -63,6 +63,7 @@ import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
 import org.treblereel.gwt.xml.mapper.apt.definition.PropertyDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
 import org.treblereel.gwt.xml.mapper.apt.generator.AbstractGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 
@@ -139,6 +140,19 @@ public class DeserializerGenerator extends AbstractGenerator {
                             body.addStatement(
                                 new ReturnStmt(
                                     new StringLiteralExpr(xmlvalue.getPropertyName())))));
+
+    type.getFields().stream()
+        .filter(p -> p.isXmlAnyElement() && XmlAnyElementSupport.isMultiple(p.getProperty()))
+        .findFirst()
+        .ifPresent(
+            any ->
+                declaration
+                    .addMethod("isXmlAnyElementMultiple", Modifier.Keyword.PROTECTED)
+                    .addAnnotation(Override.class)
+                    .setType(boolean.class)
+                    .getBody()
+                    .ifPresent(
+                        body -> body.addStatement(new ReturnStmt(new BooleanLiteralExpr(true)))));
 
     type.getFields().stream()
         .filter(PropertyDefinition::isXmlMixed)
@@ -357,6 +371,9 @@ public class DeserializerGenerator extends AbstractGenerator {
     }
     if (field.isXmlAnyAttribute()) {
       return new StringLiteralExpr(BeanPropertyDeserializer.ANY_ATTRIBUTE_KEY);
+    }
+    if (field.isXmlAnyElement()) {
+      return new StringLiteralExpr(BeanPropertyDeserializer.ANY_ELEMENT_KEY);
     }
     if (field.isAttribute()) {
       return new StringLiteralExpr(BeanPropertyDeserializer.attributeKey(field.getPropertyName()));

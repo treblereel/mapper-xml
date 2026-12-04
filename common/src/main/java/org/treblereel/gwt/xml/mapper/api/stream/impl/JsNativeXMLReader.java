@@ -207,14 +207,14 @@ public class JsNativeXMLReader implements XMLReader {
     }
     Node element = current.node;
     String markup = new NodeSerializer().serializeToString(element);
-    // move past the end tag of the element, ignoring whatever the subtree contains
+    // move to the end tag of the element, past whatever the subtree contains
     while (iterator.hasNext()) {
       NodeWrapper candidate = iterator.next();
       if (candidate.node == element && candidate.type == XMLStreamConstants.END_ELEMENT) {
+        current = candidate;
         break;
       }
     }
-    next();
     return markup;
   }
 

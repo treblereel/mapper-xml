@@ -225,6 +225,16 @@ public class MapperSuite {
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.ElementOrderWriteTest.class);
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.ElementOrderEditTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.mixed.MixedContentTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.mixed.MixedCommentsTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.anyelement.ForeignContentTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.CommentsTest.class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.PrologTest.class);
     return suite;
   }
 }

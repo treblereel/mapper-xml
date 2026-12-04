@@ -108,4 +108,9 @@ public class CommentsTest extends GWTTestCase {
             card,
             DefaultXMLSerializationContext.builder().keepOrder(order).prettyPrint(true).build()));
   }
+
+  public void testTextAroundCommentInSimpleElement() throws XMLStreamException {
+    assertEquals("ab", mapper.read("<card><title>a<!--in-->b</title></card>").title);
+    assertEquals("ab", read("<card><title>a<?pi x?>b</title></card>").title);
+  }
 }

@@ -152,4 +152,9 @@ public class MixedContentTest {
     assertEquals(
         DECLARATION + "<doc><title>T</title><p>a <b>b</b></p></doc>", docMapper.write(doc));
   }
+
+  @Test
+  public void testUnknownElementJoinsText() throws XMLStreamException {
+    assertEquals(Arrays.<Object>asList("ab"), read("<p>a<u>x</u>b</p>").content);
+  }
 }

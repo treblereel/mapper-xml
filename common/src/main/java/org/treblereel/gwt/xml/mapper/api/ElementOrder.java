@@ -51,7 +51,7 @@ public final class ElementOrder {
     Integer count = record.occurrences.get(property);
     int index = count == null ? 0 : count;
     record.occurrences.put(property, index + 1);
-    record.elements.add(new Entry(property, index));
+    record.elements.add(new Entry(property, index, null, null, false));
   }
 
   /**
@@ -65,6 +65,28 @@ public final class ElementOrder {
     if (!record.attributes.contains(property)) {
       record.attributes.add(property);
     }
+  }
+
+  /**
+   * Records a comment or processing instruction among the children of a bean, or of a mixed-content
+   * list.
+   *
+   * @param owner the bean, or the list of a mixed-content property
+   * @param node the comment or processing instruction
+   */
+  public void recordMisc(Object owner, MiscNode node) {
+    record(owner).elements.add(new Entry(null, -1, node, null, false));
+  }
+
+  /**
+   * Records an item of a mixed-content list, as read.
+   *
+   * @param list the list of the mixed-content property
+   * @param item the item: a bean, a fragment or the text
+   * @param index its position in the list
+   */
+  public void recordMixedItem(Object list, Object item, int index) {
+    record(list).elements.add(new Entry(null, index, null, item, true));
   }
 
   /**
@@ -101,23 +123,50 @@ public final class ElementOrder {
     private final Map<String, Integer> occurrences = new HashMap<>();
   }
 
-  /** A child element: the property it maps to and its occurrence among that property's elements. */
+  /**
+   * A child: an element, with the property it maps to and its occurrence among that property's
+   * elements; a comment or processing instruction ({@link #getMisc()}); or an item of a
+   * mixed-content list ({@link #isMixedItem()}).
+   */
   public static final class Entry {
 
     private final String property;
     private final int index;
+    private final MiscNode misc;
+    private final Object item;
+    private final boolean mixedItem;
 
-    private Entry(String property, int index) {
+    private Entry(String property, int index, MiscNode misc, Object item, boolean mixedItem) {
       this.property = property;
       this.index = index;
+      this.misc = misc;
+      this.item = item;
+      this.mixedItem = mixedItem;
     }
 
+    /** @return the property of an element, else null */
     public String getProperty() {
       return property;
     }
 
+    /** @return the occurrence of an element, or the position of a mixed-content item */
     public int getIndex() {
       return index;
+    }
+
+    /** @return the comment or processing instruction, else null */
+    public MiscNode getMisc() {
+      return misc;
+    }
+
+    /** @return the bean, fragment or text of a mixed-content item, else null */
+    public Object getItem() {
+      return item;
+    }
+
+    /** @return true for an item of a mixed-content list */
+    public boolean isMixedItem() {
+      return mixedItem;
     }
   }
 }

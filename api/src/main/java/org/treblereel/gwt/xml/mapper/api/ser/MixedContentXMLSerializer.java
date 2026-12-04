@@ -15,9 +15,19 @@
  */
 package org.treblereel.gwt.xml.mapper.api.ser;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.ElementOrder;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
@@ -59,11 +69,112 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
       throws XMLStreamException {
     writer.beginVerbatim();
     try {
-      for (Object item : values) {
-        writeItem(writer, item, ctx, params);
+      ElementOrder order = ctx.getElementOrder();
+      List<ElementOrder.Entry> recorded = order == null ? null : order.elementsOf(values);
+      if (recorded == null) {
+        for (Object item : values) {
+          writeItem(writer, item, ctx, params);
+        }
+        return;
       }
+      List<Object> items = new ArrayList<>(values);
+      MixedAnchors anchors = new MixedAnchors(recorded, items);
+      for (int i = 0; i < items.size(); i++) {
+        writeMisc(writer, anchors.before(i));
+        writeItem(writer, items.get(i), ctx, params);
+      }
+      writeMisc(writer, anchors.trailing());
     } finally {
       writer.endVerbatim();
+    }
+  }
+
+  /** Writes comments and processing instructions. */
+  public static void writeMisc(XMLWriter writer, List<MiscNode> nodes) throws XMLStreamException {
+    for (MiscNode node : nodes) {
+      if (node.getKind() == MiscNode.Kind.COMMENT) {
+        writer.writeComment(node.getText());
+      } else if (node.getKind() == MiscNode.Kind.PROCESSING_INSTRUCTION) {
+        writer.writeProcessingInstruction(node.getTarget(), node.getData());
+      }
+    }
+  }
+
+  /**
+   * Places the comments recorded in a mixed-content list: each belongs to the item that followed
+   * it, a bean or fragment by identity, a text by an equal text not taken yet, else by its position
+   * as read if there is still text there. Comments whose item is gone move to the next item that is
+   * still there, else to the end.
+   */
+  private static final class MixedAnchors {
+
+    private final Map<Integer, List<MiscNode>> byPosition = new HashMap<>();
+    private final List<MiscNode> trailing = new ArrayList<>();
+
+    MixedAnchors(List<ElementOrder.Entry> recorded, List<Object> items) {
+      Map<Object, Integer> positions = new IdentityHashMap<>();
+      Set<Integer> takenTexts = new HashSet<>();
+      for (int i = 0; i < items.size(); i++) {
+        if (items.get(i) != null && !(items.get(i) instanceof String)) {
+          positions.put(items.get(i), i);
+        }
+      }
+      List<MiscNode> pending = new ArrayList<>();
+      for (ElementOrder.Entry entry : recorded) {
+        if (entry.getMisc() != null) {
+          pending.add(entry.getMisc());
+          continue;
+        }
+        if (!entry.isMixedItem() || pending.isEmpty()) {
+          continue;
+        }
+        Integer position;
+        if (entry.getItem() instanceof String) {
+          position = textPosition((String) entry.getItem(), entry.getIndex(), items, takenTexts);
+        } else {
+          position = positions.get(entry.getItem());
+        }
+        if (position != null) {
+          List<MiscNode> before = byPosition.get(position);
+          if (before == null) {
+            byPosition.put(position, new ArrayList<>(pending));
+          } else {
+            before.addAll(pending);
+          }
+          pending.clear();
+        }
+      }
+      trailing.addAll(pending);
+    }
+
+    /**
+     * The text still there: equal at its old position, else equal anywhere, else any text at its
+     * old position.
+     */
+    private static Integer textPosition(
+        String text, int index, List<Object> items, Set<Integer> taken) {
+      if (index < items.size() && text.equals(items.get(index)) && taken.add(index)) {
+        return index;
+      }
+      for (int i = 0; i < items.size(); i++) {
+        if (text.equals(items.get(i)) && !taken.contains(i)) {
+          taken.add(i);
+          return i;
+        }
+      }
+      if (index < items.size() && items.get(index) instanceof String && taken.add(index)) {
+        return index;
+      }
+      return null;
+    }
+
+    List<MiscNode> before(int position) {
+      List<MiscNode> result = byPosition.get(position);
+      return result == null ? Collections.<MiscNode>emptyList() : result;
+    }
+
+    List<MiscNode> trailing() {
+      return trailing;
     }
   }
 

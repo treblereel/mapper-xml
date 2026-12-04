@@ -126,7 +126,10 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    */
   @Override
   public XMLReader newXMLReader(String input) throws XMLStreamException {
-    return new XMLReaderHolder().newXMLReader(input);
+    XMLReader reader = new XMLReaderHolder().newXMLReader(input);
+    // comments and processing instructions are kept only when an order is recorded
+    reader.setCollectMisc(getElementOrder() != null);
+    return reader;
   }
 
   @Override

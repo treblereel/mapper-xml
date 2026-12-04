@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:s" targetNamespace="urn:s">
+  <xs:simpleType name="Odd">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="1.0"/>
+      <xs:enumeration value="-"/>
+      <xs:enumeration value=""/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="IntEnum">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Ints"><xs:list itemType="xs:int"/></xs:simpleType>
+  <xs:simpleType name="Dates"><xs:list itemType="xs:date"/></xs:simpleType>
+  <xs:simpleType name="Either"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+  <xs:simpleType name="Short3"><xs:restriction base="xs:string"><xs:maxLength value="3"/></xs:restriction></xs:simpleType>
+  <xs:element name="values">
+    <xs:complexType>
+      <xs:attribute name="string" type="xs:string"/>
+      <xs:attribute name="token" type="xs:token"/>
+      <xs:attribute name="uri" type="xs:anyURI"/>
+      <xs:attribute name="qname" type="xs:QName"/>
+      <xs:attribute name="nmtokens" type="xs:NMTOKENS"/>
+      <xs:attribute name="flag" type="xs:boolean" use="required"/>
+      <xs:attribute name="optionalFlag" type="xs:boolean"/>
+      <xs:attribute name="b" type="xs:byte" use="required"/>
+      <xs:attribute name="s" type="xs:short" use="required"/>
+      <xs:attribute name="i" type="xs:int" use="required"/>
+      <xs:attribute name="optionalInt" type="xs:int"/>
+      <xs:attribute name="l" type="xs:long" use="required"/>
+      <xs:attribute name="ub" type="xs:unsignedByte" use="required"/>
+      <xs:attribute name="us" type="xs:unsignedShort" use="required"/>
+      <xs:attribute name="ui" type="xs:unsignedInt" use="required"/>
+      <xs:attribute name="ul" type="xs:unsignedLong"/>
+      <xs:attribute name="integer" type="xs:integer"/>
+      <xs:attribute name="positive" type="xs:positiveInteger"/>
+      <xs:attribute name="decimal" type="xs:decimal"/>
+      <xs:attribute name="f" type="xs:float" use="required"/>
+      <xs:attribute name="d" type="xs:double" use="required"/>
+      <xs:attribute name="base64" type="xs:base64Binary"/>
+      <xs:attribute name="hex" type="xs:hexBinary"/>
+      <xs:attribute name="date" type="xs:date"/>
+      <xs:attribute name="dateTime" type="xs:dateTime"/>
+      <xs:attribute name="duration" type="xs:duration"/>
+      <xs:attribute name="odd" type="s:Odd"/>
+      <xs:attribute name="intEnum" type="s:IntEnum"/>
+      <xs:attribute name="ints" type="s:Ints"/>
+      <xs:attribute name="dates" type="s:Dates"/>
+      <xs:attribute name="either" type="s:Either"/>
+      <xs:attribute name="short3" type="s:Short3"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

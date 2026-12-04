@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:svg="http://www.w3.org/2000/svg">
+  <xs:import namespace="http://www.w3.org/2000/svg" schemaLocation="svg.xsd"/>
+
+  <xs:element name="seq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="single">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="x" type="xs:string"/>
+        <xs:element name="y" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="repeating">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="b"/>
+        <xs:element ref="i"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="repeated">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="b"/>
+        <xs:element ref="i"/>
+        <xs:element ref="b"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="b">
+    <xs:complexType mixed="true">
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="b"/>
+        <xs:element ref="i"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="i">
+    <xs:complexType mixed="true">
+      <xs:sequence/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="anyMixed">
+    <xs:complexType mixed="true">
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="b"/>
+        <xs:any processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="anyAlone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="lax"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="head" abstract="true" type="Shape"/>
+  <xs:element name="circle" type="Circle" substitutionGroup="head"/>
+  <xs:element name="square" type="Square" substitutionGroup="head"/>
+  <xs:complexType name="Shape"><xs:sequence><xs:element name="id" type="xs:string"/></xs:sequence></xs:complexType>
+  <xs:complexType name="Circle"><xs:complexContent><xs:extension base="Shape"><xs:sequence><xs:element name="r" type="xs:int"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Square"><xs:complexContent><xs:extension base="Shape"><xs:sequence><xs:element name="side" type="xs:int"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:element name="drawing">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="head" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="picture">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="svg:svg"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="money">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:decimal">
+          <xs:attribute name="currency" type="xs:string"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="list">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="e1" type="xs:string"/>
+        <xs:element name="e2">
+          <xs:complexType><xs:attribute name="k" type="xs:string"/></xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="T"><xs:sequence><xs:element name="v" type="xs:string"/></xs:sequence></xs:complexType>
+  <xs:element name="pair">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="left" type="T"/>
+        <xs:element name="right" type="T"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="g">
+    <xs:sequence>
+      <xs:element ref="sec" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:element name="sec">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:group ref="g"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

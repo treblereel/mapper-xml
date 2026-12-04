@@ -129,8 +129,13 @@ public abstract class XMLDeserializer<T> {
    * @return the element part, {@code {namespace}local} or {@code local}
    */
   public static String elementOfTag(String tag) {
-    int hash = tag.indexOf('#');
+    int hash = xsiTypeSeparator(tag);
     return hash < 0 ? tag : tag.substring(0, hash);
+  }
+
+  /** The # before the xsi:type: after the namespace, which may itself contain a #. */
+  private static int xsiTypeSeparator(String tag) {
+    return tag.indexOf('#', tag.lastIndexOf('}') + 1);
   }
 
   /**
@@ -147,7 +152,7 @@ public abstract class XMLDeserializer<T> {
    * @return the {@code xsi:type} of the element, or null
    */
   public static String xsiTypeOfTag(String tag) {
-    int hash = tag.indexOf('#');
+    int hash = xsiTypeSeparator(tag);
     return hash < 0 ? null : tag.substring(hash + 1);
   }
 
@@ -157,11 +162,26 @@ public abstract class XMLDeserializer<T> {
    */
   protected String getTag(XMLReader reader) {
     try {
-      String type = getXsiType(reader);
-      return type == null || type.isEmpty() ? tagOf(reader) : tagOf(reader) + "#" + type;
+      return choiceTagOf(reader);
     } catch (XMLStreamException e) {
       throw new XMLDeserializationException(e);
     }
+  }
+
+  /**
+   * @return the tag that picks an element choice for the element the reader is on: {@link #tagOf},
+   *     followed by {@code #} and its {@code xsi:type} when it has one
+   */
+  public static String choiceTagOf(XMLReader reader) throws XMLStreamException {
+    String type = null;
+    for (int i = 0; i < reader.getAttributeCount(); i++) {
+      QName name = reader.getAttributeName(i);
+      if ("type".equals(name.getLocalPart())
+          && "http://www.w3.org/2001/XMLSchema-instance".equals(name.getNamespaceURI())) {
+        type = reader.getAttributeValue(i);
+      }
+    }
+    return type == null || type.isEmpty() ? tagOf(reader) : tagOf(reader) + "#" + type;
   }
 
   public XMLDeserializer<T> setInheritanceType(Inheritance type) {

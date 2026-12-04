@@ -157,4 +157,18 @@ public class MixedContentTest {
   public void testUnknownElementJoinsText() throws XMLStreamException {
     assertEquals(Arrays.<Object>asList("ab"), read("<p>a<u>x</u>b</p>").content);
   }
+
+  @Test
+  public void testSubtypeOfAlternative() throws XMLStreamException {
+    Note_XMLMapperImpl notes = Note_XMLMapperImpl.INSTANCE;
+    StrongEm strong = new StrongEm();
+    strong.level = "2";
+    strong.content = new ArrayList<>(Arrays.<Object>asList("x"));
+    Note note = new Note();
+    note.content = new ArrayList<>(Arrays.<Object>asList("a ", strong));
+    Note read = notes.read(notes.write(note));
+    assertTrue(read.content.get(1) instanceof StrongEm);
+    assertEquals("2", ((StrongEm) read.content.get(1)).level);
+    assertEquals(Arrays.<Object>asList("x"), ((StrongEm) read.content.get(1)).content);
+  }
 }

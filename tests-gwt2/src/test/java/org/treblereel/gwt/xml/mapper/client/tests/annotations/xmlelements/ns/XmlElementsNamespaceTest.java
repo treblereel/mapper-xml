@@ -56,4 +56,18 @@ public class XmlElementsNamespaceTest extends GWTTestCase {
     assertTrue(read.items.get(1) instanceof ItemB);
     assertEquals("2", ((ItemB) read.items.get(1)).v);
   }
+
+  public void testNamespaceWithHash() throws XMLStreamException {
+    HashBox_XMLMapperImpl hashes = HashBox_XMLMapperImpl.INSTANCE;
+    HashBox box = new HashBox();
+    box.items = new ArrayList<>();
+    HashItem item = new HashItem();
+    item.v = "h";
+    box.items.add(item);
+    box.items.add(new ItemA("a"));
+    HashBox read = hashes.read(hashes.write(box));
+    assertTrue(read.items.get(0) instanceof HashItem);
+    assertEquals("h", ((HashItem) read.items.get(0)).v);
+    assertTrue(read.items.get(1) instanceof ItemA);
+  }
 }

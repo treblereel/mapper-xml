@@ -89,4 +89,17 @@ public class XmlElementsSubtypeTest extends GWTTestCase {
     assertEquals(
         DECLARATION + "<zoo><mouse><name>m</name><hole>h</hole></mouse></zoo>", mapper.write(zoo));
   }
+
+  public void testUnlistedSubclassInTheChoice() throws XMLStreamException {
+    Mouse mouse = new Mouse();
+    mouse.name = "m";
+    mouse.hole = "h";
+    Zoo zoo = new Zoo();
+    zoo.animals = new ArrayList<>();
+    zoo.animals.add(mouse);
+    // no alternative matches Mouse: today's fallback, the declared type's serializer
+    assertEquals(
+        "<?xml version='1.0' encoding='UTF-8'?><zoo><animals><name>m</name></animals></zoo>",
+        mapper.write(zoo));
+  }
 }

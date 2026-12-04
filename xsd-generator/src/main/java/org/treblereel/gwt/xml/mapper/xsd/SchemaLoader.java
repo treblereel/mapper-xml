@@ -96,6 +96,14 @@ public final class SchemaLoader {
     @Override
     public LSInput resolveResource(
         String type, String namespace, String publicId, String systemId, String baseUri) {
+      if ("http://www.w3.org/TR/REC-xml".equals(type)) {
+        // the DTD of a schema document is not needed: an empty external subset
+        DOMInputImpl empty = new DOMInputImpl();
+        empty.setByteStream(new java.io.ByteArrayInputStream(new byte[0]));
+        empty.setSystemId(systemId);
+        empty.setBaseURI(baseUri);
+        return empty;
+      }
       if (systemId == null) {
         return null;
       }

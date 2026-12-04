@@ -300,6 +300,11 @@ public class PropertyDefinition extends Definition {
     return true;
   }
 
+  /** @return true if the property holds unmapped elements, see {@link XmlAnyElementSupport} */
+  public boolean isXmlAnyElement() {
+    return XmlAnyElementSupport.isAnyElement(property);
+  }
+
   /** @return true if the property holds mixed content, see {@link XmlMixedSupport} */
   public boolean isXmlMixed() {
     return XmlMixedSupport.isMixed(property);

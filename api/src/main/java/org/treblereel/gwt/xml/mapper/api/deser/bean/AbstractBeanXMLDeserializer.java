@@ -16,7 +16,9 @@
 
 package org.treblereel.gwt.xml.mapper.api.deser.bean;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
@@ -26,6 +28,7 @@ import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
+import org.treblereel.gwt.xml.mapper.api.XmlFragment;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
 /**
@@ -192,6 +195,9 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       deserializers.get(getXmlMixedPropertyName()).deserialize(reader, instance, ctx);
       processed = true;
     } else {
+      BeanPropertyDeserializer<T, ?> anyElement =
+          deserializers.get(BeanPropertyDeserializer.ANY_ELEMENT_KEY);
+      List<Object> anyElements = anyElement == null ? null : new ArrayList<>();
       result =
           ctx.iterator()
               .iterateOverBean(
@@ -199,6 +205,14 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                   (reader1, propertyName, ctx1, bean) -> {
                     // a child element may have the same name as the bean element; only the
                     // bean element itself, handed over when text follows it, is skipped
+                    if (anyElement != null
+                        && reader1.peek() == XMLStreamConstants.START_ELEMENT
+                        && deserializers.get(propertyName.getLocalPart()) == null) {
+                      // an element no property maps: kept as markup
+                      recordElement(ctx1, bean, anyElement);
+                      anyElements.add(new XmlFragment(reader1.nextFragment()));
+                      return bean;
+                    }
                     if (reader1.peek() == XMLStreamConstants.START_ELEMENT
                         || !propertyName.getLocalPart().equals(getRootNodeName())) {
                       BeanPropertyDeserializer<T, ?> property =
@@ -223,6 +237,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                   instance,
                   ctx,
                   params);
+      if (anyElements != null && !anyElements.isEmpty()) {
+        ((BeanPropertyDeserializer<T, Object>) anyElement)
+            .setValue(instance, isXmlAnyElementMultiple() ? anyElements : anyElements.get(0), ctx);
+      }
     }
     if (result == null && processed) {
       return instance;
@@ -314,6 +332,14 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
 
   protected String getXmlValuePropertyName() {
     return null;
+  }
+
+  /**
+   * @return true if the {@code @XmlAnyElement} property is a collection, false if it holds one
+   *     element
+   */
+  protected boolean isXmlAnyElementMultiple() {
+    return false;
   }
 
   /** @return the name of the {@code @XmlMixed} property that holds the whole content, or null */

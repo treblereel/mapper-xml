@@ -42,12 +42,14 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
 import org.treblereel.gwt.xml.mapper.apt.definition.XmlMixedSupport;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 import org.treblereel.gwt.xml.mapper.apt.generator.MapperGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.BeanCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.UnsupportedAnnotationsCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlAnyElementCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlMixedCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlValueBeanCheck;
 
@@ -66,6 +68,7 @@ public class BeanProcessor {
         {
           add(new XmlValueBeanCheck());
           add(new XmlMixedCheck());
+          add(new XmlAnyElementCheck());
           add(new UnsupportedAnnotationsCheck());
         }
       };
@@ -104,6 +107,10 @@ public class BeanProcessor {
   }
 
   private void processField(VariableElement field) {
+    if (checkField(field) && XmlAnyElementSupport.isAnyElement(field)) {
+      // fragments, not beans
+      return;
+    }
     if (checkField(field) && XmlMixedSupport.isMixed(field)) {
       // the items are text and the alternatives, not the declared item type
       XmlMixedSupport.alternatives(field, context).values().forEach(this::checkTypeAndAdd);

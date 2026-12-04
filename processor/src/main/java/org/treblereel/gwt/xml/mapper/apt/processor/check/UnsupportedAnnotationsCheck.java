@@ -62,11 +62,7 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
 
   private static final List<Class<? extends Annotation>> UNSUPPORTED_ON_FIELD =
       Arrays.asList(
-          XmlMixed.class,
-          XmlAnyElement.class,
-          XmlMimeType.class,
-          XmlInlineBinaryData.class,
-          XmlAttachmentRef.class);
+          XmlMixed.class, XmlMimeType.class, XmlInlineBinaryData.class, XmlAttachmentRef.class);
 
   /** Warnings already reported, per element: a type reachable from several beans is seen often. */
   private final Map<Element, Set<String>> reported = new HashMap<>();
@@ -90,6 +86,11 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
       if (field.getAnnotation(annotation) != null) {
         warn(context, field, "@" + annotation.getSimpleName() + IGNORED);
       }
+    }
+
+    XmlAnyElement anyElement = field.getAnnotation(XmlAnyElement.class);
+    if (anyElement != null && !isW3cDomHandler(anyElement)) {
+      warn(context, field, "@XmlAnyElement(value)" + IGNORED);
     }
 
     if (field.getAnnotation(XmlList.class) != null
@@ -133,6 +134,14 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
                 + annotationType.getSimpleName()
                 + " on a method is ignored by mapper-xml, annotate the field instead");
       }
+    }
+  }
+
+  private static boolean isW3cDomHandler(XmlAnyElement annotation) {
+    try {
+      return annotation.value().getName().equals("jakarta.xml.bind.annotation.W3CDomHandler");
+    } catch (javax.lang.model.type.MirroredTypeException e) {
+      return e.getTypeMirror().toString().equals("jakarta.xml.bind.annotation.W3CDomHandler");
     }
   }
 

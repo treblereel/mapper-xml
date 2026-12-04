@@ -23,20 +23,34 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
+import org.treblereel.gwt.xml.mapper.api.XmlFragment;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
 /**
  * Reads the whole content of an element with mixed content ({@code @XmlMixed}) into a list: each
  * run of text, whitespace included, becomes a {@code String}, each child element the bean its
  * alternative maps it to. Adjacent text and CDATA are joined. Child elements without an alternative
- * are skipped. The reader starts on the start tag of the element and ends on its end tag.
+ * are kept as {@link XmlFragment}s when the property is also {@code @XmlAnyElement}, else skipped.
+ * The reader starts on the start tag of the element and ends on its end tag.
  */
 public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
 
   private final Function<String, XMLDeserializer<?>> alternatives;
+  private boolean keepUnknownElements;
 
   protected MixedContentXMLDeserializer(Function<String, XMLDeserializer<?>> alternatives) {
     this.alternatives = alternatives;
+  }
+
+  /**
+   * Keeps the child elements without an alternative as {@link XmlFragment}s, for a property that is
+   * also {@code @XmlAnyElement}.
+   *
+   * @return this deserializer
+   */
+  public MixedContentXMLDeserializer keepUnknownElements() {
+    this.keepUnknownElements = true;
+    return this;
   }
 
   /**
@@ -92,7 +106,11 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
       throws XMLStreamException {
     XMLDeserializer<?> deserializer = alternatives.apply(reader.peekNodeName().getLocalPart());
     if (deserializer == null) {
-      skipElement(reader);
+      if (keepUnknownElements) {
+        result.add(new XmlFragment(reader.nextFragment()));
+      } else {
+        skipElement(reader);
+      }
       return;
     }
     Object value = deserializer.deserialize(reader, ctx, params);

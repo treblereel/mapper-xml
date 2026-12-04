@@ -141,6 +141,10 @@ public class StreamMiscTest {
     toRoot(reader);
     reader.next();
     assertEquals("<s:x xmlns:s=\"urn:s\" a=\"1\"><!--c--> <y/></s:x>", reader.nextFragment());
+    // the reader ends on the end tag of the fragment, like after any other element
+    assertEquals(XMLStreamConstants.END_ELEMENT, reader.peek());
+    assertEquals("x", reader.peekNodeName().getLocalPart());
+    reader.next();
     assertEquals(XMLStreamConstants.START_ELEMENT, reader.peek());
     assertEquals("z", reader.peekNodeName().getLocalPart());
   }
@@ -155,7 +159,10 @@ public class StreamMiscTest {
     assertEquals(
         "<svg xmlns=\"http://www.w3.org/2000/svg\"><t a=\"&lt;&amp;&quot;\">1 &lt; 2</t></svg>",
         reader.nextFragment());
+    assertEquals("svg", reader.peekNodeName().getLocalPart());
+    reader.next();
     assertEquals(XMLStreamConstants.END_ELEMENT, reader.peek());
+    assertEquals("r", reader.peekNodeName().getLocalPart());
   }
 
   @Test

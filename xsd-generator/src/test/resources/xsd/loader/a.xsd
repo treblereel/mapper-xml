@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a" xmlns:a="urn:a"
+           xmlns:c="urn:c" elementFormDefault="qualified">
+  <xs:include schemaLocation="b.xsd"/>
+  <xs:import namespace="urn:c" schemaLocation="c.xsd"/>
+  <xs:redefine schemaLocation="d.xsd">
+    <xs:group name="g">
+      <xs:sequence>
+        <xs:group ref="a:g"/>
+        <xs:element name="extra" type="xs:string"/>
+      </xs:sequence>
+    </xs:group>
+  </xs:redefine>
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="a:fromB"/>
+        <xs:element name="t" type="c:T"/>
+        <xs:group ref="a:g"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

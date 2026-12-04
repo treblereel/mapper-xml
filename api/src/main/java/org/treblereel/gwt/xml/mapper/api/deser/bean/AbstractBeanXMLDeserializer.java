@@ -25,6 +25,7 @@ import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.ElementOrder;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
@@ -147,6 +148,8 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       reader.next();
     }
 
+    // what precedes the element belongs to its parent, or to the prolog
+    reader.drainMisc();
     T instance = instanceBuilder.newInstance(reader, ctx, params, null, null).getInstance();
 
     if (reader.getAttributeCount() > 0) {
@@ -205,6 +208,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                   (reader1, propertyName, ctx1, bean) -> {
                     // a child element may have the same name as the bean element; only the
                     // bean element itself, handed over when text follows it, is skipped
+                    if (reader1.peek() == XMLStreamConstants.START_ELEMENT) {
+                      // comments and processing instructions before this child
+                      recordMisc(ctx1, bean, reader1.drainMisc());
+                    }
                     if (anyElement != null
                         && reader1.peek() == XMLStreamConstants.START_ELEMENT
                         && deserializers.get(propertyName.getLocalPart()) == null) {
@@ -231,12 +238,21 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                       } else {
                         skipElement(reader1);
                       }
+                      // a simple element leaves the reader on its text: move to its end tag; the
+                      // comments inside an element that is not a bean are not kept
+                      while (reader1.peek() == XMLStreamConstants.CHARACTERS
+                          || reader1.peek() == XMLStreamConstants.CDATA) {
+                        reader1.next();
+                      }
+                      reader1.drainMisc();
                     }
                     return bean;
                   },
                   instance,
                   ctx,
                   params);
+      // comments and processing instructions after the last child
+      recordMisc(ctx, instance, reader.drainMisc());
       if (anyElements != null && !anyElements.isEmpty()) {
         ((BeanPropertyDeserializer<T, Object>) anyElement)
             .setValue(instance, isXmlAnyElementMultiple() ? anyElements : anyElements.get(0), ctx);
@@ -267,6 +283,16 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     ElementOrder order = ctx.getElementOrder();
     if (order != null && property.getPropertyName() != null) {
       order.recordAttribute(bean, property.getPropertyName());
+    }
+  }
+
+  /** Records comments and processing instructions of the bean, when an order is being recorded. */
+  private static void recordMisc(XMLDeserializationContext ctx, Object bean, List<MiscNode> nodes) {
+    ElementOrder order = ctx.getElementOrder();
+    if (order != null) {
+      for (MiscNode node : nodes) {
+        order.recordMisc(bean, node);
+      }
     }
   }
 

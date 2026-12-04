@@ -28,6 +28,7 @@ import org.treblereel.gwt.xml.mapper.api.PropertyType;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
+import org.treblereel.gwt.xml.mapper.api.ser.MixedContentXMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 
@@ -244,6 +245,10 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
       }
     }
     for (OrderedProperties.Step step : OrderedProperties.elements(elements, recorded, sizes)) {
+      MixedContentXMLSerializer.writeMisc(writer, step.misc);
+      if (step.serializer == null) {
+        continue;
+      }
       if (step.from < 0) {
         serializeProperty(writer, value, ctx, step.serializer);
       } else {

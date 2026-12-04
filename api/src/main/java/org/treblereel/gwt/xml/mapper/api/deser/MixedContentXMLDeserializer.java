@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.function.Function;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.ElementOrder;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
@@ -67,12 +69,21 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
       XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
       throws XMLStreamException {
     List<Object> result = new ArrayList<>();
+    ElementOrder order = ctx.getElementOrder();
     boolean preserve = reader.isPreserveWhitespace();
     reader.setPreserveWhitespace(true);
     try {
       StringBuilder text = null;
       reader.next();
       while (true) {
+        List<MiscNode> misc = reader.drainMisc();
+        if (!misc.isEmpty() && order != null) {
+          // a kept comment ends the text before it
+          text = flush(result, text, order);
+          for (MiscNode node : misc) {
+            order.recordMisc(result, node);
+          }
+        }
         int event = reader.peek();
         if (event == XMLStreamConstants.CHARACTERS
             || event == XMLStreamConstants.CDATA
@@ -82,12 +93,14 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
           }
           text.append(reader.rowValue());
         } else if (event == XMLStreamConstants.START_ELEMENT) {
-          text = flush(result, text);
+          text = flush(result, text, order);
           readElement(reader, ctx, params, result);
+          // comments inside a child that is not a bean are not kept
+          reader.drainMisc();
         } else if (event == XMLStreamConstants.END_ELEMENT
             || event == XMLStreamConstants.END_DOCUMENT
             || !reader.hasNext()) {
-          flush(result, text);
+          flush(result, text, order);
           return result;
         }
         reader.next();
@@ -105,25 +118,33 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
       List<Object> result)
       throws XMLStreamException {
     XMLDeserializer<?> deserializer = alternatives.apply(reader.peekNodeName().getLocalPart());
-    if (deserializer == null) {
-      if (keepUnknownElements) {
-        result.add(new XmlFragment(reader.nextFragment()));
-      } else {
-        skipElement(reader);
-      }
+    Object value;
+    if (deserializer != null) {
+      value = deserializer.deserialize(reader, ctx, params);
+    } else if (keepUnknownElements) {
+      value = new XmlFragment(reader.nextFragment());
+    } else {
+      skipElement(reader);
       return;
     }
-    Object value = deserializer.deserialize(reader, ctx, params);
     if (value != null) {
-      result.add(value);
+      add(result, value, value, ctx.getElementOrder());
     }
   }
 
-  private static StringBuilder flush(List<Object> result, StringBuilder text) {
+  private static StringBuilder flush(List<Object> result, StringBuilder text, ElementOrder order) {
     if (text != null && text.length() > 0) {
-      result.add(text.toString());
+      String value = text.toString();
+      add(result, value, value, order);
     }
     return null;
+  }
+
+  private static void add(List<Object> result, Object value, Object anchor, ElementOrder order) {
+    if (order != null) {
+      order.recordMixedItem(result, anchor, result.size());
+    }
+    result.add(value);
   }
 
   /** Moves the reader from the start of an element to its matching end. */

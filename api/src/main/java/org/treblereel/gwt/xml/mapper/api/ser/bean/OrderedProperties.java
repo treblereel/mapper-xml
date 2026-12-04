@@ -17,12 +17,14 @@
 package org.treblereel.gwt.xml.mapper.api.ser.bean;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.treblereel.gwt.xml.mapper.api.ElementOrder;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * Works out the order in which the properties of a bean are written when an {@link ElementOrder}
@@ -38,6 +40,8 @@ final class OrderedProperties {
     final BeanPropertySerializer serializer;
     final int from;
     final int to;
+    /** Comments and processing instructions written right before this step. */
+    List<MiscNode> misc = Collections.emptyList();
 
     Step(BeanPropertySerializer serializer, int from, int to) {
       this.serializer = serializer;
@@ -63,23 +67,36 @@ final class OrderedProperties {
     Set<BeanPropertySerializer> placed = new HashSet<>();
     Map<BeanPropertySerializer, Integer> highest = new HashMap<>();
     Map<BeanPropertySerializer, Step> lastStep = new HashMap<>();
+    // comments and processing instructions go with the next element that is written
+    List<MiscNode> pending = new ArrayList<>();
     for (ElementOrder.Entry entry : entries) {
+      if (entry.getMisc() != null) {
+        pending.add(entry.getMisc());
+        continue;
+      }
       BeanPropertySerializer serializer = byName.get(entry.getProperty());
       if (serializer == null) {
         continue;
       }
+      Step step = null;
       if (sizes.containsKey(serializer)) {
         placed.add(serializer);
         Integer known = highest.get(serializer);
         highest.put(
             serializer, known == null ? entry.getIndex() : Math.max(known, entry.getIndex()));
         if (entry.getIndex() < sizes.get(serializer)) {
-          Step step = new Step(serializer, entry.getIndex(), entry.getIndex() + 1);
-          steps.add(step);
+          step = new Step(serializer, entry.getIndex(), entry.getIndex() + 1);
           lastStep.put(serializer, step);
         }
       } else if (placed.add(serializer)) {
-        steps.add(new Step(serializer, -1, -1));
+        step = new Step(serializer, -1, -1);
+      }
+      if (step != null) {
+        if (!pending.isEmpty()) {
+          step.misc = pending;
+          pending = new ArrayList<>();
+        }
+        steps.add(step);
       }
     }
     // items added since the reading go right after the last recorded item of their property
@@ -94,6 +111,12 @@ final class OrderedProperties {
       }
     }
     addUnplaced(steps, serializers, placed);
+    if (!pending.isEmpty()) {
+      // after the last child: a step that writes no property
+      Step trailing = new Step(null, -1, -1);
+      trailing.misc = pending;
+      steps.add(trailing);
+    }
     return steps;
   }
 

@@ -36,6 +36,9 @@ import org.treblereel.gwt.xml.mapper.api.utils.Pair;
  */
 public abstract class XMLSerializer<T> {
 
+  /** The namespace of the {@code xml} prefix ({@code xml:lang}, {@code xml:space}). */
+  public static final String XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
+
   protected String propertyName;
 
   protected PropertyType type = PropertyType.COMMON;
@@ -320,6 +323,11 @@ public abstract class XMLSerializer<T> {
   protected void writeAttribute(XMLWriter writer, String value) throws XMLStreamException {
     if (namespace != null && !namespace.isEmpty()) {
       // an attribute is in a namespace only through a prefix
+      if (XML_NAMESPACE.equals(namespace)) {
+        // the xml prefix is bound by definition and must not be declared
+        writer.writeAttribute("xml:" + propertyName, value);
+        return;
+      }
       String prefix = getPrefix(namespace);
       if (prefix == null) {
         prefix = generatedPrefix(namespace);

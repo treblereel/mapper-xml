@@ -181,6 +181,11 @@ public final class NamingUtils {
       } else if (Character.isDigit(constant.charAt(0))) {
         constant = "VALUE_" + constant;
       }
+      String base = constant;
+      int n = 2;
+      while (result.containsKey(constant)) {
+        constant = base + "_" + n++;
+      }
       result.put(constant, value);
     }
     return result;

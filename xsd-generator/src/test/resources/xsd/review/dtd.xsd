@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xs:schema PUBLIC "-//W3C//DTD XMLSCHEMA 200102//EN" "http://www.w3.org/2001/XMLSchema.dtd" [
+  <!ENTITY note "a note">
+]>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="d"><xs:annotation><xs:documentation>&note;</xs:documentation></xs:annotation>
+    <xs:complexType><xs:attribute name="v" type="xs:string"/></xs:complexType></xs:element>
+</xs:schema>

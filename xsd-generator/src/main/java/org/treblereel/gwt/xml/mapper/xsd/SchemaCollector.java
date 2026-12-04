@@ -161,9 +161,7 @@ public class SchemaCollector {
         elements.putIfAbsent(key(element), element);
         ownElements.put(key(element), element);
         XSTypeDefinition type = element.getTypeDefinition();
-        if (!element.getAbstract()
-            && type.getName() != null
-            && type instanceof XSComplexTypeDefinition) {
+        if (!element.getAbstract() && hasTypeClass(type)) {
           elementsOfType
               .computeIfAbsent(key(type), k -> new java.util.TreeSet<>())
               .add(key(element));
@@ -305,7 +303,7 @@ public class SchemaCollector {
     for (Map.Entry<String, XSElementDeclaration> entry : elements.entrySet()) {
       XSElementDeclaration element = entry.getValue();
       XSTypeDefinition type = element.getTypeDefinition();
-      if (type.getName() != null && type instanceof XSComplexTypeDefinition) {
+      if (hasTypeClass(type)) {
         Set<String> users = elementsOfType.getOrDefault(key(type), Set.of());
         if (users.size() == 1 && users.contains(entry.getKey())) {
           rootOfType.put(key(type), element);
@@ -377,7 +375,7 @@ public class SchemaCollector {
     XSTypeDefinition type = element.getTypeDefinition();
     ClassBuilder builder = new ClassBuilder(ref.packageName(), ref.simpleName());
     TypeRef superClass = null;
-    if (type.getName() != null && type instanceof XSComplexTypeDefinition) {
+    if (hasTypeClass(type)) {
       // a named type shared by several elements: a subclass per element carries the root
       superClass = classOfType.get(key(type));
     } else if (type instanceof XSComplexTypeDefinition) {
@@ -453,10 +451,117 @@ public class SchemaCollector {
       return own;
     }
     XSTypeDefinition type = element.getTypeDefinition();
-    if (type.getName() != null) {
+    if (hasTypeClass(type)) {
       return classOfType.get(key(type));
     }
     return null;
+  }
+
+  /**
+   * A named complex type that gets a class of its own: not xs:anyType and the other built-in types,
+   * not a type of an opaque vocabulary. An element of any other type gets a class of its own.
+   */
+  private boolean hasTypeClass(XSTypeDefinition type) {
+    return type.getName() != null
+        && type instanceof XSComplexTypeDefinition
+        && generated(type.getNamespace());
+  }
+
+  /** @return true if the class of a type extends the class of its base, rather than copying it */
+  boolean extendsBase(XSComplexTypeDefinition type) {
+    XSTypeDefinition base = type.getBaseType();
+    if (base == type
+        || base == null
+        || !hasTypeClass(base)
+        || !classOfType.containsKey(key(base))) {
+      return false;
+    }
+    XSComplexTypeDefinition baseType = (XSComplexTypeDefinition) base;
+    boolean collapses =
+        ContentModelBuilder.collapses(
+            type.getParticle(), type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED);
+    return !(collapses && baseType.getParticle() != null) && ownParticles(type, baseType) != null;
+  }
+
+  /** @return true if the class of a type is a subclass of the class of an ancestor type */
+  boolean isSubclass(XSTypeDefinition type, XSTypeDefinition ancestor) {
+    XSTypeDefinition current = type;
+    while (current != ancestor) {
+      if (!(current instanceof XSComplexTypeDefinition)
+          || !extendsBase((XSComplexTypeDefinition) current)) {
+        return false;
+      }
+      current = current.getBaseType();
+    }
+    return true;
+  }
+
+  /**
+   * The particles an extension adds to its base: the rest of the sequence that starts with the
+   * base's particle; none for a restriction; null when they cannot be told apart.
+   */
+  static List<org.apache.xerces.xs.XSParticle> ownParticles(
+      XSComplexTypeDefinition type, XSComplexTypeDefinition base) {
+    if (type.getDerivationMethod() == XSConstants.DERIVATION_RESTRICTION) {
+      return List.of();
+    }
+    org.apache.xerces.xs.XSParticle particle = type.getParticle();
+    org.apache.xerces.xs.XSParticle baseParticle = base.getParticle();
+    if (particle == null) {
+      return List.of();
+    }
+    if (baseParticle == null) {
+      return List.of(particle);
+    }
+    if (particle == baseParticle || particle.getTerm() == baseParticle.getTerm()) {
+      return List.of();
+    }
+    if (particle.getTerm() instanceof org.apache.xerces.xs.XSModelGroup) {
+      XSObjectList particles =
+          ((org.apache.xerces.xs.XSModelGroup) particle.getTerm()).getParticles();
+      if (particles.getLength() >= 1
+          && ((org.apache.xerces.xs.XSParticle) particles.item(0)).getTerm()
+              == baseParticle.getTerm()) {
+        List<org.apache.xerces.xs.XSParticle> result = new ArrayList<>();
+        for (int i = 1; i < particles.getLength(); i++) {
+          result.add((org.apache.xerces.xs.XSParticle) particles.item(i));
+        }
+        return result;
+      }
+    }
+    return null;
+  }
+
+  /** The Java names of the properties a class inherits from the class of a type, and above. */
+  private Set<String> inheritedNames(XSComplexTypeDefinition type) {
+    Set<String> result = new HashSet<>();
+    XSObjectList uses = type.getAttributeUses();
+    for (int i = 0; i < uses.getLength(); i++) {
+      result.add(
+          NamingUtils.fieldName(((XSAttributeUse) uses.item(i)).getAttrDeclaration().getName()));
+    }
+    result.add("otherAttributes");
+    result.add("content");
+    result.add("any");
+    result.add("value");
+    collectElementNames(type.getParticle(), result);
+    return result;
+  }
+
+  private static void collectElementNames(
+      org.apache.xerces.xs.XSParticle particle, Set<String> names) {
+    if (particle == null) {
+      return;
+    }
+    org.apache.xerces.xs.XSTerm term = particle.getTerm();
+    if (term instanceof org.apache.xerces.xs.XSModelGroup) {
+      XSObjectList particles = ((org.apache.xerces.xs.XSModelGroup) term).getParticles();
+      for (int i = 0; i < particles.getLength(); i++) {
+        collectElementNames((org.apache.xerces.xs.XSParticle) particles.item(i), names);
+      }
+    } else if (term instanceof XSElementDeclaration) {
+      names.add(NamingUtils.fieldName(term.getName()));
+    }
   }
 
   /** Builds one class and its nested classes and enums. */
@@ -487,31 +592,16 @@ public class SchemaCollector {
      */
     TypeRef content(XSComplexTypeDefinition type) {
       XSTypeDefinition base = type.getBaseType();
-      TypeRef superClass =
-          base != type
-                  && base != null
-                  && base.getName() != null
-                  && base instanceof XSComplexTypeDefinition
-              ? classOfType.get(key(base))
-              : null;
-      List<org.apache.xerces.xs.XSParticle> own = null;
-      if (superClass != null) {
-        XSComplexTypeDefinition baseType = (XSComplexTypeDefinition) base;
-        boolean collapses =
-            ContentModelBuilder.collapses(
-                type.getParticle(),
-                type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED);
-        boolean baseHasElements = baseType.getParticle() != null;
-        own = ownParticles(type, baseType);
-        if ((collapses && baseHasElements) || own == null) {
-          // the content goes into one list of its own: copy the base instead of extending it
-          superClass = null;
-        }
-      }
-      if (superClass == null) {
+      if (!extendsBase(type)) {
+        // no base class, or the content goes into one list of its own: copy the base
         fullContent(type);
         return null;
       }
+      TypeRef superClass = classOfType.get(key(base));
+      List<org.apache.xerces.xs.XSParticle> own =
+          ownParticles(type, (XSComplexTypeDefinition) base);
+      // a property must not take the name of an inherited one
+      javaNames.addAll(inheritedNames((XSComplexTypeDefinition) base));
       derivedClasses
           .computeIfAbsent(superClass.qualifiedName(), k -> new java.util.TreeSet<>())
           .add(pkg + "." + name);
@@ -530,42 +620,6 @@ public class SchemaCollector {
             .build(own, type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED);
       }
       return superClass;
-    }
-
-    /**
-     * The particles an extension adds to its base: the rest of the sequence that starts with the
-     * base's particle; none for a restriction; null when they cannot be told apart.
-     */
-    private List<org.apache.xerces.xs.XSParticle> ownParticles(
-        XSComplexTypeDefinition type, XSComplexTypeDefinition base) {
-      if (type.getDerivationMethod() == XSConstants.DERIVATION_RESTRICTION) {
-        return List.of();
-      }
-      org.apache.xerces.xs.XSParticle particle = type.getParticle();
-      org.apache.xerces.xs.XSParticle baseParticle = base.getParticle();
-      if (particle == null) {
-        return List.of();
-      }
-      if (baseParticle == null) {
-        return List.of(particle);
-      }
-      if (particle == baseParticle || particle.getTerm() == baseParticle.getTerm()) {
-        return List.of();
-      }
-      if (particle.getTerm() instanceof org.apache.xerces.xs.XSModelGroup) {
-        XSObjectList particles =
-            ((org.apache.xerces.xs.XSModelGroup) particle.getTerm()).getParticles();
-        if (particles.getLength() >= 1
-            && ((org.apache.xerces.xs.XSParticle) particles.item(0)).getTerm()
-                == baseParticle.getTerm()) {
-          List<org.apache.xerces.xs.XSParticle> result = new ArrayList<>();
-          for (int i = 1; i < particles.getLength(); i++) {
-            result.add((org.apache.xerces.xs.XSParticle) particles.item(i));
-          }
-          return result;
-        }
-      }
-      return null;
     }
 
     private void anyAttribute() {
@@ -692,7 +746,11 @@ public class SchemaCollector {
     }
 
     String nestedName(String candidate) {
-      String result = candidate.equals(name) ? candidate + "Type" : candidate;
+      // a nested class cannot take the name of any class it is nested in
+      List<String> outer = List.of(name.split("\\."));
+      // nor a name the processor's generated code imports
+      String own = NamingUtils.JAVA_LANG.contains(candidate) ? candidate + "Element" : candidate;
+      String result = outer.contains(own) ? own + "Type" : own;
       int n = 2;
       String base = result;
       while (nestedNames.contains(result)) {

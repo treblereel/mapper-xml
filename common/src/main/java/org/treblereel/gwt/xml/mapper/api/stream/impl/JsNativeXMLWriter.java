@@ -432,7 +432,10 @@ public class JsNativeXMLWriter implements XMLWriter {
       int colonIndex = propertyName.indexOf(':');
       if (colonIndex > 0) {
         String prefix = propertyName.substring(0, colonIndex);
-        String nsUri = namespacePrefixes.get(prefix);
+        String nsUri =
+            "xml".equals(prefix)
+                ? "http://www.w3.org/XML/1998/namespace"
+                : namespacePrefixes.get(prefix);
         if (nsUri != null) {
           element.setAttributeNS(nsUri, propertyName, value);
         } else {

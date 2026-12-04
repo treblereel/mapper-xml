@@ -27,6 +27,7 @@ import javax.xml.stream.XMLStreamException;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 4/18/20 */
@@ -41,6 +42,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   protected String indent;
 
   protected boolean beginNs = true;
+
+  /** How many {@link #beginVerbatim()} calls are open; pretty print adds nothing while above 0. */
+  private int verbatim;
 
   private Deque<Node> stack = new ArrayDeque<>();
   /** The default namespace in scope for each open element, innermost first. */
@@ -295,7 +299,7 @@ public class JsNativeXMLWriter implements XMLWriter {
    *     the element is the root
    */
   protected String whitespaceBeforeChild() {
-    if (indent == null || childElements.isEmpty()) {
+    if (indent == null || childElements.isEmpty() || verbatim > 0) {
       return null;
     }
     childElements.pop();
@@ -310,7 +314,7 @@ public class JsNativeXMLWriter implements XMLWriter {
    * @return a line break and the indentation of the element, or null
    */
   protected String whitespaceBeforeEnd() {
-    if (indent == null || childElements.isEmpty() || !childElements.peek()) {
+    if (indent == null || childElements.isEmpty() || !childElements.peek() || verbatim > 0) {
       return null;
     }
     return lineBreak(childElements.size() - 1);
@@ -350,7 +354,60 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public void writeCharacters(String value) throws XMLStreamException {
-    stack.getFirst().textContent = value;
+    stack.getFirst().appendChild(xml.createTextNode(value));
+  }
+
+  @Override
+  public void writeComment(String text) throws XMLStreamException {
+    appendMisc(xml.createComment(text));
+  }
+
+  @Override
+  public void writeProcessingInstruction(String target, String data) throws XMLStreamException {
+    appendMisc(xml.createProcessingInstruction(target, data == null ? "" : data));
+  }
+
+  @Override
+  public void writeDoctype(MiscNode doctype) throws XMLStreamException {
+    xml.appendChild(
+        xml.implementation.createDocumentType(
+            doctype.getName(),
+            doctype.getPublicId() == null ? "" : doctype.getPublicId(),
+            doctype.getSystemId() == null ? "" : doctype.getSystemId()));
+  }
+
+  @Override
+  public void writeRaw(String markup) throws XMLStreamException {
+    Document parsed = new DOMParser().parseFromString(markup, "text/xml");
+    if (parsed.documentElement == null || parsed.getElementsByTagName("parsererror").length > 0) {
+      throw new XMLStreamException("Not one well-formed element: " + markup);
+    }
+    appendMisc(xml.importNode(parsed.documentElement, true));
+  }
+
+  /**
+   * Appends a node that is not an element of the model: to the innermost open element, after the
+   * whitespace of pretty print, or to the document when no element is open.
+   */
+  private void appendMisc(Node node) {
+    if (stack.isEmpty()) {
+      xml.appendChild(node);
+      return;
+    }
+    appendWhitespace(whitespaceBeforeChild());
+    stack.getFirst().appendChild(node);
+  }
+
+  @Override
+  public void beginVerbatim() {
+    verbatim++;
+  }
+
+  @Override
+  public void endVerbatim() {
+    if (verbatim > 0) {
+      verbatim--;
+    }
   }
 
   @Override
@@ -388,6 +445,12 @@ public class JsNativeXMLWriter implements XMLWriter {
     if (name == null) {
       throw new NullPointerException("name == null");
     }
+  }
+
+  @JsType(isNative = true, name = "DOMParser", namespace = JsPackage.GLOBAL)
+  private static class DOMParser {
+
+    public native Document parseFromString(String contents, String mimeType);
   }
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL)

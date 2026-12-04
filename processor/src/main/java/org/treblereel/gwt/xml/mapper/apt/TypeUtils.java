@@ -23,12 +23,12 @@ import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlElementRefs;
+import jakarta.xml.bind.annotation.XmlElements;
 import java.lang.annotation.Annotation;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -421,7 +421,7 @@ public class TypeUtils {
 
   public static Map<String, TypeMirror> getXmlElements(
       GenerationContext context, VariableElement element, Class clazz) {
-    Map<String, TypeMirror> result = new HashMap<>();
+    Map<String, TypeMirror> result = new java.util.LinkedHashMap<>();
     context.getProcessingEnv().getElementUtils().getAllAnnotationMirrors(element).stream()
         .filter(elm -> elm.getAnnotationType().toString().equals(clazz.getCanonicalName()))
         .forEach(
@@ -441,6 +441,7 @@ public class TypeUtils {
                                     public AnnotationValue visitAnnotation(
                                         AnnotationMirror a, Map<String, TypeMirror> map) {
                                       String name = null;
+                                      String namespace = null;
                                       TypeMirror value = null;
                                       for (Map.Entry<
                                               ? extends ExecutableElement,
@@ -458,6 +459,15 @@ public class TypeUtils {
                                             .toString()
                                             .equals("type")) {
                                           value = (TypeMirror) entry.getValue().getValue();
+                                        } else if (entry
+                                                .getKey()
+                                                .getSimpleName()
+                                                .toString()
+                                                .equals("namespace")
+                                            && clazz.equals(XmlElements.class)
+                                            && !"##default"
+                                                .equals(entry.getValue().getValue().toString())) {
+                                          namespace = entry.getValue().getValue().toString();
                                         }
                                       }
                                       if (name == null && value != null) {
@@ -471,7 +481,20 @@ public class TypeUtils {
                                                 : element.getSimpleName().toString();
                                       }
                                       if (name != null && value != null) {
-                                        map.put(name, value);
+                                        String key =
+                                            org.treblereel.gwt.xml.mapper.apt.definition
+                                                .ElementNames.key(namespace, name);
+                                        if (map.containsKey(key)) {
+                                          throw new org.treblereel.gwt.xml.mapper.apt.exception
+                                              .GenerationException(
+                                              "The element choice "
+                                                  + key
+                                                  + " appears twice at "
+                                                  + element.getEnclosingElement()
+                                                  + "."
+                                                  + element.getSimpleName());
+                                        }
+                                        map.put(key, value);
                                       }
                                       return null;
                                     }

@@ -122,7 +122,7 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
   protected Object readElement(
       XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
       throws XMLStreamException {
-    XMLDeserializer<?> deserializer = alternatives.apply(reader.peekNodeName().getLocalPart());
+    XMLDeserializer<?> deserializer = alternatives.apply(XMLDeserializer.tagOf(reader));
     if (deserializer != null) {
       return deserializer.deserialize(reader, ctx, params);
     }

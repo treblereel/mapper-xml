@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:one" xmlns:one="urn:one"
+           xmlns:two="urn:two" elementFormDefault="qualified">
+  <xs:import namespace="urn:two" schemaLocation="two.xsd"/>
+  <xs:element name="box">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="item" type="xs:string"/>
+        <xs:element ref="two:item"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -158,6 +158,13 @@ public class BeanProcessor {
   }
 
   private void checkTypeAndAdd(TypeMirror type) {
+    if (type.getKind().equals(TypeKind.DECLARED)
+        && MoreTypes.asTypeElement(type)
+            .getQualifiedName()
+            .contentEquals(Object.class.getCanonicalName())) {
+      // Object is not a bean: element choices name the classes it can hold
+      return;
+    }
     if (context
             .getTypeRegistry()
             .get(context.getProcessingEnv().getTypeUtils().erasure(type).toString())

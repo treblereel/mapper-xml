@@ -62,6 +62,7 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.ElementNames;
 import org.treblereel.gwt.xml.mapper.apt.definition.PropertyDefinition;
 import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
 import org.treblereel.gwt.xml.mapper.apt.generator.AbstractGenerator;
@@ -288,7 +289,11 @@ public class DeserializerGenerator extends AbstractGenerator {
                 .addArgument(field.getPropertyName()));
       }
     } else if (field.isElementChoice()) {
-      for (String typeElement : field.getElementChoices().keySet()) {
+      Set<String> locals = new LinkedHashSet<>();
+      for (String key : field.getElementChoices().keySet()) {
+        locals.add(ElementNames.localPart(key));
+      }
+      for (String typeElement : locals) {
         body.addStatement(
             new MethodCallExpr(new NameExpr("map"), "put")
                 .addArgument(new StringLiteralExpr(typeElement))

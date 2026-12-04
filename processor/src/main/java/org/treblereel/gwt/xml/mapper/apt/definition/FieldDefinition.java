@@ -37,9 +37,11 @@ import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javax.lang.model.element.TypeElement;
@@ -107,25 +109,26 @@ public abstract class FieldDefinition extends Definition {
         }
       }
     }
-    for (Map.Entry<String, TypeMirror> typeElement : choices.entrySet()) {
+    List<Map.Entry<String, TypeMirror>> conditions = new ArrayList<>(choices.entrySet());
+    if (isElementChoice(maybePolymorphicType.key)) {
+      conditions = elementChoiceConditions(choices);
+    }
+    for (Map.Entry<String, TypeMirror> typeElement : conditions) {
       method
           .getBody()
           .ifPresent(
               body ->
                   body.addAndGetStatement(
-                          new IfStmt()
-                              .setCondition(
-                                  new MethodCallExpr(
-                                          new StringLiteralExpr(typeElement.getKey()), "equals")
-                                      .addArgument(new NameExpr("value"))))
-                      .setThenStmt(
-                          new ReturnStmt(
-                              new ObjectCreationExpr()
-                                  .setType(
-                                      new ClassOrInterfaceType()
-                                          .setName(
-                                              typeUtils.canonicalDeserializerName(
-                                                  typeElement.getValue()))))));
+                      new IfStmt()
+                          .setCondition(tagCondition(typeElement.getKey()))
+                          .setThenStmt(
+                              new ReturnStmt(
+                                  new ObjectCreationExpr()
+                                      .setType(
+                                          new ClassOrInterfaceType()
+                                              .setName(
+                                                  typeUtils.canonicalDeserializerName(
+                                                      typeElement.getValue())))))));
     }
     anonymousClassBody.add(method);
 
@@ -138,9 +141,7 @@ public abstract class FieldDefinition extends Definition {
                       typeMirror, context, field.getXmlJavaTypeAdapter())
                   .getFieldDeserializer(field, cu));
 
-    } else if (MoreTypes.asTypeElement(typeMirror)
-        .getModifiers()
-        .contains(javax.lang.model.element.Modifier.ABSTRACT)) {
+    } else if (isAbstractOrObject(typeMirror)) {
       if (context
           .getTypeUtils()
           .isSimpleType(context.getProcessingEnv().getTypeUtils().erasure(type))) {
@@ -167,6 +168,47 @@ public abstract class FieldDefinition extends Definition {
   }
 
   public abstract Expression getFieldDeserializer(PropertyDefinition field, CompilationUnit cu);
+
+  /** An abstract type, or {@code Object}, has no serializer of its own. */
+  private static boolean isAbstractOrObject(TypeMirror type) {
+    TypeElement element = MoreTypes.asTypeElement(type);
+    return element.getModifiers().contains(javax.lang.model.element.Modifier.ABSTRACT)
+        || element.getQualifiedName().contentEquals(Object.class.getCanonicalName());
+  }
+
+  /**
+   * The tests that pick an element choice by the tag the reader reports ({@code {namespace}local}
+   * or {@code local}): every key exactly first, then the local name of each key whose local name no
+   * other key shares, so that a document in a namespace the model does not name still matches.
+   */
+  protected static List<Map.Entry<String, TypeMirror>> elementChoiceConditions(
+      Map<String, TypeMirror> choices) {
+    List<Map.Entry<String, TypeMirror>> result = new ArrayList<>(choices.entrySet());
+    Map<String, Integer> locals = new HashMap<>();
+    for (String key : choices.keySet()) {
+      locals.merge(ElementNames.localPart(key), 1, Integer::sum);
+    }
+    for (Map.Entry<String, TypeMirror> choice : choices.entrySet()) {
+      String local = ElementNames.localPart(choice.getKey());
+      if (locals.get(local) == 1) {
+        result.add(new java.util.AbstractMap.SimpleEntry<>("*" + local, choice.getValue()));
+      }
+    }
+    return result;
+  }
+
+  /**
+   * @param key a key of {@link #elementChoiceConditions}: {@code *local} matches the local name of
+   *     the tag, anything else the tag exactly
+   */
+  protected static Expression tagCondition(String key) {
+    if (key.startsWith("*")) {
+      return new MethodCallExpr(new StringLiteralExpr(key.substring(1)), "equals")
+          .addArgument(new NameExpr("value.substring(value.indexOf('}') + 1)"));
+    }
+    return new MethodCallExpr(new StringLiteralExpr(key), "equals")
+        .addArgument(new NameExpr("value"));
+  }
 
   /**
    * @param annotation the annotation {@link #maybePolymorphicType} found
@@ -257,9 +299,7 @@ public abstract class FieldDefinition extends Definition {
                       typeMirror, context, field.getXmlJavaTypeAdapter())
                   .getFieldSerializer(field, cu));
 
-    } else if (MoreTypes.asTypeElement(typeMirror)
-        .getModifiers()
-        .contains(javax.lang.model.element.Modifier.ABSTRACT)) {
+    } else if (isAbstractOrObject(typeMirror)) {
       if (context
           .getTypeUtils()
           .isSimpleType(context.getProcessingEnv().getTypeUtils().erasure(type))) {
@@ -303,9 +343,14 @@ public abstract class FieldDefinition extends Definition {
                           new ClassOrInterfaceType()
                               .setName(typeUtils.canonicalSerializerName(typeElement.getValue()))),
                   "setType")
-              .addArgument(new StringLiteralExpr(typeElement.getKey()))
+              .addArgument(
+                  new StringLiteralExpr(
+                      isElementChoice(pair.key)
+                          ? ElementNames.localPart(typeElement.getKey())
+                          : typeElement.getKey()))
               .addArgument(new NameExpr(inheritance));
-      String entryNamespace = explicitNamespaces(field).get(typeElement.getKey());
+      String entryNamespace =
+          isElementChoice(pair.key) ? ElementNames.namespace(typeElement.getKey()) : null;
       if (entryNamespace != null) {
         methodCallExpr =
             new MethodCallExpr(methodCallExpr, "fixNamespace")
@@ -335,23 +380,6 @@ public abstract class FieldDefinition extends Definition {
                                       .addArgument(new NameExpr("value"))))
                       .setThenStmt(returnStmt));
     }
-  }
-
-  /** @return the namespaces set explicitly on the entries of {@code XmlElements}, by name */
-  private static Map<String, String> explicitNamespaces(PropertyDefinition field) {
-    Map<String, String> result = new HashMap<>();
-    XmlElements elements =
-        field != null && field.getProperty() != null
-            ? field.getProperty().getAnnotation(XmlElements.class)
-            : null;
-    if (elements != null) {
-      for (jakarta.xml.bind.annotation.XmlElement element : elements.value()) {
-        if (!"##default".equals(element.namespace())) {
-          result.put(element.name(), element.namespace());
-        }
-      }
-    }
-    return result;
   }
 
   public abstract Expression getFieldSerializer(PropertyDefinition field, CompilationUnit cu);

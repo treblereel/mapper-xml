@@ -34,7 +34,6 @@ import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.type.WildcardType;
 import jakarta.xml.bind.annotation.XmlAnyElement;
-import jakarta.xml.bind.annotation.XmlElements;
 import java.util.Map;
 import java.util.function.Function;
 import javax.lang.model.type.TypeMirror;
@@ -63,12 +62,10 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
     TypeUtils typeUtils = context.getTypeUtils();
     BlockStmt body = new BlockStmt();
     for (Map.Entry<String, TypeMirror> alternative :
-        XmlMixedSupport.alternatives(field.getProperty(), context).entrySet()) {
+        elementChoiceConditions(XmlMixedSupport.alternatives(field.getProperty(), context))) {
       body.addStatement(
           new IfStmt()
-              .setCondition(
-                  new MethodCallExpr(new StringLiteralExpr(alternative.getKey()), "equals")
-                      .addArgument(new NameExpr("value")))
+              .setCondition(tagCondition(alternative.getKey()))
               .setThenStmt(
                   new ReturnStmt(
                       new ObjectCreationExpr()
@@ -95,7 +92,6 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
     cu.addImport(XMLSerializer.class);
     cu.addImport(Inheritance.class);
     TypeUtils typeUtils = context.getTypeUtils();
-    Map<String, String> namespaces = explicitNamespaces(field);
     BlockStmt body = new BlockStmt();
     for (Map.Entry<String, TypeMirror> alternative :
         XmlMixedSupport.alternatives(field.getProperty(), context).entrySet()) {
@@ -106,9 +102,9 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
                           new ClassOrInterfaceType()
                               .setName(typeUtils.canonicalSerializerName(alternative.getValue()))),
                   "setType")
-              .addArgument(new StringLiteralExpr(alternative.getKey()))
+              .addArgument(new StringLiteralExpr(ElementNames.localPart(alternative.getKey())))
               .addArgument(new NameExpr("Inheritance.TAG"));
-      String namespace = namespaces.get(alternative.getKey());
+      String namespace = ElementNames.namespace(alternative.getKey());
       if (namespace != null) {
         serializer =
             new MethodCallExpr(serializer, "fixNamespace")
@@ -158,20 +154,6 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
                 .setName(Function.class.getSimpleName())
                 .setTypeArguments(typeArguments))
         .setAnonymousClassBody(anonymousBody);
-  }
-
-  /** @return the namespaces set explicitly on the entries of {@code XmlElements}, by name */
-  private static Map<String, String> explicitNamespaces(PropertyDefinition field) {
-    Map<String, String> result = new java.util.HashMap<>();
-    XmlElements elements = field.getProperty().getAnnotation(XmlElements.class);
-    if (elements != null) {
-      for (jakarta.xml.bind.annotation.XmlElement element : elements.value()) {
-        if (!"##default".equals(element.namespace())) {
-          result.put(element.name(), element.namespace());
-        }
-      }
-    }
-    return result;
   }
 
   @Override

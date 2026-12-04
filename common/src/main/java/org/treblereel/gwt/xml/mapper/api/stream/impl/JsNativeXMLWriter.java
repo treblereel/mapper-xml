@@ -20,8 +20,10 @@ import elemental2.dom.DomGlobal;
 import elemental2.dom.Element;
 import elemental2.dom.Node;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.xml.stream.XMLStreamException;
 import jsinterop.annotations.JsMethod;
@@ -53,6 +55,11 @@ public class JsNativeXMLWriter implements XMLWriter {
   private final Deque<Boolean> childElements = new ArrayDeque<>();
 
   private Map<String, String> namespacePrefixes = new HashMap<>();
+
+  /** What precedes and follows the root element: comments, processing instructions, DOCTYPE. */
+  private final List<String> prolog = new ArrayList<>();
+
+  private final List<String> epilog = new ArrayList<>();
 
   private Document xml;
   private Element root;
@@ -248,13 +255,16 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public String getOutput() {
-    StringBuilder result = new StringBuilder(HEADER);
+    List<String> parts = new ArrayList<>(prolog);
+    parts.add(new XMLSerializer().serializeToString(xml));
+    parts.addAll(epilog);
     // the prolog, the root element and the epilog, each on a line of its own with pretty print
-    for (int i = 0; i < xml.childNodes.getLength(); i++) {
+    StringBuilder result = new StringBuilder(HEADER);
+    for (String part : parts) {
       if (isPrettyPrint()) {
         result.append("\n");
       }
-      result.append(new XMLSerializer().serializeToString(xml.childNodes.item(i)));
+      result.append(part);
     }
     return result.toString();
   }
@@ -376,11 +386,7 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public void writeDoctype(MiscNode doctype) throws XMLStreamException {
-    xml.appendChild(
-        xml.implementation.createDocumentType(
-            doctype.getName(),
-            doctype.getPublicId() == null ? "" : doctype.getPublicId(),
-            doctype.getSystemId() == null ? "" : doctype.getSystemId()));
+    prolog.add(doctype.toString());
   }
 
   @Override
@@ -398,7 +404,9 @@ public class JsNativeXMLWriter implements XMLWriter {
    */
   private void appendMisc(Node node) {
     if (stack.isEmpty()) {
-      xml.appendChild(node);
+      // around the root element: kept as text, written by getOutput
+      String markup = new XMLSerializer().serializeToString(node);
+      (root == null ? prolog : epilog).add(markup);
       return;
     }
     appendWhitespace(whitespaceBeforeChild());

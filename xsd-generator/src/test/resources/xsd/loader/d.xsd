@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a" elementFormDefault="qualified">
+  <xs:group name="g">
+    <xs:sequence>
+      <xs:element name="base" type="xs:string"/>
+    </xs:sequence>
+  </xs:group>
+</xs:schema>

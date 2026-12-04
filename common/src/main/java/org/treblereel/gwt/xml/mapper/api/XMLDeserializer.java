@@ -112,9 +112,21 @@ public abstract class XMLDeserializer<T> {
     }
   }
 
+  /**
+   * @return the tag of the element the reader is on, {@code {namespace}local} when it is in a
+   *     namespace, else its local name
+   */
+  public static String tagOf(XMLReader reader) throws XMLStreamException {
+    QName name = reader.peekNodeName();
+    String namespace = name.getNamespaceURI();
+    return namespace == null || namespace.isEmpty()
+        ? name.getLocalPart()
+        : "{" + namespace + "}" + name.getLocalPart();
+  }
+
   protected String getTag(XMLReader reader) {
     try {
-      return reader.peekNodeName().getLocalPart();
+      return tagOf(reader);
     } catch (XMLStreamException e) {
       throw new XMLDeserializationException(e);
     }

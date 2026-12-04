@@ -27,15 +27,18 @@ import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 public abstract class HasSerializer<V, S extends XMLSerializer<V>> {
 
   private S serializer;
+  private Class serializerClass;
 
   /**
-   * Getter for the field <code>serializer</code>.
+   * The serializer for a value of a class: made again when the class differs from the last one, as
+   * a polymorphic property picks its serializer by the class of its value.
    *
    * @return a S object.
    */
   protected S getSerializer(Class value) {
-    if (null == serializer) {
+    if (null == serializer || (value != null && value != serializerClass)) {
       serializer = (S) newSerializer(value);
+      serializerClass = value;
     }
     return serializer;
   }

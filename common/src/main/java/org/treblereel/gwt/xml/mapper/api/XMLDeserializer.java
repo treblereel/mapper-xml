@@ -124,9 +124,41 @@ public abstract class XMLDeserializer<T> {
         : "{" + namespace + "}" + name.getLocalPart();
   }
 
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the element part, {@code {namespace}local} or {@code local}
+   */
+  public static String elementOfTag(String tag) {
+    int hash = tag.indexOf('#');
+    return hash < 0 ? tag : tag.substring(0, hash);
+  }
+
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the local name of the element
+   */
+  public static String localOfTag(String tag) {
+    String element = elementOfTag(tag);
+    return element.substring(element.indexOf('}') + 1);
+  }
+
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the {@code xsi:type} of the element, or null
+   */
+  public static String xsiTypeOfTag(String tag) {
+    int hash = tag.indexOf('#');
+    return hash < 0 ? null : tag.substring(hash + 1);
+  }
+
+  /**
+   * The tag that picks an element choice: {@link #tagOf}, followed by {@code #} and the {@code
+   * xsi:type} when the element has one, so that a subtype of an alternative can be read.
+   */
   protected String getTag(XMLReader reader) {
     try {
-      return tagOf(reader);
+      String type = getXsiType(reader);
+      return type == null || type.isEmpty() ? tagOf(reader) : tagOf(reader) + "#" + type;
     } catch (XMLStreamException e) {
       throw new XMLDeserializationException(e);
     }

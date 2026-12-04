@@ -42,6 +42,7 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.deser.MixedContentXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.ser.MixedContentXMLSerializer;
+import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
@@ -61,19 +62,18 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
     cu.addImport(XMLDeserializer.class);
     TypeUtils typeUtils = context.getTypeUtils();
     BlockStmt body = new BlockStmt();
-    for (Map.Entry<String, TypeMirror> alternative :
-        elementChoiceConditions(XmlMixedSupport.alternatives(field.getProperty(), context))) {
+    for (Pair<Expression, TypeMirror> alternative :
+        elementChoiceTests(XmlMixedSupport.alternatives(field.getProperty(), context))) {
       body.addStatement(
           new IfStmt()
-              .setCondition(tagCondition(alternative.getKey()))
+              .setCondition(alternative.key)
               .setThenStmt(
                   new ReturnStmt(
                       new ObjectCreationExpr()
                           .setType(
                               new ClassOrInterfaceType()
                                   .setName(
-                                      typeUtils.canonicalDeserializerName(
-                                          alternative.getValue()))))));
+                                      typeUtils.canonicalDeserializerName(alternative.value))))));
     }
     body.addStatement(new ReturnStmt(new NullLiteralExpr()));
     MethodCallExpr deserializer =
@@ -93,8 +93,18 @@ public class XmlMixedFieldDefinition extends FieldDefinition {
     cu.addImport(Inheritance.class);
     TypeUtils typeUtils = context.getTypeUtils();
     BlockStmt body = new BlockStmt();
-    for (Map.Entry<String, TypeMirror> alternative :
-        XmlMixedSupport.alternatives(field.getProperty(), context).entrySet()) {
+    Map<String, TypeMirror> alternatives =
+        XmlMixedSupport.alternatives(field.getProperty(), context);
+    for (Map.Entry<String, TypeMirror> alternative : alternatives.entrySet()) {
+      for (TypeMirror subtype : subtypesOf(alternative.getValue(), alternatives.values())) {
+        body.addStatement(
+            new IfStmt()
+                .setCondition(classEquals(subtype))
+                .setThenStmt(
+                    new ReturnStmt(subtypeSerializer(subtype, alternative.getKey(), typeUtils))));
+      }
+    }
+    for (Map.Entry<String, TypeMirror> alternative : alternatives.entrySet()) {
       Expression serializer =
           new MethodCallExpr(
                   new ObjectCreationExpr()

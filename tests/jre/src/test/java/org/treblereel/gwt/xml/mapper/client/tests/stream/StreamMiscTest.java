@@ -204,4 +204,28 @@ public class StreamMiscTest {
     writer.endObject();
     assertEquals(DECLARATION + "\n<doc>\n  <p>a<b>x</b></p>\n</doc>", writer.getOutput());
   }
+
+  private static void assertRawRejected(String markup) throws XMLStreamException {
+    DefaultXMLWriter writer = new DefaultXMLWriter();
+    writer.beginObject("r");
+    try {
+      writer.writeRaw(markup);
+      fail("must be rejected: " + markup);
+    } catch (XMLStreamException expected) {
+      assertTrue(
+          String.valueOf(expected.getMessage()),
+          String.valueOf(expected.getMessage()).contains("Not one well-formed element"));
+    }
+  }
+
+  @Test
+  public void testWriteRawRejectsDoctypeWithoutLoadingIt() throws XMLStreamException {
+    assertRawRejected("<!DOCTYPE a SYSTEM \"file:///nonexistent/zz.dtd\"><a/>");
+  }
+
+  @Test
+  public void testWriteRawRejectsDeclarationAndTrailingNodes() throws XMLStreamException {
+    assertRawRejected("<?xml version=\"1.0\"?><a/>");
+    assertRawRejected("<a/><!--x-->");
+  }
 }

@@ -240,8 +240,21 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                       }
                       // a simple element leaves the reader on its text: move to its end tag; the
                       // comments inside an element that is not a bean are not kept
-                      while (reader1.peek() == XMLStreamConstants.CHARACTERS
-                          || reader1.peek() == XMLStreamConstants.CDATA) {
+                      if (property != null && isText(reader1.peek())) {
+                        // text split by a comment or processing instruction is joined
+                        StringBuilder text = new StringBuilder(reader1.rowValue());
+                        reader1.next();
+                        boolean split = false;
+                        while (isText(reader1.peek())) {
+                          text.append(reader1.rowValue());
+                          split = true;
+                          reader1.next();
+                        }
+                        if (split) {
+                          property.deserialize(text.toString(), bean, ctx1);
+                        }
+                      }
+                      while (isText(reader1.peek())) {
                         reader1.next();
                       }
                       reader1.drainMisc();
@@ -303,6 +316,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     if (order != null && property.getPropertyName() != null) {
       order.recordElement(bean, property.getPropertyName());
     }
+  }
+
+  private static boolean isText(int event) {
+    return event == XMLStreamConstants.CHARACTERS || event == XMLStreamConstants.CDATA;
   }
 
   /** Tells whether the element the reader is on is marked with {@code xsi:nil="true"}. */

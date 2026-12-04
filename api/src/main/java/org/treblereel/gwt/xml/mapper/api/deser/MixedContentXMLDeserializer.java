@@ -93,8 +93,12 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
           }
           text.append(reader.rowValue());
         } else if (event == XMLStreamConstants.START_ELEMENT) {
-          text = flush(result, text, order);
-          readElement(reader, ctx, params, result);
+          Object value = readElement(reader, ctx, params);
+          if (value != null) {
+            // a skipped element does not end the text around it
+            text = flush(result, text, order);
+            add(result, value, value, order);
+          }
           // comments inside a child that is not a bean are not kept
           reader.drainMisc();
         } else if (event == XMLStreamConstants.END_ELEMENT
@@ -110,26 +114,23 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
     }
   }
 
-  /** Reads one child element; the reader ends on its end tag. */
-  protected void readElement(
-      XMLReader reader,
-      XMLDeserializationContext ctx,
-      XMLDeserializerParameters params,
-      List<Object> result)
+  /**
+   * Reads one child element; the reader ends on its end tag.
+   *
+   * @return the item, or null if the element is skipped
+   */
+  protected Object readElement(
+      XMLReader reader, XMLDeserializationContext ctx, XMLDeserializerParameters params)
       throws XMLStreamException {
     XMLDeserializer<?> deserializer = alternatives.apply(reader.peekNodeName().getLocalPart());
-    Object value;
     if (deserializer != null) {
-      value = deserializer.deserialize(reader, ctx, params);
-    } else if (keepUnknownElements) {
-      value = new XmlFragment(reader.nextFragment());
-    } else {
-      skipElement(reader);
-      return;
+      return deserializer.deserialize(reader, ctx, params);
     }
-    if (value != null) {
-      add(result, value, value, ctx.getElementOrder());
+    if (keepUnknownElements) {
+      return new XmlFragment(reader.nextFragment());
     }
+    skipElement(reader);
+    return null;
   }
 
   private static StringBuilder flush(List<Object> result, StringBuilder text, ElementOrder order) {

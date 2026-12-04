@@ -445,12 +445,30 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     whitespace(whitespaceBeforeChild());
   }
 
+  /** Parses raw markup only to check it; never loads a DTD or an external entity. */
+  @GwtIncompatible
+  private static final com.ctc.wstx.stax.WstxInputFactory CHECK_FACTORY = checkFactory();
+
+  @GwtIncompatible
+  private static com.ctc.wstx.stax.WstxInputFactory checkFactory() {
+    com.ctc.wstx.stax.WstxInputFactory factory = new com.ctc.wstx.stax.WstxInputFactory();
+    factory.setProperty(org.codehaus.stax2.XMLInputFactory2.SUPPORT_DTD, false);
+    factory.setProperty(org.codehaus.stax2.XMLInputFactory2.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+    return factory;
+  }
+
+  /**
+   * Checks that raw markup is one element and nothing else: no declaration, DOCTYPE or siblings.
+   */
   @GwtIncompatible
   private void checkWellFormed(String markup) throws XMLStreamException {
+    XMLStreamException failure = new XMLStreamException("Not one well-formed element: " + markup);
     try {
       javax.xml.stream.XMLStreamReader check =
-          new com.ctc.wstx.stax.WstxInputFactory()
-              .createXMLStreamReader(new java.io.StringReader(markup));
+          CHECK_FACTORY.createXMLStreamReader(new java.io.StringReader(markup));
+      if (check.getVersion() != null) {
+        throw failure;
+      }
       int elements = 0;
       int depth = 0;
       while (check.hasNext()) {
@@ -462,10 +480,14 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
           depth++;
         } else if (event == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
           depth--;
+        } else if (event == javax.xml.stream.XMLStreamConstants.DTD
+            || (depth == 0 && event != javax.xml.stream.XMLStreamConstants.END_DOCUMENT)) {
+          // anything outside the element
+          throw failure;
         }
       }
       if (elements != 1) {
-        throw new XMLStreamException("Not one well-formed element: " + markup);
+        throw failure;
       }
     } catch (javax.xml.stream.XMLStreamException e) {
       throw new XMLStreamException("Not one well-formed element: " + markup, e);

@@ -334,6 +334,7 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public void writeNamespace(String prefix, String namespace) throws XMLStreamException {
+    declarePrefix(prefix, namespace);
     out.writeNamespace(prefix, namespace);
   }
 

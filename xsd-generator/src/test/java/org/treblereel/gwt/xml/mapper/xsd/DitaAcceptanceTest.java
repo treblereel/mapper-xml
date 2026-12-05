@@ -51,6 +51,7 @@ class DitaAcceptanceTest {
             .defaultPackage("org.treblereel.dita.model")
             .simpleTypes(GeneratorOptions.SimpleTypeMode.STRING)
             .inlineSingleUseTypes(true)
+            .keepUnknown(true)
             .opaqueNamespace(SVG)
             .opaqueNamespace(MATHML);
     String[] shells = {
@@ -143,6 +144,7 @@ class DitaAcceptanceTest {
     }
     java.util.List<String> failures = new java.util.ArrayList<>();
     java.util.List<String> skipped = new java.util.ArrayList<>();
+    int keptInvalid = 0;
     for (Path file : files) {
       String xml = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
       if (xml.startsWith("\uFEFF")) {
@@ -152,23 +154,26 @@ class DitaAcceptanceTest {
         org.w3c.dom.Document input = DomCompare.parse(xml);
         String root = input.getDocumentElement().getLocalName();
         String invalid = invalid(xml, root);
-        if (invalid != null) {
-          skipped.add(corpus.relativize(file) + ": " + invalid);
-          continue;
-        }
         Object mapper = mapperFor(root);
         String written =
             IntegrationTest.roundTripWithOrder(
                 mapper, xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""));
         String difference = DomCompare.difference(input, DomCompare.parse(written), mixed);
-        if (difference != null) {
+        if (invalid != null) {
+          // not valid for the shells: what the schema does not know is kept by --keep-unknown
+          if (difference == null) {
+            keptInvalid++;
+          } else {
+            skipped.add(corpus.relativize(file) + ": " + invalid + " => " + difference);
+          }
+        } else if (difference != null) {
           failures.add(corpus.relativize(file) + ": " + difference);
         }
       } catch (Throwable e) {
         failures.add(corpus.relativize(file) + ": " + e);
       }
     }
-    int valid = files.size() - skipped.size();
+    int valid = files.size() - skipped.size() - keptInvalid;
     System.out.println(
         "DITA corpus: "
             + (valid - failures.size())
@@ -178,7 +183,9 @@ class DitaAcceptanceTest {
             + skipped.size()
             + " of "
             + files.size()
-            + " are not valid DITA 1.3 for these shells and are skipped");
+            + " are not valid DITA 1.3 for these shells and differ; "
+            + keptInvalid
+            + " invalid documents round-trip too (--keep-unknown)");
     for (String failure : failures) {
       System.out.println("  FAIL " + failure);
     }
@@ -186,6 +193,8 @@ class DitaAcceptanceTest {
       System.out.println("  SKIP " + skip);
     }
     assertTrue(valid >= 100, "only " + valid + " valid documents in the corpus");
+    // xsi:noNamespaceSchemaLocation is the one thing the mapper still drops
+    assertTrue(skipped.size() <= 1, skipped.size() + " invalid documents lose content");
     assertTrue(failures.isEmpty(), failures.size() + " of " + valid + " valid documents differ");
   }
 

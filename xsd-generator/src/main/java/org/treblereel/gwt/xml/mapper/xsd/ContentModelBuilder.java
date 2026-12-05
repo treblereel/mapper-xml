@@ -154,6 +154,10 @@ final class ContentModelBuilder {
         elements.addAll(group);
       }
     }
+    // a mixed list keeps unknown elements itself (it needs alternatives or @XmlAnyElement anyway);
+    // an element-only list cannot: the processor maps them to a property of their own
+    boolean listKeepsUnknown =
+        mixed && (anyElement || elements.isEmpty() || collector.options().keepUnknown());
     owner.content.add(
         new JavaProperty(
             JavaProperty.Kind.CONTENT_LIST,
@@ -165,10 +169,12 @@ final class ContentModelBuilder {
             false,
             false,
             mixed,
-            // a mixed list needs alternatives or @XmlAnyElement: unknown children are kept
-            anyElement || (mixed && elements.isEmpty()),
+            listKeepsUnknown,
             alternatives(elements),
             null));
+    if (anyElement && !mixed) {
+      anyElement(-1);
+    }
   }
 
   /**
@@ -214,6 +220,9 @@ final class ContentModelBuilder {
       SchemaCollector.ClassBuilder wrapper =
           collector.new ClassBuilder(owner.pkg, owner.name + "." + nestedName);
       wrapper.value((XSSimpleTypeDefinition) type, element.getName());
+      if (collector.options().keepUnknown()) {
+        wrapper.unknownAttributes();
+      }
       JavaClass built =
           wrapper.build(
               false, null, element.getNamespace(), element.getName(), element.getName(), null);

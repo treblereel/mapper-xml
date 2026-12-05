@@ -61,7 +61,7 @@ class MainTest {
   }
 
   @Test
-  void validRun(@TempDir Path out) {
+  void validRun(@TempDir Path out) throws Exception {
     String[] result =
         capture(
             "--schema",
@@ -70,10 +70,14 @@ class MainTest {
             "urn:po=com.po",
             "--simple-types",
             "typed",
+            "--keep-unknown",
             "--out",
             out.toString());
     assertEquals("0", result[0], result[1]);
     assertTrue(Files.exists(out.resolve("com/po/PurchaseOrderType.java")));
     assertTrue(Files.exists(out.resolve("com/po/package-info.java")));
+    assertTrue(
+        new String(Files.readAllBytes(out.resolve("com/po/PurchaseOrderType.java")))
+            .contains("@XmlAnyAttribute"));
   }
 }

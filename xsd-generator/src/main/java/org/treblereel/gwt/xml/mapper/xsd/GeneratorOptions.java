@@ -34,6 +34,8 @@ import java.util.Set;
  * @param simpleTypes typed simple values, or lexical strings for lossless round trips
  * @param inlineSingleUseTypes fold a named type used only as the base of one other type into it
  * @param opaqueNamespaces namespaces whose elements are kept as raw fragments, not generated
+ * @param keepUnknown give every class a place for the elements and attributes the schema does not
+ *     declare, so that documents that are not valid keep them
  */
 public record GeneratorOptions(
     List<Path> schemas,
@@ -43,7 +45,8 @@ public record GeneratorOptions(
     String defaultPackage,
     SimpleTypeMode simpleTypes,
     boolean inlineSingleUseTypes,
-    Set<String> opaqueNamespaces) {
+    Set<String> opaqueNamespaces,
+    boolean keepUnknown) {
 
   /** How simple values are mapped. */
   public enum SimpleTypeMode {
@@ -78,6 +81,7 @@ public record GeneratorOptions(
     private SimpleTypeMode simpleTypes = SimpleTypeMode.TYPED;
     private boolean inlineSingleUseTypes;
     private final Set<String> opaqueNamespaces = new LinkedHashSet<>();
+    private boolean keepUnknown;
 
     public Builder schema(Path schema) {
       schemas.add(schema);
@@ -119,6 +123,11 @@ public record GeneratorOptions(
       return this;
     }
 
+    public Builder keepUnknown(boolean keepUnknown) {
+      this.keepUnknown = keepUnknown;
+      return this;
+    }
+
     public GeneratorOptions build() {
       return new GeneratorOptions(
           schemas,
@@ -128,7 +137,8 @@ public record GeneratorOptions(
           defaultPackage,
           simpleTypes,
           inlineSingleUseTypes,
-          opaqueNamespaces);
+          opaqueNamespaces,
+          keepUnknown);
     }
   }
 }

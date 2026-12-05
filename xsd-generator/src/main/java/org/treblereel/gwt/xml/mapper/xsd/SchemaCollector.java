@@ -382,6 +382,9 @@ public class SchemaCollector {
       superClass = builder.content((XSComplexTypeDefinition) type);
     } else {
       builder.value((XSSimpleTypeDefinition) type, element.getName());
+      if (options.keepUnknown()) {
+        builder.unknownAttributes();
+      }
     }
     String doc = documentation(element.getAnnotations());
     return builder.build(
@@ -481,6 +484,32 @@ public class SchemaCollector {
         ContentModelBuilder.collapses(
             type.getParticle(), type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED);
     return !(collapses && baseType.getParticle() != null) && ownParticles(type, baseType) != null;
+  }
+
+  /** Element-only or empty content: a mixed list keeps unknown elements itself. */
+  private static boolean holdsElements(XSComplexTypeDefinition type) {
+    return type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_ELEMENT
+        || type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_EMPTY;
+  }
+
+  /**
+   * With {@code --keep-unknown}: whether the class of a type has, or inherits, a place for unknown
+   * elements. A class hierarchy gets exactly one: a type without content that other types derive
+   * from leaves it to them, since one of them may be mixed and keep unknown elements in its list.
+   */
+  private boolean keepsUnknownElements(XSComplexTypeDefinition type) {
+    if (type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED) {
+      return true;
+    }
+    if (type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_SIMPLE) {
+      return false;
+    }
+    if (extendsBase(type)) {
+      return true;
+    }
+    return type.getParticle() != null
+        || type.getName() == null
+        || derivedFrom.getOrDefault(key(type), Set.of()).isEmpty();
   }
 
   /** @return true if the class of a type is a subclass of the class of an ancestor type */
@@ -612,12 +641,20 @@ public class SchemaCollector {
         inherited.add(key(((XSAttributeUse) baseUses.item(i)).getAttrDeclaration()));
       }
       attributes(type.getAttributeUses(), inherited);
-      if (type.getAttributeWildcard() != null && baseType.getAttributeWildcard() == null) {
+      // with --keep-unknown the base class has the property already
+      if (!options.keepUnknown()
+          && type.getAttributeWildcard() != null
+          && baseType.getAttributeWildcard() == null) {
         anyAttribute();
       }
       if (!own.isEmpty()) {
         new ContentModelBuilder(SchemaCollector.this, this)
             .build(own, type.getContentType() == XSComplexTypeDefinition.CONTENTTYPE_MIXED);
+      }
+      if (options.keepUnknown()
+          && holdsElements(type)
+          && !keepsUnknownElements((XSComplexTypeDefinition) base)) {
+        unknownElements();
       }
       return superClass;
     }
@@ -675,6 +712,41 @@ public class SchemaCollector {
         default:
           break;
       }
+      if (options.keepUnknown()) {
+        unknownAttributes();
+        if (holdsElements(type) && keepsUnknownElements(type)) {
+          unknownElements();
+        }
+      }
+    }
+
+    /** A property for the attributes the schema does not declare, unless there is one. */
+    void unknownAttributes() {
+      for (JavaProperty property : attributes) {
+        if (property.kind() == JavaProperty.Kind.ANY_ATTRIBUTE) {
+          return;
+        }
+      }
+      anyAttribute();
+    }
+
+    /** A property for the elements the schema does not declare, unless there is one. */
+    private void unknownElements() {
+      for (JavaProperty property : content) {
+        if (property.kind() == JavaProperty.Kind.ANY_ELEMENT) {
+          return;
+        }
+      }
+      content.add(
+          property(
+              JavaProperty.Kind.ANY_ELEMENT,
+              "any",
+              null,
+              null,
+              TypeRef.list(TypeRef.of(Object.class)),
+              false,
+              false,
+              null));
     }
 
     void value(XSSimpleTypeDefinition type, String context) {

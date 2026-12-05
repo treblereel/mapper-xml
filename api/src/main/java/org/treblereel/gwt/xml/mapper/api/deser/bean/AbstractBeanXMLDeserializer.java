@@ -192,6 +192,9 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       String xmlValue = getXmlValuePropertyName();
 
       initDeserializers().get(xmlValue).deserialize(reader, instance, ctx);
+      if (reader.peek() == XMLStreamConstants.CDATA && ctx.getElementOrder() != null) {
+        ctx.getElementOrder().recordValueCData(instance);
+      }
       processed = true;
     } else if (getXmlMixedPropertyName() != null) {
       // the whole content goes to the mixed property; the reader ends on the end tag of the bean
@@ -242,6 +245,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                       // comments inside an element that is not a bean are not kept
                       if (property != null && isText(reader1.peek())) {
                         // text split by a comment or processing instruction is joined
+                        boolean cdata = reader1.peek() == XMLStreamConstants.CDATA;
                         StringBuilder text = new StringBuilder(reader1.rowValue());
                         reader1.next();
                         boolean split = false;
@@ -252,6 +256,11 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                         }
                         if (split) {
                           property.deserialize(text.toString(), bean, ctx1);
+                        } else if (cdata
+                            && ctx1.getElementOrder() != null
+                            && property.getPropertyName() != null) {
+                          // the whole text was one CDATA section
+                          ctx1.getElementOrder().markCData(bean);
                         }
                       }
                       while (isText(reader1.peek())) {

@@ -95,7 +95,12 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
           String piece = reader.rowValue();
           text.append(piece);
           if (order != null) {
-            parts.add(new ElementOrder.TextPart(piece, event == XMLStreamConstants.CDATA));
+            List<ElementOrder.TextPart> pieces = reader.getTextParts();
+            if (pieces != null) {
+              parts.addAll(pieces);
+            } else {
+              parts.add(new ElementOrder.TextPart(piece, event == XMLStreamConstants.CDATA));
+            }
           }
         } else if (event == XMLStreamConstants.START_ELEMENT) {
           Object value = readElement(reader, ctx, params);
@@ -145,11 +150,7 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
       ElementOrder order) {
     if (text != null && text.length() > 0) {
       String value = text.toString();
-      boolean cdata = false;
-      for (ElementOrder.TextPart part : parts) {
-        cdata |= part.isCData();
-      }
-      if (cdata) {
+      if (!ElementOrder.isPlain(parts)) {
         order.recordMixedText(result, value, result.size(), parts);
         result.add(value);
       } else {

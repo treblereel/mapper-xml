@@ -163,7 +163,19 @@ public class DefaultXMLReader extends JsNativeXMLReader {
 
   @GwtIncompatible
   private String text() {
-    return pendingWhitespace != null ? pendingWhitespace : reader.getText();
+    return pendingWhitespace != null ? pendingWhitespace : decode(reader.getText());
+  }
+
+  @Override
+  @GwtIncompatible
+  public List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> getTextParts() {
+    int event = peek();
+    if (references == null
+        || pendingWhitespace != null
+        || (event != XMLStreamConstants.CHARACTERS && event != XMLStreamConstants.CDATA)) {
+      return null;
+    }
+    return references.parts(reader.getText(), event == XMLStreamConstants.CDATA);
   }
 
   /** {@inheritDoc} */
@@ -373,7 +385,7 @@ public class DefaultXMLReader extends JsNativeXMLReader {
         closeStartTag(markup, open);
         open = false;
         if (event == XMLStreamConstants.CHARACTERS || event == XMLStreamConstants.SPACE) {
-          escape(markup, reader.getText(), false);
+          escape(markup, decode(reader.getText()), false);
         } else if (event == XMLStreamConstants.CDATA) {
           markup.append("<![CDATA[").append(reader.getText()).append("]]>");
         } else if (event == XMLStreamConstants.COMMENT) {

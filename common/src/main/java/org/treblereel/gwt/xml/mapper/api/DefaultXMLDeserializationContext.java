@@ -25,6 +25,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
+import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLIterator;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 import org.treblereel.gwt.xml.mapper.api.stream.impl.DefaultXMLIterator;
@@ -52,6 +53,7 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   private final List<IdReference> idReferences = new ArrayList<>();
   private final boolean readDateAsTimestamps;
   private final ElementOrder elementOrder;
+  private final Map<String, String> entities;
 
   private DefaultXMLDeserializationContext(
       boolean failOnUnknownProperties,
@@ -59,8 +61,10 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
       boolean readUnknownEnumValuesAsNull,
       boolean useBrowserTimezone,
       boolean readDateAsTimestamps,
-      ElementOrder elementOrder) {
+      ElementOrder elementOrder,
+      Map<String, String> entities) {
     this.elementOrder = elementOrder;
+    this.entities = entities;
     this.failOnUnknownProperties = failOnUnknownProperties;
     this.wrapExceptions = wrapExceptions;
     this.readUnknownEnumValuesAsNull = readUnknownEnumValuesAsNull;
@@ -126,7 +130,12 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    */
   @Override
   public XMLReader newXMLReader(String input) throws XMLStreamException {
-    XMLReader reader = new XMLReaderHolder().newXMLReader(input);
+    // entities are resolved before parsing; their form is kept only when an order is recorded
+    References references = References.prepare(input, entities, getElementOrder() != null);
+    XMLReader reader = new XMLReaderHolder().newXMLReader(references.getInput());
+    if (references.hasMarkers() || references.getInternalSubset() != null) {
+      reader.setReferences(references);
+    }
     // comments and processing instructions are kept only when an order is recorded
     reader.setCollectMisc(getElementOrder() != null);
     return reader;
@@ -248,6 +257,8 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
 
     private ElementOrder elementOrder;
 
+    private Map<String, String> entities;
+
     private Builder() {}
 
     /**
@@ -324,7 +335,21 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
           readUnknownEnumValuesAsNull,
           useBrowserTimezone,
           readDateAsTimestamp,
-          elementOrder);
+          elementOrder,
+          entities);
+    }
+
+    /**
+     * Gives the replacement text of entities that a document uses without declaring them in the
+     * internal subset of its {@code DOCTYPE}, such as {@code nbsp} from an external DTD, which is
+     * never read. A declaration in the document wins. Without one an undeclared entity is an error.
+     *
+     * @param entities entity name to replacement text
+     * @return the builder
+     */
+    public Builder entities(Map<String, String> entities) {
+      this.entities = entities;
+      return this;
     }
 
     /**

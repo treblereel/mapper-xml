@@ -38,7 +38,7 @@ public final class ElementOrder {
   private final Map<Object, Record> records = new IdentityHashMap<>();
   private final Map<Object, List<MiscNode>> prologs = new IdentityHashMap<>();
   private final Map<Object, List<MiscNode>> epilogs = new IdentityHashMap<>();
-  private final Map<Object, Boolean> cdataValues = new IdentityHashMap<>();
+  private final Map<Object, List<TextPart>> valueTexts = new IdentityHashMap<>();
   private final Map<Object, Map<String, String>> namespaces = new IdentityHashMap<>();
 
   /** Forgets everything recorded. */
@@ -46,7 +46,7 @@ public final class ElementOrder {
     records.clear();
     prologs.clear();
     epilogs.clear();
-    cdataValues.clear();
+    valueTexts.clear();
     namespaces.clear();
   }
 
@@ -100,29 +100,45 @@ public final class ElementOrder {
   }
 
   /**
-   * Marks the child element of a bean recorded last as one whose text was a CDATA section.
+   * Records the pieces of the text of the child element of a bean recorded last, when some were
+   * CDATA sections or references.
    *
    * @param bean the bean the element belongs to
+   * @param parts the pieces, in order
    */
-  public void markCData(Object bean) {
+  public void recordElementText(Object bean, List<TextPart> parts) {
     Record record = records.get(bean);
-    if (record != null && !record.elements.isEmpty()) {
-      record.elements.get(record.elements.size() - 1).cdata = true;
+    if (record != null && !record.elements.isEmpty() && !isPlain(parts)) {
+      record.elements.get(record.elements.size() - 1).textParts = new ArrayList<>(parts);
     }
   }
 
   /**
-   * Records that the text of a bean, its {@code @XmlValue}, was a CDATA section.
+   * Records the pieces of the text of a bean, its {@code @XmlValue}, when some were CDATA sections
+   * or references.
    *
    * @param bean the bean
+   * @param parts the pieces, in order
    */
-  public void recordValueCData(Object bean) {
-    cdataValues.put(bean, Boolean.TRUE);
+  public void recordValueText(Object bean, List<TextPart> parts) {
+    if (!isPlain(parts)) {
+      valueTexts.put(bean, new ArrayList<>(parts));
+    }
   }
 
-  /** @return true if the text of the bean, its {@code @XmlValue}, was read from a CDATA section */
-  public boolean isValueCData(Object bean) {
-    return cdataValues.containsKey(bean);
+  /** @return the pieces of the text of the bean, its {@code @XmlValue}, or null */
+  public List<TextPart> valueTextOf(Object bean) {
+    return valueTexts.get(bean);
+  }
+
+  /** @return true if no piece is a CDATA section or a reference */
+  public static boolean isPlain(List<TextPart> parts) {
+    for (TextPart part : parts) {
+      if (!part.isPlain()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -216,7 +232,8 @@ public final class ElementOrder {
   }
 
   /**
-   * Records a text of a mixed-content list that was read, wholly or in part, from CDATA sections.
+   * Records a text of a mixed-content list that was read, wholly or in part, from CDATA sections or
+   * references.
    *
    * @param list the list of the mixed-content property
    * @param text the text
@@ -297,7 +314,6 @@ public final class ElementOrder {
     private final MiscNode misc;
     private final Object item;
     private final boolean mixedItem;
-    private boolean cdata;
     private List<TextPart> textParts;
 
     private Entry(String property, int index, MiscNode misc, Object item, boolean mixedItem) {
@@ -333,33 +349,49 @@ public final class ElementOrder {
       return mixedItem;
     }
 
-    /** @return true for an element whose text was a CDATA section */
-    public boolean isCData() {
-      return cdata;
-    }
-
     /**
-     * @return the pieces a text of a mixed-content list was read from when some of them were CDATA
-     *     sections, else null
+     * @return the pieces the text of an element, or a text of a mixed-content list, was read from
+     *     when some of them were CDATA sections or references, else null
      */
     public List<TextPart> getTextParts() {
       return textParts;
     }
   }
 
-  /** A piece of a text of mixed content: plain text or a CDATA section. */
+  /** A piece of a text: plain text, a CDATA section or an entity or character reference. */
   public static final class TextPart {
 
     private final String text;
     private final boolean cdata;
+    private final String reference;
 
     /**
      * @param text the text of the piece
      * @param cdata true if it was a CDATA section
      */
     public TextPart(String text, boolean cdata) {
+      this(text, cdata, null);
+    }
+
+    /**
+     * @param text the text of the piece
+     * @param cdata true if it was a CDATA section
+     * @param reference the entity or character reference it was read from, as written, or null
+     */
+    public TextPart(String text, boolean cdata, String reference) {
       this.text = text;
       this.cdata = cdata;
+      this.reference = reference;
+    }
+
+    /** @return the reference the piece was read from, such as {@code &nbsp;}, or null */
+    public String getReference() {
+      return reference;
+    }
+
+    /** @return true for a piece that is neither plain text nor a CDATA section's text alone */
+    boolean isPlain() {
+      return !cdata && reference == null;
     }
 
     public String getText() {

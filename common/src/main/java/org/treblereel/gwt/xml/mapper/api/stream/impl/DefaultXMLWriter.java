@@ -32,6 +32,7 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream.impl;
 
+import java.util.List;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.GwtIncompatible;
 import org.treblereel.gwt.xml.mapper.api.MiscNode;
@@ -353,6 +354,10 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public void writeCharacters(String value) throws XMLStreamException {
+    if (textParts != null) {
+      writeText(value);
+      return;
+    }
     if (isCData(value)) {
       out.writeCData(value);
       return;
@@ -364,6 +369,49 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @GwtIncompatible
   public void setTextAsCData(boolean textAsCData) {
     super.setTextAsCData(textAsCData);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void setTextParts(List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> parts) {
+    super.setTextParts(parts);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void writeReference(String reference) throws XMLStreamException {
+    out.writeEntityRef(reference.substring(1, reference.length() - 1));
+  }
+
+  /** Writes a text as the pieces it was read from, when it did not change. */
+  @GwtIncompatible
+  private void writeText(String value) throws XMLStreamException {
+    if (value == null) {
+      return;
+    }
+    StringBuilder read = new StringBuilder();
+    boolean onlySections = true;
+    for (org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart part : textParts) {
+      read.append(part.getText());
+      onlySections &= part.isCData() && part.getReference() == null;
+    }
+    if (!value.equals(read.toString())) {
+      if (onlySections && !value.isEmpty() && !value.contains("]]>")) {
+        out.writeCData(value);
+      } else {
+        out.writeCharacters(value);
+      }
+      return;
+    }
+    for (org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart part : textParts) {
+      if (part.getReference() != null) {
+        writeReference(part.getReference());
+      } else if (part.isCData()) {
+        out.writeCData(part.getText());
+      } else {
+        out.writeCharacters(part.getText());
+      }
+    }
   }
 
   @Override
@@ -520,7 +568,9 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     }
     whitespace(whitespaceBeforeChild());
     out.writeStartElement(deferredName);
-    if (isCData(value)) {
+    if (textParts != null) {
+      writeText(value);
+    } else if (isCData(value)) {
       out.writeCData(value);
     } else {
       out.writeCharacters(value);

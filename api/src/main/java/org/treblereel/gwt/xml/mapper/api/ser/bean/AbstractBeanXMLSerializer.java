@@ -271,7 +271,7 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
       if (step.serializer == null) {
         continue;
       }
-      writer.setTextAsCData(step.cdata);
+      writer.setTextParts(step.textParts);
       try {
         if (step.from < 0) {
           serializeProperty(writer, value, ctx, step.serializer);
@@ -281,7 +281,7 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
               .serializeItems(writer, items.get(step.serializer), ctx, step.from, step.to);
         }
       } finally {
-        writer.setTextAsCData(false);
+        writer.setTextParts(null);
       }
     }
   }
@@ -299,14 +299,14 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
     }
     if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {
       ElementOrder order = ctx.getElementOrder();
-      writer.setTextAsCData(order != null && order.isValueCData(value));
+      writer.setTextParts(order == null ? null : order.valueTextOf(value));
       try {
         propertySerializer
             .setParent(this)
             .setPropertyType(PropertyType.XML_VALUE)
             .serialize(writer, value, ctx);
       } finally {
-        writer.setTextAsCData(false);
+        writer.setTextParts(null);
       }
     } else {
       propertySerializer.setParent(this).serialize(writer, value, ctx);

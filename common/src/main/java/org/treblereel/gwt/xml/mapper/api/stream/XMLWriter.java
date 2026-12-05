@@ -16,6 +16,7 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream;
 
+import java.util.List;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
@@ -260,4 +261,20 @@ public interface XMLWriter {
    * @param textAsCData true to switch it on
    */
   void setTextAsCData(boolean textAsCData);
+
+  /**
+   * While set, a text written as the text of an element, or with {@link #writeCharacters(String)},
+   * that equals these pieces joined is written as them, CDATA sections and references included;
+   * another text is written as one CDATA section if every piece was one, else as text.
+   *
+   * @param parts the pieces the text was read from, or null to stop
+   */
+  void setTextParts(List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> parts);
+
+  /**
+   * Writes an entity or character reference as it is.
+   *
+   * @param reference the reference, such as {@code &nbsp;} or {@code &#160;}
+   */
+  void writeReference(String reference) throws XMLStreamException;
 }

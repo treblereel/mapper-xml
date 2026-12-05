@@ -42,8 +42,8 @@ final class OrderedProperties {
     final int to;
     /** Comments and processing instructions written right before this step. */
     List<MiscNode> misc = Collections.emptyList();
-    /** The text of the element was a CDATA section. */
-    boolean cdata;
+    /** The pieces the text of the element was read from, or null. */
+    List<ElementOrder.TextPart> textParts;
     /** An attribute kept only in the element order, for a step without a property. */
     String attribute;
 
@@ -96,7 +96,7 @@ final class OrderedProperties {
         step = new Step(serializer, -1, -1);
       }
       if (step != null) {
-        step.cdata = entry.isCData();
+        step.textParts = entry.getTextParts();
         if (!pending.isEmpty()) {
           step.misc = pending;
           pending = new ArrayList<>();

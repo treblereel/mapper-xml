@@ -235,6 +235,8 @@ public class MapperSuite {
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.NamespaceDeclarationsTest
             .class);
     suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.order.EntitiesTest.class);
+    suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.anyelement.ForeignContentTest.class);
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.order.CommentsTest.class);

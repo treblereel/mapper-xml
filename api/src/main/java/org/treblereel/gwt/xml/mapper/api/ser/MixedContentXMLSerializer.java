@@ -95,8 +95,9 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
   }
 
   /**
-   * Writes a text that was read, wholly or in part, from CDATA sections: unchanged, as the pieces
-   * it was read from; changed, as one section if it was nothing but sections, else as text.
+   * Writes a text that was read, wholly or in part, from CDATA sections or references: unchanged,
+   * as the pieces it was read from; changed, as one section if it was nothing but sections, else as
+   * text.
    */
   private static void writeText(XMLWriter writer, String text, List<ElementOrder.TextPart> parts)
       throws XMLStreamException {
@@ -104,19 +105,19 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
     boolean onlySections = true;
     for (ElementOrder.TextPart part : parts) {
       read.append(part.getText());
-      onlySections &= part.isCData();
+      onlySections &= part.isCData() && part.getReference() == null;
     }
-    if (text.contains("]]>")) {
-      writer.writeCharacters(text);
-    } else if (text.equals(read.toString())) {
+    if (text.equals(read.toString())) {
       for (ElementOrder.TextPart part : parts) {
-        if (part.isCData()) {
+        if (part.getReference() != null) {
+          writer.writeReference(part.getReference());
+        } else if (part.isCData()) {
           writer.writeCData(part.getText());
         } else {
           writer.writeCharacters(part.getText());
         }
       }
-    } else if (onlySections && !text.isEmpty()) {
+    } else if (onlySections && !text.isEmpty() && !text.contains("]]>")) {
       writer.writeCData(text);
     } else {
       writer.writeCharacters(text);

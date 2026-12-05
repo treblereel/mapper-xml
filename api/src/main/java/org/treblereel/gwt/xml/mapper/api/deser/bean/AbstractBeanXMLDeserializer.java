@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api.deser.bean;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -200,8 +201,8 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       String xmlValue = getXmlValuePropertyName();
 
       initDeserializers().get(xmlValue).deserialize(reader, instance, ctx);
-      if (reader.peek() == XMLStreamConstants.CDATA && ctx.getElementOrder() != null) {
-        ctx.getElementOrder().recordValueCData(instance);
+      if (elementOrder != null && isText(reader.peek())) {
+        elementOrder.recordValueText(instance, textParts(reader));
       }
       processed = true;
     } else if (getXmlMixedPropertyName() != null) {
@@ -253,22 +254,27 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                       // comments inside an element that is not a bean are not kept
                       if (property != null && isText(reader1.peek())) {
                         // text split by a comment or processing instruction is joined
-                        boolean cdata = reader1.peek() == XMLStreamConstants.CDATA;
+                        List<ElementOrder.TextPart> parts =
+                            ctx1.getElementOrder() == null
+                                ? null
+                                : new ArrayList<>(textParts(reader1));
                         StringBuilder text = new StringBuilder(reader1.rowValue());
                         reader1.next();
                         boolean split = false;
                         while (isText(reader1.peek())) {
+                          if (parts != null) {
+                            parts.addAll(textParts(reader1));
+                          }
                           text.append(reader1.rowValue());
                           split = true;
                           reader1.next();
                         }
                         if (split) {
                           property.deserialize(text.toString(), bean, ctx1);
-                        } else if (cdata
-                            && ctx1.getElementOrder() != null
-                            && property.getPropertyName() != null) {
-                          // the whole text was one CDATA section
-                          ctx1.getElementOrder().markCData(bean);
+                        }
+                        if (parts != null && property.getPropertyName() != null) {
+                          // CDATA sections and references are written back where they were
+                          ctx1.getElementOrder().recordElementText(bean, parts);
                         }
                       }
                       while (isText(reader1.peek())) {
@@ -340,6 +346,16 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     if (order != null && property.getPropertyName() != null) {
       order.recordElement(bean, property.getPropertyName());
     }
+  }
+
+  /** The pieces of the text the reader is on: references and a CDATA section apart. */
+  private static List<ElementOrder.TextPart> textParts(XMLReader reader) throws XMLStreamException {
+    List<ElementOrder.TextPart> parts = reader.getTextParts();
+    if (parts != null) {
+      return parts;
+    }
+    return Collections.singletonList(
+        new ElementOrder.TextPart(reader.rowValue(), reader.peek() == XMLStreamConstants.CDATA));
   }
 
   private static boolean isText(int event) {

@@ -54,6 +54,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   private Deque<Node> stack = new ArrayDeque<>();
   /** The default namespace in scope for each open element, innermost first. */
   private final Deque<String> defaultNamespaces = new ArrayDeque<>();
+
+  /** The prefixes declared on each open element, the innermost first. */
+  private final Deque<Map<String, String>> prefixScopes = new ArrayDeque<>();
   /** For each open element, innermost first, whether it has a child element yet. */
   private final Deque<Boolean> childElements = new ArrayDeque<>();
 
@@ -284,6 +287,39 @@ public class JsNativeXMLWriter implements XMLWriter {
     }
   }
 
+  /** Records that the innermost open element declares a prefix. */
+  protected void declarePrefix(String prefix, String namespace) {
+    if (!prefixScopes.isEmpty()) {
+      prefixScopes.peek().put(prefix, namespace);
+    }
+  }
+
+  @Override
+  public String inScopeNamespace(String prefix) {
+    if ("xml".equals(prefix)) {
+      return "http://www.w3.org/XML/1998/namespace";
+    }
+    for (Map<String, String> scope : prefixScopes) {
+      if (scope.containsKey(prefix)) {
+        return scope.get(prefix);
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public String inScopePrefix(String namespace) {
+    for (Map<String, String> scope : prefixScopes) {
+      for (Map.Entry<String, String> entry : scope.entrySet()) {
+        if (entry.getValue().equals(namespace)
+            && namespace.equals(inScopeNamespace(entry.getKey()))) {
+          return entry.getKey();
+        }
+      }
+    }
+    return null;
+  }
+
   @Override
   public String inScopeDefaultNamespace() {
     String namespace = defaultNamespaces.peek();
@@ -297,6 +333,7 @@ public class JsNativeXMLWriter implements XMLWriter {
    */
   protected void enterElement(String defaultNamespace) {
     defaultNamespaces.push(defaultNamespace != null ? defaultNamespace : inScopeDefaultNamespace());
+    prefixScopes.push(new HashMap<String, String>());
     childElements.push(Boolean.FALSE);
   }
 
@@ -304,6 +341,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   protected void exitElement() {
     if (!defaultNamespaces.isEmpty()) {
       defaultNamespaces.pop();
+    }
+    if (!prefixScopes.isEmpty()) {
+      prefixScopes.pop();
     }
     if (!childElements.isEmpty()) {
       childElements.pop();
@@ -362,6 +402,7 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public void writeNamespace(String prefix, String namespace) throws XMLStreamException {
+    declarePrefix(prefix, namespace);
     namespacePrefixes.put(prefix, namespace);
     ((Element) stack.getFirst()).setAttributeNS(XMLNS_NS, "xmlns:" + prefix, namespace);
   }

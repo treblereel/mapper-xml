@@ -190,6 +190,18 @@ public interface XMLWriter {
 
   void writeNamespace(String prefix, String namespace) throws XMLStreamException;
 
+  /**
+   * @param prefix a prefix
+   * @return the namespace the prefix is bound to at the current position, or null
+   */
+  String inScopeNamespace(String prefix);
+
+  /**
+   * @param namespace a namespace
+   * @return a prefix bound to it at the current position, the innermost first, or null
+   */
+  String inScopePrefix(String namespace);
+
   void endNs();
 
   void writeCData(String value) throws XMLStreamException;

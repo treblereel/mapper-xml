@@ -19,8 +19,10 @@ package org.treblereel.gwt.xml.mapper.api;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.xml.namespace.QName;
 
 /**
  * Remembers, for each bean read with {@code recordOrder}, the order of its child elements and
@@ -37,6 +39,7 @@ public final class ElementOrder {
   private final Map<Object, List<MiscNode>> prologs = new IdentityHashMap<>();
   private final Map<Object, List<MiscNode>> epilogs = new IdentityHashMap<>();
   private final Map<Object, Boolean> cdataValues = new IdentityHashMap<>();
+  private final Map<Object, Map<String, String>> namespaces = new IdentityHashMap<>();
 
   /** Forgets everything recorded. */
   public void clear() {
@@ -44,6 +47,7 @@ public final class ElementOrder {
     prologs.clear();
     epilogs.clear();
     cdataValues.clear();
+    namespaces.clear();
   }
 
   /**
@@ -119,6 +123,61 @@ public final class ElementOrder {
   /** @return true if the text of the bean, its {@code @XmlValue}, was read from a CDATA section */
   public boolean isValueCData(Object bean) {
     return cdataValues.containsKey(bean);
+  }
+
+  /**
+   * Records the namespace declarations of the element of a bean, also when there are none: writing
+   * with {@code keepOrder} then declares these on it instead of the prefixes of {@code @XmlNs}
+   * (leaving out one an ancestor already binds the same way), and any other prefix where it is
+   * used.
+   *
+   * @param bean the bean
+   * @param declarations prefix (the empty string for the default namespace) to namespace
+   */
+  public void recordNamespaces(Object bean, Map<String, String> declarations) {
+    namespaces.put(bean, new LinkedHashMap<>(declarations));
+  }
+
+  /** @return the namespace declarations recorded for the element of a bean, or null */
+  public Map<String, String> namespacesOf(Object bean) {
+    return namespaces.get(bean);
+  }
+
+  /**
+   * Records an attribute of a bean that no property maps and that is kept only here, such as {@code
+   * xsi:schemaLocation}, in its place among the attributes.
+   *
+   * @param bean the bean the attribute belongs to
+   * @param name its name, with the prefix it was read with
+   * @param value its value
+   */
+  public void recordOtherAttribute(Object bean, QName name, String value) {
+    Record record = record(bean);
+    String key = otherAttributeKey(name);
+    if (!record.attributes.contains(key)) {
+      record.attributes.add(key);
+    }
+    record.otherAttributes.put(key, new OtherAttribute(name, value));
+  }
+
+  /**
+   * @param bean a bean
+   * @param key an entry of {@link #attributesOf(Object)} for which {@link
+   *     #isOtherAttributeKey(String)} holds
+   * @return the attribute, or null
+   */
+  public OtherAttribute otherAttributeOf(Object bean, String key) {
+    Record record = records.get(bean);
+    return record == null ? null : record.otherAttributes.get(key);
+  }
+
+  /** @return true for an entry of {@link #attributesOf(Object)} that is not a property name */
+  public static boolean isOtherAttributeKey(String key) {
+    return key.startsWith("{");
+  }
+
+  private static String otherAttributeKey(QName name) {
+    return "{" + name.getNamespaceURI() + "}" + name.getLocalPart();
   }
 
   /**
@@ -202,6 +261,28 @@ public final class ElementOrder {
     private final List<Entry> elements = new ArrayList<>();
     private final List<String> attributes = new ArrayList<>();
     private final Map<String, Integer> occurrences = new HashMap<>();
+    private final Map<String, OtherAttribute> otherAttributes = new HashMap<>();
+  }
+
+  /** An attribute kept only in the element order. */
+  public static final class OtherAttribute {
+
+    private final QName name;
+    private final String value;
+
+    private OtherAttribute(QName name, String value) {
+      this.name = name;
+      this.value = value;
+    }
+
+    /** @return its name, with the prefix it was read with */
+    public QName getName() {
+      return name;
+    }
+
+    public String getValue() {
+      return value;
+    }
   }
 
   /**

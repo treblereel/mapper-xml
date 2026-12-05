@@ -44,6 +44,8 @@ final class OrderedProperties {
     List<MiscNode> misc = Collections.emptyList();
     /** The text of the element was a CDATA section. */
     boolean cdata;
+    /** An attribute kept only in the element order, for a step without a property. */
+    String attribute;
 
     Step(BeanPropertySerializer serializer, int from, int to) {
       this.serializer = serializer;
@@ -126,9 +128,10 @@ final class OrderedProperties {
   /**
    * @param serializers the attribute properties, in the order of the fields
    * @param recorded the recorded attributes of the bean
+   * @return the attribute properties and the keys of the attributes kept only in the element order
+   *     ({@link ElementOrder#isOtherAttributeKey(String)}), in the order to write them
    */
-  static List<BeanPropertySerializer> attributes(
-      List<BeanPropertySerializer> serializers, List<String> recorded) {
+  static List<Object> attributes(List<BeanPropertySerializer> serializers, List<String> recorded) {
     Map<String, BeanPropertySerializer> byName = byName(serializers);
     List<Step> steps = new ArrayList<>();
     Set<BeanPropertySerializer> placed = new HashSet<>();
@@ -136,12 +139,16 @@ final class OrderedProperties {
       BeanPropertySerializer serializer = byName.get(name);
       if (serializer != null && placed.add(serializer)) {
         steps.add(new Step(serializer, -1, -1));
+      } else if (serializer == null && ElementOrder.isOtherAttributeKey(name)) {
+        Step step = new Step(null, -1, -1);
+        step.attribute = name;
+        steps.add(step);
       }
     }
     addUnplaced(steps, serializers, placed);
-    List<BeanPropertySerializer> result = new ArrayList<>();
+    List<Object> result = new ArrayList<>();
     for (Step step : steps) {
-      result.add(step.serializer);
+      result.add(step.serializer != null ? step.serializer : step.attribute);
     }
     return result;
   }
@@ -163,7 +170,8 @@ final class OrderedProperties {
       if (!placed.contains(serializer)) {
         int at = steps.size();
         for (int j = 0; j < steps.size(); j++) {
-          if (declared.get(steps.get(j).serializer) > i) {
+          Integer position = declared.get(steps.get(j).serializer);
+          if (position != null && position > i) {
             at = j;
             break;
           }

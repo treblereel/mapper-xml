@@ -30,6 +30,7 @@ import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 import org.treblereel.gwt.xml.mapper.api.MiscNode;
+import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 4/18/20 */
@@ -50,6 +51,12 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   /** While true, text is written as CDATA sections. */
   private boolean textAsCData;
+
+  /** The pieces a text was read from, while set. */
+  protected List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> textParts;
+
+  /** The references written, by the index in their markers. */
+  private final List<String> references = new ArrayList<>();
 
   private Deque<Node> stack = new ArrayDeque<>();
   /** The default namespace in scope for each open element, innermost first. */
@@ -174,7 +181,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public XMLWriter value(String value) throws XMLStreamException {
     Element element = xml.createElement(deferredName);
-    if (isCData(value)) {
+    if (textParts != null) {
+      appendText(element, value);
+    } else if (isCData(value)) {
       element.appendChild(xml.createCDATASection(value));
     } else {
       element.textContent = value;
@@ -266,7 +275,7 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public String getOutput() {
     List<String> parts = new ArrayList<>(prolog);
-    parts.add(new XMLSerializer().serializeToString(xml));
+    parts.add(withReferences(new XMLSerializer().serializeToString(xml)));
     parts.addAll(epilog);
     // the prolog, the root element and the epilog, each on a line of its own with pretty print
     StringBuilder result = new StringBuilder(HEADER);
@@ -419,6 +428,10 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public void writeCharacters(String value) throws XMLStreamException {
+    if (textParts != null) {
+      appendText((Element) stack.getFirst(), value);
+      return;
+    }
     if (isCData(value)) {
       writeCData(value);
       return;
@@ -429,6 +442,74 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public void setTextAsCData(boolean textAsCData) {
     this.textAsCData = textAsCData;
+  }
+
+  @Override
+  public void setTextParts(List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> parts) {
+    this.textParts = parts;
+  }
+
+  @Override
+  public void writeReference(String reference) throws XMLStreamException {
+    stack.getFirst().appendChild(xml.createTextNode(referenceMarker(reference)));
+  }
+
+  /** A marker the output replaces with the reference: the DOM has no entity references. */
+  private String referenceMarker(String reference) {
+    String marker = References.START + String.valueOf(references.size()) + References.END;
+    references.add(reference);
+    return marker;
+  }
+
+  /** Appends a text as the pieces it was read from, when it did not change. */
+  private void appendText(Element element, String value) {
+    if (value == null) {
+      return;
+    }
+    StringBuilder read = new StringBuilder();
+    boolean onlySections = true;
+    for (org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart part : textParts) {
+      read.append(part.getText());
+      onlySections &= part.isCData() && part.getReference() == null;
+    }
+    if (!value.equals(read.toString())) {
+      if (onlySections && !value.isEmpty() && !value.contains("]]>")) {
+        element.appendChild(xml.createCDATASection(value));
+      } else {
+        element.appendChild(xml.createTextNode(value));
+      }
+      return;
+    }
+    for (org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart part : textParts) {
+      if (part.getReference() != null) {
+        element.appendChild(xml.createTextNode(referenceMarker(part.getReference())));
+      } else if (part.isCData()) {
+        element.appendChild(xml.createCDATASection(part.getText()));
+      } else {
+        element.appendChild(xml.createTextNode(part.getText()));
+      }
+    }
+  }
+
+  /** Replaces the markers of references in the serialized document. */
+  private String withReferences(String serialized) {
+    if (references.isEmpty() || serialized.indexOf(References.START) < 0) {
+      return serialized;
+    }
+    StringBuilder result = new StringBuilder();
+    int i = 0;
+    while (i < serialized.length()) {
+      char c = serialized.charAt(i);
+      int end = c == References.START ? serialized.indexOf(References.END, i) : -1;
+      if (end > i + 1) {
+        result.append(references.get(Integer.parseInt(serialized.substring(i + 1, end))));
+        i = end + 1;
+      } else {
+        result.append(c);
+        i++;
+      }
+    }
+    return result.toString();
   }
 
   /** Tells whether a text is to be written as a CDATA section now. */

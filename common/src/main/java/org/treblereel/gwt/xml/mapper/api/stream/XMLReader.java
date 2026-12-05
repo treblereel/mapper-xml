@@ -157,6 +157,20 @@ public interface XMLReader {
   Map<String, String> getNamespaceDeclarations();
 
   /**
+   * Makes the reader turn the markers that {@link References} put in text content back into the
+   * values of their references.
+   *
+   * @param references the references of the document
+   */
+  void setReferences(References references);
+
+  /**
+   * @return the pieces of the text the reader is on, CDATA sections and references apart, when it
+   *     contains references; else null
+   */
+  List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> getTextParts();
+
+  /**
    * While true, whitespace-only text between tags is reported as {@code CHARACTERS} instead of
    * being skipped. Used by mixed content, where such text is content. Off by default.
    *

@@ -36,6 +36,7 @@ import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 import org.treblereel.gwt.xml.mapper.api.MiscNode;
+import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 4/19/20 */
@@ -50,6 +51,7 @@ public class JsNativeXMLReader implements XMLReader {
   private boolean collectMisc;
   private List<MiscNode> misc = new ArrayList<>();
   private MiscNode doctype;
+  protected References references;
 
   protected JsNativeXMLReader() {}
 
@@ -82,7 +84,39 @@ public class JsNativeXMLReader implements XMLReader {
 
   @Override
   public String rowValue() throws XMLStreamException {
-    return ((Text) current.node).data;
+    return decode(((Text) current.node).data);
+  }
+
+  @Override
+  public void setReferences(References references) {
+    this.references = references;
+  }
+
+  @Override
+  public List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> getTextParts() {
+    if (references == null
+        || (current.type != XMLStreamConstants.CHARACTERS
+            && current.type != XMLStreamConstants.CDATA)) {
+      return null;
+    }
+    return references.parts(((Text) current.node).data, current.type == XMLStreamConstants.CDATA);
+  }
+
+  /** Adds the internal subset, which the browser parser does not report, to a DOCTYPE. */
+  private MiscNode withInternalSubset(MiscNode node) {
+    if (node.getInternalSubset() != null
+        || references == null
+        || references.getInternalSubset() == null
+        || references.getInternalSubset().trim().isEmpty()) {
+      return node;
+    }
+    return MiscNode.doctype(
+        node.getName(), node.getPublicId(), node.getSystemId(), references.getInternalSubset());
+  }
+
+  /** Turns the markers of references back into their values. */
+  protected String decode(String text) {
+    return references == null ? text : references.decode(text);
   }
 
   @Override
@@ -94,7 +128,7 @@ public class JsNativeXMLReader implements XMLReader {
       return null;
     }
 
-    return ((Text) current.node).data;
+    return decode(((Text) current.node).data);
   }
 
   @Override
@@ -158,6 +192,7 @@ public class JsNativeXMLReader implements XMLReader {
       NodeWrapper candidate = iterator.next();
       if (candidate.misc != null) {
         if (candidate.misc.getKind() == MiscNode.Kind.DOCTYPE) {
+          candidate.misc = withInternalSubset(candidate.misc);
           doctype = candidate.misc;
         }
         if (collectMisc) {
@@ -210,6 +245,9 @@ public class JsNativeXMLReader implements XMLReader {
     }
     Node element = current.node;
     String markup = new NodeSerializer().serializeToString(element);
+    if (references != null) {
+      markup = references.decodeEscaped(markup);
+    }
     // move to the end tag of the element, past whatever the subtree contains
     while (iterator.hasNext()) {
       NodeWrapper candidate = iterator.next();

@@ -89,6 +89,19 @@ class DitaAcceptanceTest {
   }
 
   /** Validates a document against the DITA 1.3 shell for its root element, without loading DTDs. */
+  /** The namespace declarations of an element, prefix to namespace. */
+  static java.util.Map<String, String> declarations(org.w3c.dom.Element element) {
+    java.util.Map<String, String> result = new java.util.TreeMap<>();
+    org.w3c.dom.NamedNodeMap attributes = element.getAttributes();
+    for (int i = 0; i < attributes.getLength(); i++) {
+      org.w3c.dom.Node attribute = attributes.item(i);
+      if ("http://www.w3.org/2000/xmlns/".equals(attribute.getNamespaceURI())) {
+        result.put(attribute.getNodeName(), attribute.getNodeValue());
+      }
+    }
+    return result;
+  }
+
   static String invalid(String xml, String root) {
     String shell =
         root.equals("map")
@@ -158,7 +171,17 @@ class DitaAcceptanceTest {
         String written =
             IntegrationTest.roundTripWithOrder(
                 mapper, xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""));
-        String difference = DomCompare.difference(input, DomCompare.parse(written), mixed);
+        org.w3c.dom.Document output = DomCompare.parse(written);
+        String difference = DomCompare.difference(input, output, mixed);
+        if (difference == null
+            && !declarations(input.getDocumentElement())
+                .equals(declarations(output.getDocumentElement()))) {
+          difference =
+              "namespace declarations of the root "
+                  + declarations(input.getDocumentElement())
+                  + " => "
+                  + declarations(output.getDocumentElement());
+        }
         if (invalid != null) {
           // not valid for the shells: what the schema does not know is kept by --keep-unknown
           if (difference == null) {
@@ -193,8 +216,7 @@ class DitaAcceptanceTest {
       System.out.println("  SKIP " + skip);
     }
     assertTrue(valid >= 100, "only " + valid + " valid documents in the corpus");
-    // xsi:noNamespaceSchemaLocation is the one thing the mapper still drops
-    assertTrue(skipped.size() <= 1, skipped.size() + " invalid documents lose content");
+    assertTrue(skipped.isEmpty(), skipped.size() + " invalid documents lose content");
     assertTrue(failures.isEmpty(), failures.size() + " of " + valid + " valid documents differ");
   }
 

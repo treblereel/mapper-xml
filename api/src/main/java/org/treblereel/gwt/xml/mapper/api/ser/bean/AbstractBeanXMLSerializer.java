@@ -174,7 +174,12 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
     } else {
       writer.beginObject(typeName);
     }
-    writeNamespace(writer, prefix);
+    ElementOrder order = ctx.getElementOrder();
+    writeNamespace(writer, prefix, order == null ? null : order.namespacesOf(value));
+    if (parent == null || namespace == null) {
+      // the prefix of the element, unless an ancestor or the declarations above bind it
+      declarePrefix(writer, prefix, getNamespace());
+    }
     setXsiType(writer, ctx);
     serializeAttribute(writer, value, ctx);
     serializeProperties(writer, value, ctx);
@@ -187,6 +192,7 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
 
   private void setXsiType(XMLWriter writer, XMLSerializationContext ctx) throws XMLStreamException {
     for (String s : xsiType) {
+      declarePrefix(writer, "xsi", XSI_NAMESPACE);
       writer.writeAttribute("xsi:type", s);
     }
   }
@@ -201,11 +207,27 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
     }
     ElementOrder order = ctx.getElementOrder();
     List<String> recorded = order == null ? null : order.attributesOf(value);
-    if (recorded != null) {
-      attributes = OrderedProperties.attributes(attributes, recorded);
+    if (recorded == null) {
+      for (BeanPropertySerializer<T, ?> propertySerializer : attributes) {
+        propertySerializer.setParent(this).serialize(writer, value, ctx);
+      }
+      return;
     }
-    for (BeanPropertySerializer<T, ?> propertySerializer : attributes) {
-      propertySerializer.setParent(this).serialize(writer, value, ctx);
+    for (Object attribute : OrderedProperties.attributes(attributes, recorded)) {
+      if (attribute instanceof BeanPropertySerializer) {
+        ((BeanPropertySerializer<T, ?>) attribute).setParent(this).serialize(writer, value, ctx);
+        continue;
+      }
+      ElementOrder.OtherAttribute other = order.otherAttributeOf(value, (String) attribute);
+      if (other != null) {
+        String otherNamespace = other.getName().getNamespaceURI();
+        String otherPrefix = other.getName().getPrefix();
+        if (otherPrefix == null || otherPrefix.isEmpty()) {
+          otherPrefix = attributePrefix(writer, otherNamespace);
+        }
+        declarePrefix(writer, otherPrefix, otherNamespace);
+        writer.writeAttribute(otherPrefix + ":" + other.getName().getLocalPart(), other.getValue());
+      }
     }
   }
 

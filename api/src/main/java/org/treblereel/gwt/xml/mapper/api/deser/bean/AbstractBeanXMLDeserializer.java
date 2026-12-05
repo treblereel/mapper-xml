@@ -151,6 +151,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
     // what precedes the element belongs to its parent, or to the prolog
     reader.drainMisc();
     T instance = instanceBuilder.newInstance(reader, ctx, params, null, null).getInstance();
+    ElementOrder elementOrder = ctx.getElementOrder();
+    if (elementOrder != null) {
+      elementOrder.recordNamespaces(instance, reader.getNamespaceDeclarations());
+    }
 
     if (reader.getAttributeCount() > 0) {
       BeanPropertyDeserializer<T, ?> anyAttribute =
@@ -167,6 +171,10 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
             ctx.defaultParameters().setTypeInfo(new TypeDeserializationInfo<T>(propertyName));
             property.deserialize(reader.getAttributeValue(i), instance, ctx);
           }
+        } else if (elementOrder != null && isKeptXsiAttribute(reader.getAttributeName(i))) {
+          // xsi:schemaLocation and the like: kept in the element order only
+          elementOrder.recordOtherAttribute(
+              instance, reader.getAttributeName(i), reader.getAttributeValue(i));
         } else if (anyAttribute != null && isWildcardAttribute(reader.getAttributeName(i))) {
           if (otherAttributes == null) {
             otherAttributes = new LinkedHashMap<>();
@@ -297,6 +305,13 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
         && !XSI_NIL.getNamespaceURI().equals(namespace)
         && !"xmlns".equals(name.getPrefix())
         && !"xmlns".equals(name.getLocalPart());
+  }
+
+  /** Tells whether an xsi attribute that the mapper does not use itself, as xsi:type, is kept. */
+  private static boolean isKeptXsiAttribute(QName name) {
+    return XSI_NIL.getNamespaceURI().equals(name.getNamespaceURI())
+        && !"type".equals(name.getLocalPart())
+        && !"nil".equals(name.getLocalPart());
   }
 
   /** Records an attribute of the bean in the element order, when one is being recorded. */

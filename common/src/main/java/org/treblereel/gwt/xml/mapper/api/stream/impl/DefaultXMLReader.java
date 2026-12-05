@@ -533,6 +533,19 @@ public class DefaultXMLReader extends JsNativeXMLReader {
 
   @Override
   @GwtIncompatible
+  public Map<String, String> getNamespaceDeclarations() {
+    Map<String, String> result = new LinkedHashMap<>();
+    if (pendingWhitespace != null || reader.getEventType() != XMLStreamConstants.START_ELEMENT) {
+      return result;
+    }
+    for (int i = 0; i < reader.getNamespaceCount(); i++) {
+      result.put(nullToEmpty(reader.getNamespacePrefix(i)), nullToEmpty(reader.getNamespaceURI(i)));
+    }
+    return result;
+  }
+
+  @Override
+  @GwtIncompatible
   public String getAttributeType(int index) {
     return reader.getAttributeType(index);
   }

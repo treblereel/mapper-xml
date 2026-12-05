@@ -25,8 +25,10 @@ import elemental2.dom.Text;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -233,7 +235,23 @@ public class JsNativeXMLReader implements XMLReader {
   public QName getAttributeName(int index) {
     Attr attr = (Attr) current.node.attributes.item(index);
     String localName = attr.localName != null ? attr.localName : attr.name;
-    return new QName(attr.namespaceURI, localName);
+    return new QName(attr.namespaceURI, localName, attr.prefix == null ? "" : attr.prefix);
+  }
+
+  @Override
+  public Map<String, String> getNamespaceDeclarations() {
+    Map<String, String> result = new LinkedHashMap<>();
+    if (current == null || current.type != XMLStreamConstants.START_ELEMENT) {
+      return result;
+    }
+    for (int i = 0; i < current.node.attributes.getLength(); i++) {
+      Attr attr = (Attr) current.node.attributes.item(i);
+      if ("http://www.w3.org/2000/xmlns/".equals(attr.namespaceURI)) {
+        String localName = attr.localName != null ? attr.localName : attr.name;
+        result.put("xmlns".equals(localName) ? "" : localName, attr.value);
+      }
+    }
+    return result;
   }
 
   @Override

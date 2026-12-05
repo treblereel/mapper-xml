@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api.stream;
 
 import java.util.List;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -148,6 +149,12 @@ public interface XMLReader {
   String getAttributeValue(int index);
 
   String getAttributeType(int index);
+
+  /**
+   * @return the namespace declarations of the start element the reader is on, prefix (the empty
+   *     string for the default namespace) to namespace, in document order; empty elsewhere
+   */
+  Map<String, String> getNamespaceDeclarations();
 
   /**
    * While true, whitespace-only text between tags is reported as {@code CHARACTERS} instead of

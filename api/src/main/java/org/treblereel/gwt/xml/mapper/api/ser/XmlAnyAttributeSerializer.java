@@ -57,12 +57,15 @@ public class XmlAnyAttributeSerializer extends XMLSerializer<Map<QName, ?>> {
       }
       String prefix = getPrefix(namespace);
       if (prefix == null) {
+        prefix = writer.inScopePrefix(namespace);
+      }
+      if (prefix == null) {
         prefix =
             name.getPrefix() != null && !name.getPrefix().isEmpty()
                 ? name.getPrefix()
                 : generatedPrefix(namespace);
-        writer.writeNamespace(prefix, namespace);
       }
+      declarePrefix(writer, prefix, namespace);
       writer.writeAttribute(prefix + ":" + name.getLocalPart(), text);
     }
   }

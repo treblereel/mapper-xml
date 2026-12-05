@@ -42,6 +42,8 @@ final class OrderedProperties {
     final int to;
     /** Comments and processing instructions written right before this step. */
     List<MiscNode> misc = Collections.emptyList();
+    /** The text of the element was a CDATA section. */
+    boolean cdata;
 
     Step(BeanPropertySerializer serializer, int from, int to) {
       this.serializer = serializer;
@@ -92,6 +94,7 @@ final class OrderedProperties {
         step = new Step(serializer, -1, -1);
       }
       if (step != null) {
+        step.cdata = entry.isCData();
         if (!pending.isEmpty()) {
           step.misc = pending;
           pending = new ArrayList<>();

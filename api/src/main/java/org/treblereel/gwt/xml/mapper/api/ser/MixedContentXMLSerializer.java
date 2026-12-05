@@ -81,11 +81,45 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
       MixedAnchors anchors = new MixedAnchors(recorded, items);
       for (int i = 0; i < items.size(); i++) {
         writeMisc(writer, anchors.before(i));
-        writeItem(writer, items.get(i), ctx, params);
+        List<ElementOrder.TextPart> parts = anchors.textParts(i);
+        if (parts != null) {
+          writeText(writer, (String) items.get(i), parts);
+        } else {
+          writeItem(writer, items.get(i), ctx, params);
+        }
       }
       writeMisc(writer, anchors.trailing());
     } finally {
       writer.endVerbatim();
+    }
+  }
+
+  /**
+   * Writes a text that was read, wholly or in part, from CDATA sections: unchanged, as the pieces
+   * it was read from; changed, as one section if it was nothing but sections, else as text.
+   */
+  private static void writeText(XMLWriter writer, String text, List<ElementOrder.TextPart> parts)
+      throws XMLStreamException {
+    StringBuilder read = new StringBuilder();
+    boolean onlySections = true;
+    for (ElementOrder.TextPart part : parts) {
+      read.append(part.getText());
+      onlySections &= part.isCData();
+    }
+    if (text.contains("]]>")) {
+      writer.writeCharacters(text);
+    } else if (text.equals(read.toString())) {
+      for (ElementOrder.TextPart part : parts) {
+        if (part.isCData()) {
+          writer.writeCData(part.getText());
+        } else {
+          writer.writeCharacters(part.getText());
+        }
+      }
+    } else if (onlySections && !text.isEmpty()) {
+      writer.writeCData(text);
+    } else {
+      writer.writeCharacters(text);
     }
   }
 
@@ -110,6 +144,7 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
 
     private final Map<Integer, List<MiscNode>> byPosition = new HashMap<>();
     private final List<MiscNode> trailing = new ArrayList<>();
+    private final Map<Integer, List<ElementOrder.TextPart>> textParts = new HashMap<>();
 
     MixedAnchors(List<ElementOrder.Entry> recorded, List<Object> items) {
       Map<Object, Integer> positions = new IdentityHashMap<>();
@@ -125,7 +160,7 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
           pending.add(entry.getMisc());
           continue;
         }
-        if (!entry.isMixedItem() || pending.isEmpty()) {
+        if (!entry.isMixedItem() || (pending.isEmpty() && entry.getTextParts() == null)) {
           continue;
         }
         Integer position;
@@ -134,7 +169,10 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
         } else {
           position = positions.get(entry.getItem());
         }
-        if (position != null) {
+        if (position != null && entry.getTextParts() != null) {
+          textParts.put(position, entry.getTextParts());
+        }
+        if (position != null && !pending.isEmpty()) {
           List<MiscNode> before = byPosition.get(position);
           if (before == null) {
             byPosition.put(position, new ArrayList<>(pending));
@@ -171,6 +209,11 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
     List<MiscNode> before(int position) {
       List<MiscNode> result = byPosition.get(position);
       return result == null ? Collections.<MiscNode>emptyList() : result;
+    }
+
+    /** @return the pieces the text at a position was read from, if some were CDATA, else null */
+    List<ElementOrder.TextPart> textParts(int position) {
+      return textParts.get(position);
     }
 
     List<MiscNode> trailing() {

@@ -48,6 +48,9 @@ public class JsNativeXMLWriter implements XMLWriter {
   /** How many {@link #beginVerbatim()} calls are open; pretty print adds nothing while above 0. */
   private int verbatim;
 
+  /** While true, text is written as CDATA sections. */
+  private boolean textAsCData;
+
   private Deque<Node> stack = new ArrayDeque<>();
   /** The default namespace in scope for each open element, innermost first. */
   private final Deque<String> defaultNamespaces = new ArrayDeque<>();
@@ -168,7 +171,11 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public XMLWriter value(String value) throws XMLStreamException {
     Element element = xml.createElement(deferredName);
-    element.textContent = value;
+    if (isCData(value)) {
+      element.appendChild(xml.createCDATASection(value));
+    } else {
+      element.textContent = value;
+    }
 
     appendChildElement(element);
     return this;
@@ -371,7 +378,21 @@ public class JsNativeXMLWriter implements XMLWriter {
 
   @Override
   public void writeCharacters(String value) throws XMLStreamException {
+    if (isCData(value)) {
+      writeCData(value);
+      return;
+    }
     stack.getFirst().appendChild(xml.createTextNode(value));
+  }
+
+  @Override
+  public void setTextAsCData(boolean textAsCData) {
+    this.textAsCData = textAsCData;
+  }
+
+  /** Tells whether a text is to be written as a CDATA section now. */
+  protected boolean isCData(String value) {
+    return textAsCData && value != null && !value.isEmpty() && !value.contains("]]>");
   }
 
   @Override

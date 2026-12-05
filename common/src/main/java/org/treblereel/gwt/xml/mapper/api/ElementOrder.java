@@ -36,12 +36,14 @@ public final class ElementOrder {
   private final Map<Object, Record> records = new IdentityHashMap<>();
   private final Map<Object, List<MiscNode>> prologs = new IdentityHashMap<>();
   private final Map<Object, List<MiscNode>> epilogs = new IdentityHashMap<>();
+  private final Map<Object, Boolean> cdataValues = new IdentityHashMap<>();
 
   /** Forgets everything recorded. */
   public void clear() {
     records.clear();
     prologs.clear();
     epilogs.clear();
+    cdataValues.clear();
   }
 
   /**
@@ -94,6 +96,32 @@ public final class ElementOrder {
   }
 
   /**
+   * Marks the child element of a bean recorded last as one whose text was a CDATA section.
+   *
+   * @param bean the bean the element belongs to
+   */
+  public void markCData(Object bean) {
+    Record record = records.get(bean);
+    if (record != null && !record.elements.isEmpty()) {
+      record.elements.get(record.elements.size() - 1).cdata = true;
+    }
+  }
+
+  /**
+   * Records that the text of a bean, its {@code @XmlValue}, was a CDATA section.
+   *
+   * @param bean the bean
+   */
+  public void recordValueCData(Object bean) {
+    cdataValues.put(bean, Boolean.TRUE);
+  }
+
+  /** @return true if the text of the bean, its {@code @XmlValue}, was read from a CDATA section */
+  public boolean isValueCData(Object bean) {
+    return cdataValues.containsKey(bean);
+  }
+
+  /**
    * Records an attribute of a bean, once.
    *
    * @param bean the bean the attribute belongs to
@@ -126,6 +154,20 @@ public final class ElementOrder {
    */
   public void recordMixedItem(Object list, Object item, int index) {
     record(list).elements.add(new Entry(null, index, null, item, true));
+  }
+
+  /**
+   * Records a text of a mixed-content list that was read, wholly or in part, from CDATA sections.
+   *
+   * @param list the list of the mixed-content property
+   * @param text the text
+   * @param index its position in the list
+   * @param parts the pieces the text was read from, in order
+   */
+  public void recordMixedText(Object list, String text, int index, List<TextPart> parts) {
+    Entry entry = new Entry(null, index, null, text, true);
+    entry.textParts = new ArrayList<>(parts);
+    record(list).elements.add(entry);
   }
 
   /**
@@ -174,6 +216,8 @@ public final class ElementOrder {
     private final MiscNode misc;
     private final Object item;
     private final boolean mixedItem;
+    private boolean cdata;
+    private List<TextPart> textParts;
 
     private Entry(String property, int index, MiscNode misc, Object item, boolean mixedItem) {
       this.property = property;
@@ -206,6 +250,44 @@ public final class ElementOrder {
     /** @return true for an item of a mixed-content list */
     public boolean isMixedItem() {
       return mixedItem;
+    }
+
+    /** @return true for an element whose text was a CDATA section */
+    public boolean isCData() {
+      return cdata;
+    }
+
+    /**
+     * @return the pieces a text of a mixed-content list was read from when some of them were CDATA
+     *     sections, else null
+     */
+    public List<TextPart> getTextParts() {
+      return textParts;
+    }
+  }
+
+  /** A piece of a text of mixed content: plain text or a CDATA section. */
+  public static final class TextPart {
+
+    private final String text;
+    private final boolean cdata;
+
+    /**
+     * @param text the text of the piece
+     * @param cdata true if it was a CDATA section
+     */
+    public TextPart(String text, boolean cdata) {
+      this.text = text;
+      this.cdata = cdata;
+    }
+
+    public String getText() {
+      return text;
+    }
+
+    /** @return true if the piece was a CDATA section */
+    public boolean isCData() {
+      return cdata;
     }
   }
 }

@@ -352,7 +352,17 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
   @Override
   @GwtIncompatible
   public void writeCharacters(String value) throws XMLStreamException {
+    if (isCData(value)) {
+      out.writeCData(value);
+      return;
+    }
     out.writeCharacters(value);
+  }
+
+  @Override
+  @GwtIncompatible
+  public void setTextAsCData(boolean textAsCData) {
+    super.setTextAsCData(textAsCData);
   }
 
   @Override
@@ -509,7 +519,11 @@ public class DefaultXMLWriter extends JsNativeXMLWriter {
     }
     whitespace(whitespaceBeforeChild());
     out.writeStartElement(deferredName);
-    out.writeCharacters(value);
+    if (isCData(value)) {
+      out.writeCData(value);
+    } else {
+      out.writeCharacters(value);
+    }
     out.writeEndElement();
   }
 

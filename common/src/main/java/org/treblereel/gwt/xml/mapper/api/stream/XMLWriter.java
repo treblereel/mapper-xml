@@ -240,4 +240,12 @@ public interface XMLWriter {
 
   /** Ends a part started by {@link #beginVerbatim()}. */
   void endVerbatim();
+
+  /**
+   * While on, the text of the elements written, and {@link #writeCharacters(String)}, become CDATA
+   * sections; a text that is empty or contains the end of a section is still written as text.
+   *
+   * @param textAsCData true to switch it on
+   */
+  void setTextAsCData(boolean textAsCData);
 }

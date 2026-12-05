@@ -74,12 +74,13 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
     reader.setPreserveWhitespace(true);
     try {
       StringBuilder text = null;
+      List<ElementOrder.TextPart> parts = new ArrayList<>();
       reader.next();
       while (true) {
         List<MiscNode> misc = reader.drainMisc();
         if (!misc.isEmpty() && order != null) {
           // a kept comment ends the text before it
-          text = flush(result, text, order);
+          text = flush(result, text, parts, order);
           for (MiscNode node : misc) {
             order.recordMisc(result, node);
           }
@@ -91,12 +92,16 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
           if (text == null) {
             text = new StringBuilder();
           }
-          text.append(reader.rowValue());
+          String piece = reader.rowValue();
+          text.append(piece);
+          if (order != null) {
+            parts.add(new ElementOrder.TextPart(piece, event == XMLStreamConstants.CDATA));
+          }
         } else if (event == XMLStreamConstants.START_ELEMENT) {
           Object value = readElement(reader, ctx, params);
           if (value != null) {
             // a skipped element does not end the text around it
-            text = flush(result, text, order);
+            text = flush(result, text, parts, order);
             add(result, value, value, order);
           }
           // comments inside a child that is not a bean are not kept
@@ -104,7 +109,7 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
         } else if (event == XMLStreamConstants.END_ELEMENT
             || event == XMLStreamConstants.END_DOCUMENT
             || !reader.hasNext()) {
-          flush(result, text, order);
+          flush(result, text, parts, order);
           return result;
         }
         reader.next();
@@ -133,11 +138,25 @@ public class MixedContentXMLDeserializer extends XMLDeserializer<List<Object>> {
     return null;
   }
 
-  private static StringBuilder flush(List<Object> result, StringBuilder text, ElementOrder order) {
+  private static StringBuilder flush(
+      List<Object> result,
+      StringBuilder text,
+      List<ElementOrder.TextPart> parts,
+      ElementOrder order) {
     if (text != null && text.length() > 0) {
       String value = text.toString();
-      add(result, value, value, order);
+      boolean cdata = false;
+      for (ElementOrder.TextPart part : parts) {
+        cdata |= part.isCData();
+      }
+      if (cdata) {
+        order.recordMixedText(result, value, result.size(), parts);
+        result.add(value);
+      } else {
+        add(result, value, value, order);
+      }
     }
+    parts.clear();
     return null;
   }
 

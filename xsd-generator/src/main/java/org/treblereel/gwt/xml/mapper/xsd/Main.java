@@ -27,7 +27,7 @@ public final class Main {
       "Usage: Main --schema <file> [--schema <file>...] --out <dir>\n"
           + "  [--catalog <file>...] [--package <namespace>=<package>...]\n"
           + "  [--default-package <package>] [--simple-types typed|string]\n"
-          + "  [--inline-single-use-types] [--opaque-namespace <uri>...]";
+          + "  [--inline-single-use-types] [--opaque-namespace <uri>...] [--keep-unknown]";
 
   private Main() {}
 
@@ -87,6 +87,9 @@ public final class Main {
             break;
           case "--inline-single-use-types":
             options.inlineSingleUseTypes(true);
+            break;
+          case "--keep-unknown":
+            options.keepUnknown(true);
             break;
           case "--opaque-namespace":
             options.opaqueNamespace(value(args, ++i, arg));

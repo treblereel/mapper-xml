@@ -97,4 +97,57 @@ class ReviewFixesTest {
         t.properties().stream().map(JavaProperty::javaName).collect(Collectors.toList()));
     assertTrue(!property(t, "y").required());
   }
+
+  private static long count(JavaClass type, JavaProperty.Kind kind) {
+    return type.properties().stream().filter(p -> p.kind() == kind).count();
+  }
+
+  @Test
+  void keepUnknownAddsWildcards() {
+    org.treblereel.gwt.xml.mapper.xsd.model.GeneratorModel model =
+        collect(options().keepUnknown(true), "xsd/review/unknown.xsd");
+    JavaClass doc = type(model, "Doc");
+    assertEquals(1, count(doc, JavaProperty.Kind.ANY_ELEMENT));
+    assertEquals(1, count(doc, JavaProperty.Kind.ANY_ATTRIBUTE));
+    assertEquals("java.util.List<java.lang.Object>", Models.typeName(property(doc, "any")));
+    // a mixed list keeps unknown elements itself
+    JavaClass para = type(model, "Para");
+    assertTrue(property(para, "content").anyElement());
+    assertEquals(0, count(para, JavaProperty.Kind.ANY_ELEMENT));
+    assertEquals(1, count(para, JavaProperty.Kind.ANY_ATTRIBUTE));
+    // a subclass inherits both
+    JavaClass big = type(model, "BigItem");
+    assertEquals(0, count(big, JavaProperty.Kind.ANY_ELEMENT));
+    assertEquals(0, count(big, JavaProperty.Kind.ANY_ATTRIBUTE));
+    assertEquals(1, count(type(model, "Item"), JavaProperty.Kind.ANY_ELEMENT));
+    // an element-only content list gets a separate property for unknown elements
+    JavaClass list = type(model, "ListElement");
+    assertEquals(1, count(list, JavaProperty.Kind.CONTENT_LIST));
+    assertEquals(1, count(list, JavaProperty.Kind.ANY_ELEMENT));
+    // simple content cannot hold elements
+    JavaClass price = type(model, "Price");
+    assertEquals(0, count(price, JavaProperty.Kind.ANY_ELEMENT));
+    assertEquals(1, count(price, JavaProperty.Kind.ANY_ATTRIBUTE));
+    // off by default
+    assertEquals(
+        0,
+        count(
+            type(collect(options(), "xsd/review/unknown.xsd"), "Doc"),
+            JavaProperty.Kind.ANY_ELEMENT));
+  }
+
+  @Test
+  void keepUnknownRoundTrip(@TempDir Path dir) throws Exception {
+    ClassLoader loader =
+        IntegrationTest.build(options().keepUnknown(true), dir, "xsd/review/unknown.xsd");
+    Object mapper = IntegrationTest.mapper(loader, "com.r.Doc");
+    String xml =
+        "<doc id=\"d\" data-x=\"1\"><title>T</title><custom k=\"v\">z</custom>"
+            + "<para foo=\"bar\">a <mark>m</mark> <b>c</b></para>"
+            + "<item xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"BigItem\" extra=\"e\">"
+            + "<name>n</name><size>2</size><more/></item>"
+            + "<list><b>x</b><odd/><para>p</para></list><price cur=\"EUR\" vat=\"20\">1.5</price></doc>";
+    assertEquals(
+        IntegrationTest.DECLARATION + xml, IntegrationTest.roundTripWithOrder(mapper, xml));
+  }
 }

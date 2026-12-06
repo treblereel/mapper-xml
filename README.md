@@ -8,30 +8,25 @@
 # mapper-xml
 **mapper-xml** is an annotation-processor-based XML mapper that works both on the client side - GWT and J2CL - and on the JVM side with "Code-first" approach.
 
-mapper-xml is a relaxed implementation of the Jakarta JAXB specification, which means that it is not 100% compatible with the JAXB specification;
+mapper-xml is a relaxed implementation of the Jakarta JAXB specification, which means that it is not 100% compatible with the JAXB specification.
 
 ## Maven
 
-Artifacts are published to sonatype repo
-
-```xml
-    https://mvnrepository.com/artifact/org.treblereel.gwt.xml.mapper
-```
+Artifacts are published to Maven Central: https://mvnrepository.com/artifact/org.treblereel.gwt.xml.mapper
 
 
-## Installing xml-mapper:
+## Installing mapper-xml:
 
 1. Add relevant dependencies to the `pom` file:
 
     1.1. Add the following dependencies:
     
-    - For the JRE environment:
+    - For the JRE environment, add the StAX implementation used on the JVM (not needed for GWT2/J2CL):
 
     ```xml
     <dependency>
       <groupId>com.fasterxml.woodstox</groupId>
       <artifactId>woodstox-core</artifactId>
-      <scope>test</scope>
       <version>6.2.1</version>
     </dependency>
     ```
@@ -42,12 +37,12 @@ Artifacts are published to sonatype repo
     <dependency>
       <groupId>org.treblereel.gwt.xml.mapper</groupId>
       <artifactId>api</artifactId>
-      <version>0.6</version>
+      <version>0.11</version>
     </dependency>
     <dependency>
       <groupId>org.treblereel.gwt.xml.mapper</groupId>
       <artifactId>processor</artifactId>
-      <version>0.6</version>
+      <version>0.11</version>
       <scope>provided</scope>
     </dependency>
     ```
@@ -60,7 +55,7 @@ Artifacts are published to sonatype repo
 
 2. Annotate POJOs with the @XMLMapper annotation:
 
-    ```xml
+    ```java
     import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
     
     @XMLMapper
@@ -94,25 +89,23 @@ The annotation processor will generate the XML mapper for the `Person` class.
 
 Example of serializing `Person` to `XML`:
 
-```xml
+```java
   Person_XMLMapperImpl mapper = Person_XMLMapperImpl.INSTANCE;
 
-  @Test
-  public void testDeserializeValue() throws XMLStreamException {
-    Person person = new Person();
-    person.setFirstName("FirstName");
-    person.setLastName("LastName");
+  Person person = new Person();
+  person.setFirstName("FirstName");
+  person.setLastName("LastName");
 
-    String result = mapper.write(person);
-    //<?xml version='1.0' encoding='UTF-8'?><Person><firstName>FirstName</firstName><lastName>LastName</lastName></Person>
-    
-  }
+  String result = mapper.write(person);
+  // <?xml version='1.0' encoding='UTF-8'?><Person><firstName>FirstName</firstName><lastName>LastName</lastName></Person>
 ```
+
+Both `write` and `read` throw `javax.xml.stream.XMLStreamException`.
 
 Example of deserializing to POJO:
 
-```xml
-    Person person1 = mapper.read(result);
+```java
+  Person person1 = mapper.read(result);
 ```
 
 ## Supported annotations and data types:
@@ -282,7 +275,7 @@ XML:
 
 Java:
 ```java
-    @XmlAttribute(name = "_id")
+    @XmlElement(name = "_id")
     private int id;
 ```
 XML:
@@ -365,12 +358,12 @@ XML:
 
 Java:
 ```java
-    @XmlElementWrapper(name = "XmlElementWrapper")
-    private String firstName;
+    @XmlElementWrapper(name = "names")
+    private List<String> name;
 ```
 XML:
 ```xml
-  <XmlElementWrapper><firstName>FirstName</firstName></XmlElementWrapper>
+  <names><name>A</name><name>B</name></names>
 ```
 
 ### @XmlSchema
@@ -440,7 +433,7 @@ import jakarta.xml.bind.annotation.XmlSchema;
      
 XML:
 ```xml
-     <Person xmlns="http://www.example.org/type" xmlns:drools="http://www.jboss.org/drools">
+     <Person xmlns="http://www.omg.org/bpmn20" xmlns:drools="http://www.jboss.org/drools">
 ```
 
 ### @XmlSeeAlso
@@ -464,25 +457,25 @@ XML:
 ```
 
 ### @XmlElements
-Compared to an element property (property with XmlElement annotation), a reference property has a different substitution semantics. When a subclass is assigned to a property, an element property produces the same tag name with @xsi:type, whereas a reference property produces a different tag name (the tag name that's on the subclass.)
+@XmlElements lists the types a property can hold and gives each its own element name, so the type is told by the
+tag name instead of `xsi:type`. It works on single properties and on collections.
 
 Java: 
 ```java
     @XmlElements({
-    @XmlElement(name = "_Address1", type = Address.class),
-    @XmlElement(name = "_Address2", type = Address2.class),
-    @XmlElement(name = "_Address3", type = Address3.class)
+      @XmlElement(name = "circle", type = Circle.class),
+      @XmlElement(name = "square", type = Square.class)
     })
-    private List<IAddress> iAddressList;
+    private List<Shape> shapes;
 ```
      
 XML:
 ```xml
-  <iAddressList xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="_Address1" />
-``` 
+  <drawing><circle><radius>2</radius></circle><square><side>3</side></square></drawing>
+```
 
 ### @XmlElementRefs
-Compared to an element property (property with {@link XmlElement} annotation), a reference property has a different substitution semantics. When a subclass is assigned to a property, an element property produces the same tag name with @xsi:type, whereas a reference property produces a different tag name (the tag name that's on the subclass.)
+Compared to an element property (property with @XmlElement annotation), a reference property has a different substitution semantics. When a subclass is assigned to a property, an element property produces the same tag name with @xsi:type, whereas a reference property produces a different tag name (the tag name that's on the subclass.)
 
 Java:
 ```java
@@ -499,7 +492,7 @@ Java:
 XML:
 ```xml
   <_Address1>
-    <address>AAAAA</address>
+    <address>AAAA</address>
   </_Address1>
 ```
 
@@ -536,9 +529,9 @@ Enables mapping a class to a XML Schema complex type with a simpleContent or a X
 Java:
 ```java
 public class User {
-         @XmlValue
-         public String name;
-     }
+  @XmlValue
+  public String name;
+}
 ```
 XML:
 ```xml

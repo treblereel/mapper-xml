@@ -119,7 +119,7 @@ Example of deserializing to POJO:
 
 Supported `JAXB` annotations:
 
-* [@XmlAttribute](###xmlattribute)
+* [@XmlAttribute](#xmlattribute)
 * [@XmlElement](#xmlelement)
 * [@XmlCData](#xmlcdata)
 * [@XmlTransient](#xmltransient)
@@ -135,6 +135,10 @@ Supported `JAXB` annotations:
 * [@XmlJavaTypeAdapter](#xmljavatypeadapter)
 * [@XmlValue](#xmlvalue)
 * [@XmlEnumValue](#xmlenumvalue)
+* [@XmlMixed](#xmlmixed)
+* [@XmlAnyElement](#xmlanyelement)
+* [@XmlAnyAttribute](#xmlanyattribute)
+* XmlID / XmlIDREF
 * XmlNsForm
 * XmlAccessorType
 * XmlAccessType
@@ -560,4 +564,179 @@ XML:
 ```xml
 <?xml version='1.0' encoding='UTF-8'?><EnumBean><val>_three</val></EnumBean>
 ```
-    
+
+### @XmlMixed
+Maps mixed content - text interleaved with elements - to a `List<Object>`. Text becomes `String` items,
+elements become beans of the types listed in `@XmlElements`. A class can have only one `@XmlMixed` property.
+
+Java:
+```java
+@XMLMapper
+@XmlRootElement(name = "p")
+public class P {
+  @XmlAttribute public String id;
+
+  @XmlMixed
+  @XmlElements({@XmlElement(name = "b", type = B.class), @XmlElement(name = "i", type = I.class)})
+  public List<Object> content;
+}
+```
+XML:
+```xml
+<p id="1">Some <b>bold</b> and <i>italic</i> text</p>
+```
+
+### @XmlAnyElement
+Keeps elements that the class does not map. Each one is read as an `XmlFragment` that holds its markup
+and is written back unchanged. It can be combined with `@XmlMixed` and `@XmlElements`: known elements
+become beans, the rest become fragments. A class can have only one `@XmlAnyElement` property.
+
+Java:
+```java
+@XMLMapper
+@XmlRootElement(name = "para")
+public class Para {
+  @XmlMixed
+  @XmlAnyElement
+  @XmlElements(@XmlElement(name = "b", type = Bold.class))
+  public List<Object> content;
+}
+```
+```java
+Para para = Para_XMLMapperImpl.INSTANCE.read("<para>a<q>z</q>b<b>c</b></para>");
+// content: "a", new XmlFragment("<q>z</q>"), "b", Bold
+```
+
+### @XmlAnyAttribute
+Keeps attributes that the class does not map in a `Map<QName, String>`. Namespace declarations and
+`xsi:` attributes are not put there.
+
+Java:
+```java
+@XMLMapper
+@XmlRootElement(name = "item")
+public class Item {
+  @XmlAttribute public String id;
+  @XmlAnyAttribute public Map<QName, String> other;
+  public String name;
+}
+```
+XML:
+```xml
+<item xmlns:x="urn:x" id="1" color="red" x:size="L"><name>n</name></item>
+```
+
+## Keeping the document as it was read
+
+By default the mapper writes properties in the order of the class and drops everything it does not map.
+An editor usually needs the opposite: change a few values and write the rest back as it was. For that,
+record the document while reading it and give the same `ElementOrder` to the writer:
+
+```java
+ElementOrder order = new ElementOrder();
+
+Doc doc = Doc_XMLMapperImpl.INSTANCE.read(xml,
+    DefaultXMLDeserializationContext.builder().recordOrder(order).build());
+
+// ... change doc ...
+
+String result = Doc_XMLMapperImpl.INSTANCE.write(doc,
+    DefaultXMLSerializationContext.builder().keepOrder(order).build());
+```
+
+For the beans that were read this way the writer keeps:
+
+* the order of elements and attributes;
+* comments and processing instructions, including the ones before and after the root element, and the DOCTYPE;
+* CDATA sections, where the text was not changed;
+* namespace declarations where they were declared, and `xsi:schemaLocation` / `xsi:noNamespaceSchemaLocation`;
+* entity and character references (`&nbsp;`, `&#160;`), where the text was not changed.
+
+New beans and changed values are written as usual. The order is kept per bean instance, so the same
+`ElementOrder` must be used for reading and writing; without `recordOrder` / `keepOrder` nothing changes.
+References inside attribute values and inside `XmlFragment`s are written as plain text.
+
+## Entities
+
+Entities declared in the internal subset of the DOCTYPE are resolved on every platform:
+
+```xml
+<!DOCTYPE p [<!ENTITY co "ACME &amp; Co">]>
+<p>&co;</p>
+```
+
+Entities that come from an external DTD (for example `&nbsp;` in DITA or XHTML) can be given to the reader
+as a map; the internal subset takes precedence over it:
+
+```java
+Map<String, String> entities = new HashMap<>();
+entities.put("nbsp", " ");
+entities.put("mdash", "—");
+
+P p = P_XMLMapperImpl.INSTANCE.read(xml,
+    DefaultXMLDeserializationContext.builder().entities(entities).build());
+```
+
+External DTDs are never loaded. A reference to an entity that is declared neither in the document nor in
+the map is an error.
+
+## Generating the model from XSD
+
+The `xsd-generator` module generates `@XMLMapper` classes from XML Schema files. It needs Java 17 to run;
+the generated code is plain mapper-xml code and works on GWT, J2CL and the JVM.
+
+```
+Main --schema <file> [--schema <file>...] --out <dir>
+  [--catalog <file>...] [--package <namespace>=<package>...]
+  [--default-package <package>] [--simple-types typed|string]
+  [--inline-single-use-types] [--opaque-namespace <uri>...] [--keep-unknown]
+```
+
+* `--schema` - a schema to generate from; schemas it includes or imports are followed.
+* `--out` - the directory the sources are written to.
+* `--catalog` - an XML catalog used to resolve schema locations.
+* `--package` - the package for the types of a namespace; `--default-package` - for the rest.
+* `--simple-types` - `typed` (default) maps simple types to Java types, `string` keeps their lexical form in
+  `String`s for lossless round trips.
+* `--inline-single-use-types` - folds a named type that is used only as the base of one other type into it.
+* `--opaque-namespace` - elements of this namespace are kept as `XmlFragment`s instead of generating classes.
+* `--keep-unknown` - adds `@XmlAnyElement` / `@XmlAnyAttribute` properties so elements and attributes that the
+  schema does not declare survive a round trip.
+
+With Maven, run it before compilation with `exec-maven-plugin` and add the output directory as a source root:
+
+```xml
+<plugin>
+  <groupId>org.codehaus.mojo</groupId>
+  <artifactId>exec-maven-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>generate-xsd-model</id>
+      <phase>generate-sources</phase>
+      <goals>
+        <goal>java</goal>
+      </goals>
+      <configuration>
+        <mainClass>org.treblereel.gwt.xml.mapper.xsd.Main</mainClass>
+        <arguments>
+          <argument>--schema</argument>
+          <argument>${project.basedir}/src/main/resources/library.xsd</argument>
+          <argument>--default-package</argument>
+          <argument>org.example.library</argument>
+          <argument>--out</argument>
+          <argument>${project.build.directory}/generated-sources/xsd</argument>
+        </arguments>
+      </configuration>
+    </execution>
+  </executions>
+  <dependencies>
+    <dependency>
+      <groupId>org.treblereel.gwt.xml.mapper</groupId>
+      <artifactId>xsd-generator</artifactId>
+      <version>${mapper.version}</version>
+    </dependency>
+  </dependencies>
+</plugin>
+```
+
+Add `${project.build.directory}/generated-sources/xsd` with `build-helper-maven-plugin` (`add-source`).

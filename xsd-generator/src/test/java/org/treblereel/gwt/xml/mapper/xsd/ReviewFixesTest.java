@@ -45,6 +45,17 @@ class ReviewFixesTest {
   }
 
   @Test
+  void anonymousTypesThatContainThemselves(@TempDir Path dir) throws Exception {
+    ClassLoader loader = IntegrationTest.build(options(), dir, "xsd/review/recursive.xsd");
+    String xml =
+        "<tree><node v=\"1\"><node v=\"2\"><node v=\"3\"/></node></node><node/>"
+            + "<a><t>x</t><b><a><b/><t>y</t></a></b></a></tree>";
+    assertEquals(
+        IntegrationTest.DECLARATION + xml,
+        IntegrationTest.roundTrip(IntegrationTest.mapper(loader, "com.r.Tree"), xml));
+  }
+
+  @Test
   void enumConstantsStayDistinct() {
     Map<String, String> constants =
         NamingUtils.enumConstants(Arrays.asList("", "1", "1.0", "-", "value 2"));

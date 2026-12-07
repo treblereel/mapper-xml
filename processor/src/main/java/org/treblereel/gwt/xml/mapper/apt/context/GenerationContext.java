@@ -68,7 +68,10 @@ public class GenerationContext {
       return beans.get(type);
     } else {
       BeanDefinition beanDefinition = new BeanDefinition(MoreTypes.asTypeElement(type), this);
-      beans.put(type, beanDefinition);
+      // a property declared as Object (an element choice) is asked about, but is never a bean
+      if (!MoreTypes.isTypeOf(Object.class, type)) {
+        beans.put(type, beanDefinition);
+      }
       return beanDefinition;
     }
   }

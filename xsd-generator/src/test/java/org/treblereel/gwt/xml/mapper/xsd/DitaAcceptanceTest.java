@@ -24,7 +24,11 @@ import java.nio.file.Paths;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The DITA 1.3 schemas: generated, compiled with the processor, and round-tripped on a corpus. */
+/**
+ * The DITA 1.3 schemas: generated, compiled with the processor, and round-tripped on a corpus. SVG
+ * gets classes from the full SVG 1.1 schema in svg11/, which replaces the stub of the DITA package
+ * through svg11/catalog.xml; MathML is kept as raw fragments.
+ */
 class DitaAcceptanceTest {
 
   static final String SVG = "http://www.w3.org/2000/svg";
@@ -32,9 +36,11 @@ class DitaAcceptanceTest {
 
   static ClassLoader loader;
   static GeneratorOptions options;
-  /** The elements with mixed content, whose whitespace counts. */
+  static final String SVG_PACKAGE = "org.treblereel.dita.svg";
+
+  /** The elements with mixed content, whose whitespace counts, as {namespace}name. */
   static java.util.Set<String> mixed = new java.util.HashSet<>();
-  /** The class of each root element. */
+  /** The class of each root element, by {namespace}name. */
   static java.util.Map<String, String> rootClasses = new java.util.HashMap<>();
 
   @BeforeAll
@@ -47,12 +53,13 @@ class DitaAcceptanceTest {
     }
     GeneratorOptions.Builder options =
         GeneratorOptions.builder()
+            .catalog(path("svg11/catalog.xml"))
             .catalog(path("dita13/catalog.xml"))
             .defaultPackage("org.treblereel.dita.model")
             .simpleTypes(GeneratorOptions.SimpleTypeMode.STRING)
             .inlineSingleUseTypes(true)
             .keepUnknown(true)
-            .opaqueNamespace(SVG)
+            .namespacePackage(SVG, SVG_PACKAGE)
             .opaqueNamespace(MATHML);
     String[] shells = {
       "dita13/technicalContent/xsd/ditabase.xsd",
@@ -69,15 +76,27 @@ class DitaAcceptanceTest {
     }
     for (org.treblereel.gwt.xml.mapper.xsd.model.JavaClass type :
         Models.all(new SchemaCollector(DitaAcceptanceTest.options).collect(models, sources))) {
+      String name = "{" + namespaceOf(type.packageName()) + "}" + type.rootName();
       if (type.rootName() != null && !type.name().contains(".")) {
-        rootClasses.putIfAbsent(type.rootName(), type.packageName() + "." + type.name());
+        rootClasses.putIfAbsent(name, type.packageName() + "." + type.name());
       }
       for (org.treblereel.gwt.xml.mapper.xsd.model.JavaProperty property : type.properties()) {
         if (property.mixed() && type.rootName() != null) {
-          mixed.add(type.rootName());
+          mixed.add(name);
         }
       }
     }
+  }
+
+  /** The namespace of the classes in a package: SVG for the SVG package, else none. */
+  static String namespaceOf(String packageName) {
+    return SVG_PACKAGE.equals(packageName) ? SVG : "";
+  }
+
+  /** The {namespace}name of an element. */
+  static String qualified(org.w3c.dom.Element element) {
+    String namespace = element.getNamespaceURI();
+    return "{" + (namespace == null ? "" : namespace) + "}" + element.getLocalName();
   }
 
   static Object mapperFor(String root) throws Exception {
@@ -138,7 +157,10 @@ class DitaAcceptanceTest {
               javax.xml.catalog.CatalogFeatures.builder()
                   .with(javax.xml.catalog.CatalogFeatures.Feature.RESOLVE, "continue")
                   .build(),
+              path("svg11/catalog.xml").toUri(),
               path("dita13/catalog.xml").toUri()));
+      // the SVG 1.1 content models violate Unique Particle Attribution, as the DTD conversion does
+      factory.setFeature("http://apache.org/xml/features/validation/schema-full-checking", false);
       known = factory.newSchema(path(shell).toFile());
       SCHEMAS.put(shell, known);
     }
@@ -167,7 +189,7 @@ class DitaAcceptanceTest {
         org.w3c.dom.Document input = DomCompare.parse(xml);
         String root = input.getDocumentElement().getLocalName();
         String invalid = invalid(xml, root);
-        Object mapper = mapperFor(root);
+        Object mapper = mapperFor(qualified(input.getDocumentElement()));
         String written =
             IntegrationTest.roundTripWithOrder(
                 mapper, xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""));
@@ -218,6 +240,73 @@ class DitaAcceptanceTest {
     assertTrue(valid >= 100, "only " + valid + " valid documents in the corpus");
     assertTrue(skipped.isEmpty(), skipped.size() + " invalid documents lose content");
     assertTrue(failures.isEmpty(), failures.size() + " of " + valid + " valid documents differ");
+  }
+
+  @Test
+  void svgIsReadIntoClasses() throws Exception {
+    String xml =
+        new String(
+            Files.readAllBytes(path("dita13-corpus/svg/02-structure.dita")),
+            java.nio.charset.StandardCharsets.UTF_8);
+    Object topic =
+        IntegrationTest.read(
+            mapperFor("{}topic"),
+            xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""),
+            org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext.builder().build());
+    java.util.Set<String> svg = new java.util.TreeSet<>();
+    java.util.List<Object> fragments = new java.util.ArrayList<>();
+    collect(
+        topic,
+        svg,
+        fragments,
+        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    assertTrue(fragments.isEmpty(), String.valueOf(fragments));
+    assertTrue(
+        svg.containsAll(
+            java.util.Arrays.asList(
+                "Svg",
+                "Defs",
+                "LinearGradient",
+                "Stop",
+                "ClipPath",
+                "Marker",
+                "G",
+                "Rect",
+                "Use",
+                "A",
+                "Image")),
+        String.valueOf(svg));
+  }
+
+  /** Collects the SVG classes and the raw fragments reachable from a bean. */
+  private static void collect(
+      Object value,
+      java.util.Set<String> svg,
+      java.util.List<Object> fragments,
+      java.util.Set<Object> seen)
+      throws IllegalAccessException {
+    if (value instanceof org.treblereel.gwt.xml.mapper.api.XmlFragment) {
+      fragments.add(value);
+    } else if (value instanceof Iterable) {
+      for (Object item : (Iterable<?>) value) {
+        collect(item, svg, fragments, seen);
+      }
+    } else if (value != null
+        && value.getClass().getName().startsWith("org.treblereel.dita.")
+        && !value.getClass().isEnum()
+        && seen.add(value)) {
+      if (value.getClass().getPackage().getName().equals(SVG_PACKAGE)) {
+        svg.add(value.getClass().getSimpleName());
+      }
+      for (Class<?> type = value.getClass(); type != Object.class; type = type.getSuperclass()) {
+        for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+          if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+            field.setAccessible(true);
+            collect(field.get(value), svg, fragments, seen);
+          }
+        }
+      }
+    }
   }
 
   @Test

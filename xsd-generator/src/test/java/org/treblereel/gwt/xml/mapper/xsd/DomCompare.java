@@ -47,7 +47,10 @@ final class DomCompare {
     return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
   }
 
-  /** @return the first difference, or null when there is none */
+  /**
+   * @param mixed the elements with mixed content, as {namespace}name
+   * @return the first difference, or null when there is none
+   */
   static String difference(Document expected, Document actual, Set<String> mixed) {
     String doctype = doctypeDifference(expected.getDoctype(), actual.getDoctype());
     if (doctype != null) {
@@ -93,7 +96,12 @@ final class DomCompare {
     if (!attributes(a).equals(attributes(b))) {
       return here + ": attributes " + attributes(a) + " became " + attributes(b);
     }
-    boolean keepWhitespace = mixed.contains(a.getLocalName());
+    boolean keepWhitespace =
+        mixed.contains(
+            "{"
+                + (a.getNamespaceURI() == null ? "" : a.getNamespaceURI())
+                + "}"
+                + a.getLocalName());
     List<Node> left = children(a, keepWhitespace);
     List<Node> right = children(b, keepWhitespace);
     if (left.size() != right.size()) {

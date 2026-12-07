@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<topic id="svg-03-text"><title>SVG 03-text</title><body><p>Before</p><fig><title>Figure</title><svg-container>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1">
+  <defs><path id="curve" d="M10,90 Q90,10 190,90"/></defs>
+  <text x="10" y="20" font-family="Verdana" font-size="12">Hello, <tspan font-weight="bold" fill="red">bold</tspan> world &amp; more</text>
+  <text><textPath xlink:href="#curve">Text on a path</textPath></text>
+  <style type="text/css"><![CDATA[ rect { fill: none; } ]]></style>
+  <switch><text systemLanguage="en">English</text><text>Other</text></switch>
+</svg>
+</svg-container></fig><p>After</p></body></topic>

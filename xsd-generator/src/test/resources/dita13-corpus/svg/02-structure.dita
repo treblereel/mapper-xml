@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<topic id="svg-02-structure"><title>SVG 02-structure</title><body><p>Before</p><fig><title>Figure</title><svg-container>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="300" height="200">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="yellow"/>
+      <stop offset="100%" stop-color="red"/>
+    </linearGradient>
+    <symbol id="dot" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></symbol>
+    <clipPath id="clip"><rect width="100" height="100"/></clipPath>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker>
+  </defs>
+  <!-- a group -->
+  <g id="layer1" transform="translate(10,10)" clip-path="url(#clip)">
+    <rect width="80" height="40" fill="url(#grad)"/>
+    <use xlink:href="#dot" x="100" y="0" width="20" height="20"/>
+    <line x1="0" y1="60" x2="80" y2="60" stroke="black" marker-end="url(#arrow)"/>
+  </g>
+  <a xlink:href="http://example.com"><rect x="200" y="10" width="40" height="40"/></a>
+  <image x="0" y="150" width="40" height="40" xlink:href="pic.png"/>
+</svg>
+</svg-container></fig><p>After</p></body></topic>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <xs:import namespace="http://www.w3.org/1999/xlink" schemaLocation="svg-xlink-attrib.xsd"/>
+  <xs:include schemaLocation="svg-animation.xsd"/>
+  <xs:include schemaLocation="svg-animevents-attrib.xsd"/>
+  <xs:include schemaLocation="svg-basic-clip.xsd"/>
+  <xs:include schemaLocation="svg-basic-filter.xsd"/>
+  <xs:include schemaLocation="svg-basic-font.xsd"/>
+  <xs:include schemaLocation="svg-basic-graphics-attrib.xsd"/>
+  <xs:include schemaLocation="svg-basic-structure.xsd"/>
+  <xs:include schemaLocation="svg-basic-text.xsd"/>
+  <xs:include schemaLocation="svg-clip.xsd"/>
+  <xs:include schemaLocation="svg-conditional.xsd"/>
+  <xs:include schemaLocation="svg-container-attrib.xsd"/>
+  <xs:include schemaLocation="svg-core-attrib.xsd"/>
+  <xs:include schemaLocation="svg-cursor.xsd"/>
+  <xs:include schemaLocation="svg-datatypes.xsd"/>
+  <xs:include schemaLocation="svg-docevents-attrib.xsd"/>
+  <xs:include schemaLocation="svg-extensibility.xsd"/>
+  <xs:include schemaLocation="svg-extresources-attrib.xsd"/>
+  <xs:include schemaLocation="svg-filter.xsd"/>
+  <xs:include schemaLocation="svg-font.xsd"/>
+  <xs:include schemaLocation="svg-gradient.xsd"/>
+  <xs:include schemaLocation="svg-graphevents-attrib.xsd"/>
+  <xs:include schemaLocation="svg-graphics-attrib.xsd"/>
+  <xs:include schemaLocation="svg-hyperlink.xsd"/>
+  <xs:include schemaLocation="svg-image.xsd"/>
+  <xs:include schemaLocation="svg-marker.xsd"/>
+  <xs:include schemaLocation="svg-mask.xsd"/>
+  <xs:include schemaLocation="svg-opacity-attrib.xsd"/>
+  <xs:include schemaLocation="svg-paint-attrib.xsd"/>
+  <xs:include schemaLocation="svg-pattern.xsd"/>
+  <xs:include schemaLocation="svg-profile.xsd"/>
+  <xs:include schemaLocation="svg-script.xsd"/>
+  <xs:include schemaLocation="svg-shape.xsd"/>
+  <xs:include schemaLocation="svg-structure.xsd"/>
+  <xs:include schemaLocation="svg-style.xsd"/>
+  <xs:include schemaLocation="svg-text.xsd"/>
+  <xs:include schemaLocation="svg-view.xsd"/>
+  <xs:include schemaLocation="svg-viewport-attrib.xsd"/>
+  <xs:include schemaLocation="local.xsd"/>
+</xs:schema>

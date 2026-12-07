@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <xs:import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
+  <xs:include schemaLocation="svg-datatypes.xsd"/>
+  <xs:attributeGroup name="SVG.id.attrib">
+    <xs:attribute name="id" type="xs:ID"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="SVG.base.attrib">
+    <xs:attribute ref="xml:base"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="SVG.lang.attrib">
+    <xs:attribute ref="xml:lang"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="SVG.space.attrib">
+    <xs:attribute ref="xml:space"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="SVG.Core.attrib">
+    <xs:attributeGroup ref="svg:SVG.id.attrib"/>
+    <xs:attributeGroup ref="svg:SVG.base.attrib"/>
+    <xs:attributeGroup ref="svg:SVG.lang.attrib"/>
+    <xs:attributeGroup ref="svg:SVG.space.attrib"/>
+  </xs:attributeGroup>
+</xs:schema>

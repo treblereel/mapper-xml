@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Anonymous types that contain themselves through groups, as in MathML. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:group name="node">
+    <xs:sequence>
+      <xs:element name="node" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:group ref="node"/>
+          <xs:attribute name="v" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:group>
+  <xs:group name="ab">
+    <xs:choice>
+      <xs:element name="a">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="b">
+              <xs:complexType>
+                <xs:group ref="ab" minOccurs="0" maxOccurs="unbounded"/>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="t" type="xs:string"/>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:group>
+  <xs:element name="tree">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:group ref="node"/>
+        <xs:group ref="ab" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

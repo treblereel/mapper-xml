@@ -371,10 +371,21 @@ final class ContentModelBuilder {
       }
     }
     // an anonymous complex type: a nested class of the owner
+    XSComplexTypeDefinition anonymous = (XSComplexTypeDefinition) type;
+    TypeRef enclosing = collector.anonymousInProgress(anonymous);
+    if (enclosing != null) {
+      // the type contains itself: the class being built for it
+      return enclosing;
+    }
     String nestedName = owner.nestedName(NamingUtils.className(element.getName()));
-    SchemaCollector.ClassBuilder nested =
-        collector.new ClassBuilder(owner.pkg, owner.name + "." + nestedName);
-    nested.content((XSComplexTypeDefinition) type);
+    String name = owner.name + "." + nestedName;
+    SchemaCollector.ClassBuilder nested = collector.new ClassBuilder(owner.pkg, name);
+    collector.startAnonymous(anonymous, new TypeRef(owner.pkg, name, List.of(), false));
+    try {
+      nested.content(anonymous);
+    } finally {
+      collector.endAnonymous(anonymous);
+    }
     JavaClass built = nested.build(false, null, null, null, element.getName(), null);
     owner.nestedClasses.add(built);
     return built.ref();

@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -96,6 +97,12 @@ public class SchemaCollector {
   private final Map<String, JavaEnum> topLevelEnums = new TreeMap<>();
   private final Map<String, TypeRef> enumOfType = new HashMap<>();
   private final Map<String, Map<String, String>> prefixesOfNamespace = new HashMap<>();
+
+  /**
+   * The class of each anonymous complex type whose content is being built: a type that contains
+   * itself, through a group or a nested element, refers to that class instead of nesting forever.
+   */
+  private final Map<XSComplexTypeDefinition, TypeRef> anonymousInProgress = new IdentityHashMap<>();
 
   public SchemaCollector(GeneratorOptions options) {
     this.options = options;
@@ -441,6 +448,19 @@ public class SchemaCollector {
       }
     }
     return null;
+  }
+
+  /** @return the class of an anonymous type whose content is being built, or null */
+  TypeRef anonymousInProgress(XSComplexTypeDefinition type) {
+    return anonymousInProgress.get(type);
+  }
+
+  void startAnonymous(XSComplexTypeDefinition type, TypeRef ref) {
+    anonymousInProgress.put(type, ref);
+  }
+
+  void endAnonymous(XSComplexTypeDefinition type) {
+    anonymousInProgress.remove(type);
   }
 
   TypeRef classOfType(XSTypeDefinition type) {

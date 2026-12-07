@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Puts svg11.xsd in place of the stub that DITA 1.3 imports as "svg/svg11/svg11.xsd". -->
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
-  <systemSuffix systemIdSuffix="svg/svg11/svg11.xsd" uri="svg11.xsd"/>
-  <uriSuffix uriSuffix="svg/svg11/svg11.xsd" uri="svg11.xsd"/>
+  <system systemId="svg/svg11/svg11.xsd" uri="svg11.xsd"/>
 </catalog>

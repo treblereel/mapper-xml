@@ -162,6 +162,13 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
     }
     String prefix = getPrefix(getNamespace());
     boolean addNamespace = getNamespace() != null ? lookupNamespace(getNamespace()) : false;
+    if (prefix != null
+        && (parent == null || namespace == null)
+        && declaresOwnNamespaceAsDefault(prefix)) {
+      // the element declares its namespace as the default one: a prefix of @XmlNs for it is not
+      // needed, and the children, which have no prefix, are in that namespace too
+      prefix = null;
+    }
 
     if (parent != null && namespace != null) {
       // a property element: its namespace is the one of the property, not of the bean type

@@ -218,6 +218,21 @@ public abstract class XMLSerializer<T> {
     writer.endNs();
   }
 
+  /**
+   * @param prefix the prefix chosen for the element, from {@code @XmlNs}
+   * @return whether the default namespace the element declares is its own namespace, so that the
+   *     prefix is not needed
+   */
+  protected boolean declaresOwnNamespaceAsDefault(String prefix) {
+    if (getNamespace() == null) {
+      return false;
+    }
+    Optional<String> defaultNamespace = getDefaultNamespace();
+    return prefix == null
+        || !defaultNamespace.isPresent()
+        || defaultNamespace.get().equals(getNamespace());
+  }
+
   private Optional<String> getDefaultNamespace() {
     if (!namespaces.isEmpty()) {
       return namespaces.entrySet().stream()

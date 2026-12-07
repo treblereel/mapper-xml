@@ -696,6 +696,18 @@ Main --schema <file> [--schema <file>...] --out <dir>
 * `--keep-unknown` - adds `@XmlAnyElement` / `@XmlAnyAttribute` properties so elements and attributes that the
   schema does not declare survive a round trip.
 
+Schemas that a schema includes (`xs:include`, same namespace) or imports (`xs:import`, another namespace)
+are generated together with it. Each imported namespace either gets classes in its own package
+(`--package <namespace>=<package>`) or, with `--opaque-namespace`, is kept as `XmlFragment`s. A catalog given
+earlier wins, so a catalog can replace a schema that another one imports: DITA 1.3, for example, imports a stub
+`svg11.xsd` that allows any content in `<svg>`; `xsd-generator/src/test/resources/svg11` holds a full SVG 1.1
+schema and a catalog that puts it in place of the stub, so that SVG inside DITA gets classes too:
+
+```
+Main --catalog svg11/catalog.xml --catalog dita13/catalog.xml \
+  --package http://www.w3.org/2000/svg=org.example.svg --default-package org.example.dita ...
+```
+
 With Maven, run it before compilation with `exec-maven-plugin` and add the output directory as a source root:
 
 ```xml

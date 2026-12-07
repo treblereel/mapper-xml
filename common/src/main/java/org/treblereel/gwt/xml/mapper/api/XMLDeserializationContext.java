@@ -15,6 +15,7 @@
  */
 package org.treblereel.gwt.xml.mapper.api;
 
+import java.util.function.Consumer;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLIterator;
@@ -34,20 +35,6 @@ public interface XMLDeserializationContext extends XMLMappingContext {
    * @return a boolean.
    */
   boolean isFailOnUnknownProperties();
-
-  /**
-   * isAcceptSingleValueAsArray.
-   *
-   * @return a boolean.
-   */
-  boolean isAcceptSingleValueAsArray();
-
-  /**
-   * isUseSafeEval.
-   *
-   * @return a boolean.
-   */
-  boolean isUseSafeEval();
 
   /**
    * isReadUnknownEnumValuesAsNull.
@@ -81,25 +68,7 @@ public interface XMLDeserializationContext extends XMLMappingContext {
    * @param message a {@link String} object.
    * @return a {@link XMLDeserializationException} object.
    */
-  XMLDeserializationException traceError(String message) throws XMLStreamException;
-
-  /**
-   * traceError.
-   *
-   * @param message a {@link String} object.
-   * @param reader a {@link XMLReader} object.
-   * @return a {@link XMLDeserializationException} object.
-   */
-  XMLDeserializationException traceError(String message, XMLReader reader)
-      throws XMLStreamException;
-
-  /**
-   * traceError.
-   *
-   * @param cause a {@link RuntimeException} object.
-   * @return a {@link RuntimeException} object.
-   */
-  RuntimeException traceError(RuntimeException cause);
+  XMLDeserializationException traceError(String message);
 
   /**
    * traceError.
@@ -116,4 +85,31 @@ public interface XMLDeserializationContext extends XMLMappingContext {
    * @return a {@link XMLDeserializerParameters} object.
    */
   XMLDeserializerParameters defaultParameters();
+
+  /**
+   * @return where the order of elements and attributes is recorded while reading, or null when it
+   *     is not
+   */
+  ElementOrder getElementOrder();
+
+  /**
+   * Records the object identified by an {@code @XmlID} value, so that {@code @XmlIDREF} references
+   * to it can be resolved.
+   *
+   * @param id the identifier
+   * @param instance the identified object
+   */
+  void addId(String id, Object instance);
+
+  /**
+   * Records an {@code @XmlIDREF} reference, resolved by {@link #resolveIdReferences()} once the
+   * whole document is read, since a reference may come before the object it points to.
+   *
+   * @param id the identifier referenced
+   * @param resolver receives the referenced object; it is not called if no object has the id
+   */
+  void addIdReference(String id, Consumer<Object> resolver);
+
+  /** Resolves the references recorded by {@link #addIdReference} and forgets all identifiers. */
+  void resolveIdReferences();
 }

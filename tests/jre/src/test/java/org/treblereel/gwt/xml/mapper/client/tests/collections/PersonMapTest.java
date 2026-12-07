@@ -33,7 +33,7 @@ import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 public class PersonMapTest {
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><PersonMap><map><entry><key><firstName>setFirstName</firstName><lastName>setLastName</lastName><birthday>1</birthday><alive>1</alive></key><value><firstName>setFirstName</firstName><lastName>setLastName</lastName><birthday>1</birthday><alive>1</alive></value></entry></map></PersonMap>";
+      "<?xml version='1.0' encoding='UTF-8'?><personMap><map><entry><key><firstName>setFirstName</firstName><lastName>setLastName</lastName><birthday>1970-01-01T00:00:00.001Z</birthday><alive>1970-01-01T00:00:00.001Z</alive></key><value><firstName>setFirstName</firstName><lastName>setLastName</lastName><birthday>1970-01-01T00:00:00.001Z</birthday><alive>1970-01-01T00:00:00.001Z</alive></value></entry></map></personMap>";
   PersonMap_XMLMapperImpl mapper = PersonMap_XMLMapperImpl.INSTANCE;
 
   @Test

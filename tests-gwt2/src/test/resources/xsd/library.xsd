@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="library">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="para" maxOccurs="unbounded"/>
+        <xs:element name="items">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element ref="book"/>
+              <xs:element ref="dvd"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="shelf" type="Shelf" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="kind" type="Kind"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="Kind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="public"/>
+      <xs:enumeration value="private"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="para">
+    <xs:complexType mixed="true">
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="b"/>
+        <xs:any processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="b"><xs:complexType mixed="true"/></xs:element>
+  <xs:element name="book"><xs:complexType><xs:attribute name="title" type="xs:string"/></xs:complexType></xs:element>
+  <xs:element name="dvd"><xs:complexType><xs:attribute name="title" type="xs:string"/></xs:complexType></xs:element>
+  <xs:complexType name="Shelf">
+    <xs:sequence><xs:element name="label" type="xs:string"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="CornerShelf">
+    <xs:complexContent>
+      <xs:extension base="Shelf">
+        <xs:sequence><xs:element name="angle" type="xs:int"/></xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+</xs:schema>

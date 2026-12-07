@@ -30,12 +30,12 @@ public class BooleanTest extends GWTTestCase {
     assertTrue(
         BooleanBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>true</check></BooleanBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>true</check></booleanBean>")
             .getCheck());
     assertFalse(
         BooleanBean_XMLMapperImpl.INSTANCE
             .read(
-                "<?xml version='1.0' encoding='UTF-8'?><BooleanBean><check>false</check></BooleanBean>")
+                "<?xml version='1.0' encoding='UTF-8'?><booleanBean><check>false</check></booleanBean>")
             .getCheck());
   }
 }

@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.treblereel.gwt.xml.mapper</groupId>
     <artifactId>mapper-parent</artifactId>
-    <version>0.11</version>
+    <version>9999-SNAPSHOT</version>
   </parent>
 
   <artifactId>processor</artifactId>
@@ -56,6 +56,11 @@
     <dependency>
       <groupId>com.github.javaparser</groupId>
       <artifactId>javaparser-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 

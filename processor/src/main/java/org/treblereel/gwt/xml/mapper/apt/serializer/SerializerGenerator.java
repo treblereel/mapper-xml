@@ -348,6 +348,8 @@ public class SerializerGenerator extends AbstractGenerator {
     newSerializer(anonymousClassBody, propertyDefinition);
     getValue(anonymousClassBody, beanDefinition, propertyDefinition);
     isAttribute(anonymousClassBody, propertyDefinition);
+    isNillable(anonymousClassBody, propertyDefinition);
+    isRepeatedElement(anonymousClassBody, propertyDefinition);
     getNamespace(anonymousClassBody, propertyDefinition);
     getPrefix(anonymousClassBody, beanDefinition, propertyDefinition);
   }
@@ -430,6 +432,42 @@ public class SerializerGenerator extends AbstractGenerator {
       method.setName("isAttribute");
       method.setType(new ClassOrInterfaceType().setName("boolean"));
 
+      method
+          .getBody()
+          .ifPresent(
+              body ->
+                  body.addAndGetStatement(
+                      new ReturnStmt().setExpression(new BooleanLiteralExpr(true))));
+      anonymousClassBody.add(method);
+    }
+  }
+
+  private void isNillable(
+      NodeList<BodyDeclaration<?>> anonymousClassBody, PropertyDefinition propertyDefinition) {
+    if (propertyDefinition.isNillable()) {
+      MethodDeclaration method = new MethodDeclaration();
+      method.setModifiers(Modifier.Keyword.PROTECTED);
+      method.addAnnotation(Override.class);
+      method.setName("isNillable");
+      method.setType(new ClassOrInterfaceType().setName("boolean"));
+      method
+          .getBody()
+          .ifPresent(
+              body ->
+                  body.addAndGetStatement(
+                      new ReturnStmt().setExpression(new BooleanLiteralExpr(true))));
+      anonymousClassBody.add(method);
+    }
+  }
+
+  private void isRepeatedElement(
+      NodeList<BodyDeclaration<?>> anonymousClassBody, PropertyDefinition propertyDefinition) {
+    if (propertyDefinition.isRepeatedElement()) {
+      MethodDeclaration method = new MethodDeclaration();
+      method.setModifiers(Modifier.Keyword.PROTECTED);
+      method.addAnnotation(Override.class);
+      method.setName("isRepeatedElement");
+      method.setType(new ClassOrInterfaceType().setName("boolean"));
       method
           .getBody()
           .ifPresent(

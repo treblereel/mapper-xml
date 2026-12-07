@@ -87,6 +87,7 @@ public class CollectionXMLSerializer<C extends Collection<T>, T>
           .apply(value.getClass())
           .setParent(parent)
           .setPropertyName(propertyName)
+          .setNamespace(namespace)
           .serialize(writer, value, ctx, params);
     }
     endObject(writer, isWrapCollections);

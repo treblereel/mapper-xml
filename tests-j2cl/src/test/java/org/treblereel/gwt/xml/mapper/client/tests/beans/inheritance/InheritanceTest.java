@@ -27,7 +27,7 @@ public class InheritanceTest {
 
   Child_XMLMapperImpl mapper = Child_XMLMapperImpl.INSTANCE;
   String xml =
-      "<?xml version='1.0' encoding='UTF-8'?><Child type=\"Simple\"><name>InheritanceTest</name><id>1</id></Child>";
+      "<?xml version='1.0' encoding='UTF-8'?><child type=\"Simple\"><id>1</id><name>InheritanceTest</name></child>";
 
   @Test
   public void testDeserializeValue() throws XMLStreamException {

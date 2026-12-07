@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:redefine schemaLocation="common.xsd">
+    <xs:group name="ph"><xs:choice><xs:group ref="ph"/><xs:element ref="b"/></xs:choice></xs:group>
+  </xs:redefine>
+</xs:schema>

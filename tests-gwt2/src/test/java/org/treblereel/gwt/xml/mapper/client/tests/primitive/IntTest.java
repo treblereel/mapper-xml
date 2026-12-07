@@ -29,11 +29,11 @@ public class IntTest extends GWTTestCase {
   }
 
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>0</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>0</value></intType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>17222</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>17222</value></intType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><IntType><value>-17222</value></IntType>";
+      "<?xml version='1.0' encoding='UTF-8'?><intType><value>-17222</value></intType>";
 
   private IntTest_IntType_XMLMapperImpl mapper = IntTest_IntType_XMLMapperImpl.INSTANCE;
 

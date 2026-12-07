@@ -28,13 +28,13 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class FloatTest {
 
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value/></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value/></floatType>";
   private static final String XML_TAG_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value></value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value></value></floatType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value>17222.01</value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value>17222.01</value></floatType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value>-17222.01</value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value>-17222.01</value></floatType>";
 
   private FloatTest_FloatType_XMLMapperImpl mapper = FloatTest_FloatType_XMLMapperImpl.INSTANCE;
 

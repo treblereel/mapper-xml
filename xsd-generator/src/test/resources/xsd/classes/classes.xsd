@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a" xmlns:a="urn:a"
+           xmlns:xml="http://www.w3.org/XML/1998/namespace" elementFormDefault="qualified">
+  <xs:import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
+
+  <xs:element name="single" type="a:Single"/>
+  <xs:complexType name="Single">
+    <xs:annotation><xs:documentation>A single type.</xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="title" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="first" type="a:Shared"/>
+  <xs:element name="second" type="a:Shared"/>
+  <xs:complexType name="Shared">
+    <xs:sequence>
+      <xs:element name="v" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="anonymous">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="local">
+          <xs:complexType>
+            <xs:attribute name="x" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="a:common"/>
+      <xs:attribute name="importance">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="high"/>
+            <xs:enumeration value="low"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute ref="xml:lang"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:attributeGroup name="common">
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="count" type="xs:int"/>
+  </xs:attributeGroup>
+
+  <xs:element name="abstractHead" type="a:Single" abstract="true"/>
+
+  <xs:element name="person" type="a:person"/>
+  <xs:element name="other" type="a:person"/>
+  <xs:complexType name="person">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="object">
+    <xs:complexType>
+      <xs:attribute name="class" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -17,6 +17,9 @@ package org.treblereel.gwt.xml.mapper.apt.processor;
 
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlAnyAttribute;
+import jakarta.xml.bind.annotation.XmlElementRefs;
+import jakarta.xml.bind.annotation.XmlElements;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
@@ -35,12 +38,19 @@ import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
+import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
+import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlMixedSupport;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 import org.treblereel.gwt.xml.mapper.apt.generator.MapperGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.BeanCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.UnsupportedAnnotationsCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlAnyElementCheck;
+import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlMixedCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlValueBeanCheck;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
@@ -57,6 +67,9 @@ public class BeanProcessor {
       new HashSet<BeanCheck>() {
         {
           add(new XmlValueBeanCheck());
+          add(new XmlMixedCheck());
+          add(new XmlAnyElementCheck());
+          add(new UnsupportedAnnotationsCheck());
         }
       };
 
@@ -82,6 +95,11 @@ public class BeanProcessor {
   }
 
   private void processBean(TypeElement bean) {
+    if (bean.getAnnotation(XMLMapper.class) != null
+        && bean.getAnnotation(XmlTransient.class) != null) {
+      throw new GenerationException(
+          bean + " is @XmlTransient: as in JAXB, a @XmlTransient class is not mapped");
+    }
     if (!beans.contains(bean)) {
       beans.add(checkBean(bean));
       context.getTypeUtils().getAllFieldsIn(bean).forEach(this::processField);
@@ -89,15 +107,64 @@ public class BeanProcessor {
   }
 
   private void processField(VariableElement field) {
+    if (checkField(field) && XmlAnyElementSupport.isAnyElement(field)) {
+      // fragments, not beans
+      return;
+    }
+    if (checkField(field) && XmlMixedSupport.isMixed(field)) {
+      // the items are text and the alternatives, not the declared item type
+      XmlMixedSupport.alternatives(field, context).values().forEach(this::checkTypeAndAdd);
+      return;
+    }
     if (checkField(field)) {
       // Ensure the serializer/deserializer is generated for the fields concrete type, considering
       // XmlElement and XmlElementRef types
       TypeMirror typeMirror = typeUtils.getTypeMirror(field).orElse(field.asType());
+      if (field.getAnnotation(XmlElements.class) == null
+          && field.getAnnotation(XmlElementRefs.class) == null) {
+        checkNotTransient(field, typeMirror);
+      }
       checkTypeAndAdd(typeMirror);
     }
   }
 
+  /**
+   * Rejects a property whose type, or item type, is a {@code @XmlTransient} class: as in JAXB, such
+   * a class is not mapped itself, only its subclasses are. The element choices of {@code
+   * XmlElements} and {@code XmlElementRefs} name concrete classes and are not checked.
+   */
+  private void checkNotTransient(VariableElement field, TypeMirror type) {
+    TypeMirror item = type;
+    if (item.getKind().equals(TypeKind.ARRAY)) {
+      item = ((ArrayType) item).getComponentType();
+    } else if (typeUtils.isCollection(item)
+        && !((DeclaredType) item).getTypeArguments().isEmpty()) {
+      item = ((DeclaredType) item).getTypeArguments().get(0);
+    }
+    if (item.getKind().equals(TypeKind.DECLARED)
+        && MoreTypes.asElement(item).getAnnotation(XmlTransient.class) != null) {
+      throw new GenerationException(
+          "The property ["
+              + field.getSimpleName()
+              + "] of ["
+              + field.getEnclosingElement()
+              + "] is of type "
+              + MoreTypes.asElement(item)
+              + ", but "
+              + MoreTypes.asElement(item)
+              + " is @XmlTransient: as in JAXB, a @XmlTransient class is not mapped, only its"
+              + " subclasses are");
+    }
+  }
+
   private void checkTypeAndAdd(TypeMirror type) {
+    if (type.getKind().equals(TypeKind.DECLARED)
+        && MoreTypes.asTypeElement(type)
+            .getQualifiedName()
+            .contentEquals(Object.class.getCanonicalName())) {
+      // Object is not a bean: element choices name the classes it can hold
+      return;
+    }
     if (context
             .getTypeRegistry()
             .get(context.getProcessingEnv().getTypeUtils().erasure(type).toString())
@@ -131,6 +198,10 @@ public class BeanProcessor {
         || field.getAnnotation(XmlTransient.class) != null
         || field.getModifiers().contains(Modifier.FINAL)
         || hasXmlAdapter(field)) {
+      return false;
+    }
+    if (field.getAnnotation(XmlAnyAttribute.class) != null) {
+      // a map of attribute names to values: there is no bean to process
       return false;
     }
     if (!field.getModifiers().contains(Modifier.PRIVATE)
@@ -168,10 +239,12 @@ public class BeanProcessor {
         try {
           typeAdapter.type();
         } catch (MirroredTypeException e) {
-          return context
+          if (context
               .getProcessingEnv()
               .getTypeUtils()
-              .isSameType(e.getTypeMirror(), field.asType());
+              .isSameType(e.getTypeMirror(), field.asType())) {
+            return true;
+          }
         }
       }
     }
@@ -189,6 +262,10 @@ public class BeanProcessor {
     }
 
     List<ExecutableElement> constructors = ElementFilter.constructorsIn(type.getEnclosedElements());
+    if (BeanDefinition.getFactoryMethod(type) != null) {
+      // instances are created by the factory method of @XmlType, not by a constructor
+      constructors = java.util.Collections.emptyList();
+    }
     if (!constructors.isEmpty()) {
       long nonArgConstructorCount =
           constructors.stream()

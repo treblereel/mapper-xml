@@ -16,6 +16,8 @@
 
 package org.treblereel.gwt.xml.mapper.api;
 
+import java.util.List;
+import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLSerializationException;
@@ -58,7 +60,25 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
     XMLReader reader = ctx.newXMLReader(in);
 
     try {
-      return getDeserializer(reader).deserialize(reader, ctx);
+      ElementOrder order = ctx.getElementOrder();
+      List<MiscNode> prolog = null;
+      if (order != null) {
+        // what precedes the root element is the prolog of the document
+        while (reader.peek() != XMLStreamConstants.START_ELEMENT && reader.hasNext()) {
+          reader.next();
+        }
+        prolog = reader.drainMisc();
+      }
+      T result = getDeserializer(reader).deserialize(reader, ctx);
+      if (order != null && result != null) {
+        while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
+          reader.next();
+        }
+        order.recordProlog(result, prolog);
+        order.recordEpilog(result, reader.drainMisc());
+      }
+      ctx.resolveIdReferences();
+      return result;
     } catch (XMLDeserializationException e) {
       // already logged, we just throw it
       throw e;
@@ -98,7 +118,14 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
       throws XMLSerializationException, XMLStreamException {
     XMLWriter writer = ctx.newXMLWriter();
     try {
+      ElementOrder order = ctx.getElementOrder();
+      if (order != null && value != null) {
+        writeMisc(writer, order.prologOf(value));
+      }
       getSerializer().serialize(writer, value, ctx);
+      if (order != null && value != null) {
+        writeMisc(writer, order.epilogOf(value));
+      }
       return writer.getOutput();
     } catch (XMLSerializationException e) {
       // already logged, we just throw it
@@ -109,6 +136,21 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
       throw new Error(e);
     } finally {
       writer.close();
+    }
+  }
+
+  private static void writeMisc(XMLWriter writer, List<MiscNode> nodes) throws XMLStreamException {
+    if (nodes == null) {
+      return;
+    }
+    for (MiscNode node : nodes) {
+      if (node.getKind() == MiscNode.Kind.DOCTYPE) {
+        writer.writeDoctype(node);
+      } else if (node.getKind() == MiscNode.Kind.COMMENT) {
+        writer.writeComment(node.getText());
+      } else {
+        writer.writeProcessingInstruction(node.getTarget(), node.getData());
+      }
     }
   }
 

@@ -32,11 +32,11 @@ public class BigDecimalTest extends GWTTestCase {
   private static final String value =
       "15487846511321245665435132032454.1545815468465578451323888744";
 
-  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><BigDecimalBean/>";
+  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><bigDecimalBean/>";
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><BigDecimalBean><value>"
+      "<?xml version='1.0' encoding='UTF-8'?><bigDecimalBean><value>"
           + value
-          + "</value></BigDecimalBean>";
+          + "</value></bigDecimalBean>";
 
   private BigDecimalTest_BigDecimalBean_XMLMapperImpl mapper =
       BigDecimalTest_BigDecimalBean_XMLMapperImpl.INSTANCE;

@@ -28,11 +28,11 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class ShortTest {
 
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>0</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>0</check></shortType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>17222</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>17222</check></shortType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><ShortType><check>-17222</check></ShortType>";
+      "<?xml version='1.0' encoding='UTF-8'?><shortType><check>-17222</check></shortType>";
 
   private ShortTest_ShortType_XMLMapperImpl mapper = ShortTest_ShortType_XMLMapperImpl.INSTANCE;
 

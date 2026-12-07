@@ -22,13 +22,13 @@ import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementRef;
+import jakarta.xml.bind.annotation.XmlElementRefs;
+import jakarta.xml.bind.annotation.XmlElements;
 import java.lang.annotation.Annotation;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -421,7 +421,7 @@ public class TypeUtils {
 
   public static Map<String, TypeMirror> getXmlElements(
       GenerationContext context, VariableElement element, Class clazz) {
-    Map<String, TypeMirror> result = new HashMap<>();
+    Map<String, TypeMirror> result = new java.util.LinkedHashMap<>();
     context.getProcessingEnv().getElementUtils().getAllAnnotationMirrors(element).stream()
         .filter(elm -> elm.getAnnotationType().toString().equals(clazz.getCanonicalName()))
         .forEach(
@@ -441,6 +441,7 @@ public class TypeUtils {
                                     public AnnotationValue visitAnnotation(
                                         AnnotationMirror a, Map<String, TypeMirror> map) {
                                       String name = null;
+                                      String namespace = null;
                                       TypeMirror value = null;
                                       for (Map.Entry<
                                               ? extends ExecutableElement,
@@ -458,10 +459,42 @@ public class TypeUtils {
                                             .toString()
                                             .equals("type")) {
                                           value = (TypeMirror) entry.getValue().getValue();
+                                        } else if (entry
+                                                .getKey()
+                                                .getSimpleName()
+                                                .toString()
+                                                .equals("namespace")
+                                            && clazz.equals(XmlElements.class)
+                                            && !"##default"
+                                                .equals(entry.getValue().getValue().toString())) {
+                                          namespace = entry.getValue().getValue().toString();
                                         }
                                       }
+                                      if (name == null && value != null) {
+                                        // without a name, a reference is the root element of
+                                        // its type and an element is named after the property
+                                        name =
+                                            clazz.equals(XmlElementRefs.class)
+                                                ? context
+                                                    .getBeanDefinition(value)
+                                                    .getXmlRootElement()
+                                                : element.getSimpleName().toString();
+                                      }
                                       if (name != null && value != null) {
-                                        map.put(name, value);
+                                        String key =
+                                            org.treblereel.gwt.xml.mapper.apt.definition
+                                                .ElementNames.key(namespace, name);
+                                        if (map.containsKey(key)) {
+                                          throw new org.treblereel.gwt.xml.mapper.apt.exception
+                                              .GenerationException(
+                                              "The element choice "
+                                                  + key
+                                                  + " appears twice at "
+                                                  + element.getEnclosingElement()
+                                                  + "."
+                                                  + element.getSimpleName());
+                                        }
+                                        map.put(key, value);
                                       }
                                       return null;
                                     }
@@ -521,70 +554,34 @@ public class TypeUtils {
   }
 
   /**
-   * see: typetools/checker-framework Return all methods declared in the given type or any
-   * superclass/interface. Note that no constructors will be returned. TODO: should this use
-   * javax.lang.model.util.Elements.getAllMembers(TypeElement) instead of our own getSuperTypes?
+   * Returns the fields declared in the given type and its superclasses, the fields of a superclass
+   * before those of its subclasses, as JAXB orders properties. A field that hides a superclass
+   * field of the same name replaces it, at the position of the subclass. Interfaces are skipped:
+   * their fields are always static.
    */
   public Collection<VariableElement> getAllFieldsIn(TypeElement type) {
-    Map<String, VariableElement> fields = new LinkedHashMap<>();
-    ElementFilter.fieldsIn(type.getEnclosedElements())
-        .forEach(field -> fields.put(field.getSimpleName().toString(), field));
+    Deque<TypeElement> hierarchy = new ArrayDeque<>();
+    for (TypeElement current = type; current != null; current = superclassOf(current)) {
+      hierarchy.push(current);
+    }
 
-    List<TypeElement> alltypes = getSuperTypes(elements, type);
-    for (TypeElement atype : alltypes) {
-      ElementFilter.fieldsIn(atype.getEnclosedElements()).stream()
-          .filter(field -> !fields.containsKey(field.getSimpleName().toString()))
-          .forEach(field -> fields.put(field.getSimpleName().toString(), field));
+    Map<String, VariableElement> fields = new LinkedHashMap<>();
+    for (TypeElement current : hierarchy) {
+      for (VariableElement field : ElementFilter.fieldsIn(current.getEnclosedElements())) {
+        String name = field.getSimpleName().toString();
+        fields.remove(name);
+        fields.put(name, field);
+      }
     }
     return fields.values();
   }
 
-  /**
-   * see: typetools/checker-framework Determine all type elements for the classes and interfaces
-   * referenced in the extends/implements clauses of the given type element. TODO: can we learn from
-   * the implementation of com.sun.tools.javac.model.JavacElements.getAllMembers(TypeElement)?
-   */
-  public List<TypeElement> getSuperTypes(Elements elements, TypeElement type) {
-
-    List<TypeElement> superelems = new ArrayList<>();
-    if (type == null) {
-      return superelems;
+  private static TypeElement superclassOf(TypeElement type) {
+    TypeMirror superclass = type.getSuperclass();
+    if (superclass.getKind() != TypeKind.DECLARED) {
+      return null;
     }
-
-    // Set up a stack containing type, which is our starting point.
-    Deque<TypeElement> stack = new ArrayDeque<>();
-    stack.push(type);
-
-    while (!stack.isEmpty()) {
-      TypeElement current = stack.pop();
-
-      // For each direct supertype of the current type element, if it
-      // hasn't already been visited, push it onto the stack and
-      // add it to our superelems set.
-      TypeMirror supertypecls = current.getSuperclass();
-      if (supertypecls.getKind() != TypeKind.NONE) {
-        TypeElement supercls = (TypeElement) ((DeclaredType) supertypecls).asElement();
-        if (!superelems.contains(supercls)) {
-          stack.push(supercls);
-          superelems.add(supercls);
-        }
-      }
-      for (TypeMirror supertypeitf : current.getInterfaces()) {
-        TypeElement superitf = (TypeElement) ((DeclaredType) supertypeitf).asElement();
-        if (!superelems.contains(superitf)) {
-          stack.push(superitf);
-          superelems.add(superitf);
-        }
-      }
-    }
-
-    // Include java.lang.Object as implicit superclass for all classes and interfaces.
-    TypeElement jlobject = elements.getTypeElement(Object.class.getCanonicalName());
-    if (!superelems.contains(jlobject)) {
-      superelems.add(jlobject);
-    }
-
-    return Collections.unmodifiableList(superelems);
+    return (TypeElement) ((DeclaredType) superclass).asElement();
   }
 
   /**

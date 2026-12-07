@@ -27,7 +27,7 @@ public class AdapterForInterfaceTest extends GWTTestCase {
   }
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><RootBean><bean value=\"testValue\"/></RootBean>";
+      "<?xml version='1.0' encoding='UTF-8'?><rootBean><bean value=\"testValue\"/></rootBean>";
   private static final String TEST_VALUE = "testValue";
 
   private RootBean_XMLMapperImpl mapper = RootBean_XMLMapperImpl.INSTANCE;

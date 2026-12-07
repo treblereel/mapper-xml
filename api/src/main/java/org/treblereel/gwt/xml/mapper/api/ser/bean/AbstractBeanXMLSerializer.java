@@ -16,15 +16,19 @@
 
 package org.treblereel.gwt.xml.mapper.api.ser.bean;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.ElementOrder;
 import org.treblereel.gwt.xml.mapper.api.PropertyType;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
+import org.treblereel.gwt.xml.mapper.api.ser.MixedContentXMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 
@@ -159,14 +163,23 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
     String prefix = getPrefix(getNamespace());
     boolean addNamespace = getNamespace() != null ? lookupNamespace(getNamespace()) : false;
 
-    if (prefix != null && (addNamespace || getNamespace() != null)) {
+    if (parent != null && namespace != null) {
+      // a property element: its namespace is the one of the property, not of the bean type
+      prefix = namespace.isEmpty() ? null : getPrefix(namespace);
+      beginElement(writer, typeName, namespace);
+    } else if (prefix != null && (addNamespace || getNamespace() != null)) {
       writer.beginObject(prefix, getNamespace(), typeName);
     } else if (addNamespace && getNamespace() != null && parent != null) {
       writer.beginObject(getNamespace(), typeName);
     } else {
       writer.beginObject(typeName);
     }
-    writeNamespace(writer, prefix);
+    ElementOrder order = ctx.getElementOrder();
+    writeNamespace(writer, prefix, order == null ? null : order.namespacesOf(value));
+    if (parent == null || namespace == null) {
+      // the prefix of the element, unless an ancestor or the declarations above bind it
+      declarePrefix(writer, prefix, getNamespace());
+    }
     setXsiType(writer, ctx);
     serializeAttribute(writer, value, ctx);
     serializeProperties(writer, value, ctx);
@@ -179,36 +192,124 @@ public abstract class AbstractBeanXMLSerializer<T> extends XMLSerializer<T>
 
   private void setXsiType(XMLWriter writer, XMLSerializationContext ctx) throws XMLStreamException {
     for (String s : xsiType) {
+      declarePrefix(writer, "xsi", XSI_NAMESPACE);
       writer.writeAttribute("xsi:type", s);
     }
   }
 
   private void serializeAttribute(XMLWriter writer, T value, XMLSerializationContext ctx)
       throws XMLStreamException {
+    List<BeanPropertySerializer> attributes = new ArrayList<>();
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (propertySerializer.isAttribute()) {
+        attributes.add(propertySerializer);
+      }
+    }
+    ElementOrder order = ctx.getElementOrder();
+    List<String> recorded = order == null ? null : order.attributesOf(value);
+    if (recorded == null) {
+      for (BeanPropertySerializer<T, ?> propertySerializer : attributes) {
         propertySerializer.setParent(this).serialize(writer, value, ctx);
+      }
+      return;
+    }
+    for (Object attribute : OrderedProperties.attributes(attributes, recorded)) {
+      if (attribute instanceof BeanPropertySerializer) {
+        ((BeanPropertySerializer<T, ?>) attribute).setParent(this).serialize(writer, value, ctx);
+        continue;
+      }
+      ElementOrder.OtherAttribute other = order.otherAttributeOf(value, (String) attribute);
+      if (other != null) {
+        String otherNamespace = other.getName().getNamespaceURI();
+        String otherPrefix = other.getName().getPrefix();
+        if (otherPrefix == null || otherPrefix.isEmpty()) {
+          otherPrefix = attributePrefix(writer, otherNamespace);
+        }
+        declarePrefix(writer, otherPrefix, otherNamespace);
+        writer.writeAttribute(otherPrefix + ":" + other.getName().getLocalPart(), other.getValue());
       }
     }
   }
 
   private void serializeProperties(XMLWriter writer, T value, XMLSerializationContext ctx)
       throws XMLStreamException {
-
+    ElementOrder order = ctx.getElementOrder();
+    List<ElementOrder.Entry> recorded = order == null ? null : order.elementsOf(value);
+    if (recorded != null) {
+      serializePropertiesInOrder(writer, value, ctx, recorded);
+      return;
+    }
     for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
       if (!propertySerializer.isAttribute()) {
-        if (propertySerializer.getValue(value, ctx) == null && !ctx.isSerializeNulls()) {
-          continue;
-        }
-        if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {
-          propertySerializer
-              .setParent(this)
-              .setPropertyType(PropertyType.XML_VALUE)
-              .serialize(writer, value, ctx);
-        } else {
-          propertySerializer.setParent(this).serialize(writer, value, ctx);
+        serializeProperty(writer, value, ctx, propertySerializer);
+      }
+    }
+  }
+
+  /** Writes the element properties in the order recorded when the bean was read. */
+  private void serializePropertiesInOrder(
+      XMLWriter writer, T value, XMLSerializationContext ctx, List<ElementOrder.Entry> recorded)
+      throws XMLStreamException {
+    List<BeanPropertySerializer> elements = new ArrayList<>();
+    Map<BeanPropertySerializer, Integer> sizes = new HashMap<>();
+    Map<BeanPropertySerializer, Object> items = new HashMap<>();
+    for (BeanPropertySerializer<T, ?> propertySerializer : serializers) {
+      if (!propertySerializer.isAttribute()) {
+        elements.add(propertySerializer);
+        Object propertyValue;
+        // a null collection is written as a whole, under today's rules for nulls
+        if (propertySerializer.isRepeatedElement()
+            && (propertyValue = propertySerializer.getValue(value, ctx)) != null) {
+          Object indexed = ItemSlices.indexed(propertyValue);
+          items.put(propertySerializer, indexed);
+          sizes.put(propertySerializer, ItemSlices.size(indexed));
         }
       }
+    }
+    for (OrderedProperties.Step step : OrderedProperties.elements(elements, recorded, sizes)) {
+      MixedContentXMLSerializer.writeMisc(writer, step.misc);
+      if (step.serializer == null) {
+        continue;
+      }
+      writer.setTextParts(step.textParts);
+      try {
+        if (step.from < 0) {
+          serializeProperty(writer, value, ctx, step.serializer);
+        } else {
+          step.serializer
+              .setParent(this)
+              .serializeItems(writer, items.get(step.serializer), ctx, step.from, step.to);
+        }
+      } finally {
+        writer.setTextParts(null);
+      }
+    }
+  }
+
+  private void serializeProperty(
+      XMLWriter writer,
+      T value,
+      XMLSerializationContext ctx,
+      BeanPropertySerializer<T, ?> propertySerializer)
+      throws XMLStreamException {
+    if (propertySerializer.getValue(value, ctx) == null
+        && !ctx.isSerializeNulls()
+        && !propertySerializer.isNillable()) {
+      return;
+    }
+    if (propertySerializer.propertyName.equals(getXmlValuePropertyName())) {
+      ElementOrder order = ctx.getElementOrder();
+      writer.setTextParts(order == null ? null : order.valueTextOf(value));
+      try {
+        propertySerializer
+            .setParent(this)
+            .setPropertyType(PropertyType.XML_VALUE)
+            .serialize(writer, value, ctx);
+      } finally {
+        writer.setTextParts(null);
+      }
+    } else {
+      propertySerializer.setParent(this).serialize(writer, value, ctx);
     }
   }
 

@@ -26,11 +26,11 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 // @J2clTestInput(CharTest.class) failed in htmlunit, works in browser
 public class CharTest {
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><CharType><value/></CharType>";
+      "<?xml version='1.0' encoding='UTF-8'?><charType><value/></charType>";
   private static final String XML_0 =
-      "<?xml version='1.0' encoding='UTF-8'?><CharType><value></value></CharType>";
+      "<?xml version='1.0' encoding='UTF-8'?><charType><value></value></charType>";
   private static final String XML_C =
-      "<?xml version='1.0' encoding='UTF-8'?><CharType><value>c</value></CharType>";
+      "<?xml version='1.0' encoding='UTF-8'?><charType><value>c</value></charType>";
 
   private CharTest_CharType_XMLMapperImpl mapper = CharTest_CharType_XMLMapperImpl.INSTANCE;
 

@@ -17,6 +17,7 @@
 package org.treblereel.gwt.xml.mapper.api;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,12 @@ import org.treblereel.gwt.xml.mapper.api.utils.Pair;
  */
 public abstract class XMLSerializer<T> {
 
+  /** The namespace of the {@code xml} prefix ({@code xml:lang}, {@code xml:space}). */
+  public static final String XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
+
+  /** The namespace of the {@code xsi} attributes ({@code xsi:type}, {@code xsi:nil}). */
+  public static final String XSI_NAMESPACE = "http://www.w3.org/2001/XMLSchema-instance";
+
   protected String propertyName;
 
   protected PropertyType type = PropertyType.COMMON;
@@ -43,7 +50,9 @@ public abstract class XMLSerializer<T> {
 
   protected XMLSerializer parent;
 
+  private final Map<String, String> generatedPrefixes = new HashMap<>();
   protected String namespace;
+  private boolean namespaceFixed;
 
   protected String prefix;
 
@@ -164,6 +173,19 @@ public abstract class XMLSerializer<T> {
       throws XMLStreamException;
 
   protected void writeNamespace(XMLWriter writer, String prefix) throws XMLStreamException {
+    writeNamespace(writer, prefix, null);
+  }
+
+  /**
+   * Writes the namespace declarations of the element just started.
+   *
+   * @param writer the writer
+   * @param prefix the prefix of the element
+   * @param recorded the declarations the element had when it was read, written instead of the
+   *     prefixes of {@code @XmlNs} and the schema location; null when nothing was recorded
+   */
+  protected void writeNamespace(XMLWriter writer, String prefix, Map<String, String> recorded)
+      throws XMLStreamException {
     Optional<String> defaultNamespace = getDefaultNamespace();
     if (prefix != null && defaultNamespace.isPresent()) {
       writer.writeDefaultNamespace(defaultNamespace.get());
@@ -171,15 +193,27 @@ public abstract class XMLSerializer<T> {
       writer.writeDefaultNamespace(getNamespace());
     }
 
-    if (!namespaces.isEmpty()) {
+    if (recorded != null) {
+      // as read; a prefix of @XmlNs that is used is declared where it is used
+      for (Map.Entry<String, String> entry : recorded.entrySet()) {
+        if (!entry.getKey().isEmpty()
+            && !entry.getValue().equals(writer.inScopeNamespace(entry.getKey()))) {
+          writer.writeNamespace(entry.getKey(), entry.getValue());
+        }
+      }
+    } else if (!namespaces.isEmpty()) {
       for (Map.Entry<String, String> entry : namespaces.entrySet()) {
-        if (!entry.getKey().equals("") && lookupNamespace(entry.getKey(), entry.getValue())) {
+        if (!entry.getKey().equals("")
+            && lookupNamespace(entry.getKey(), entry.getValue())
+            && !entry.getValue().equals(writer.inScopeNamespace(entry.getKey()))) {
           writer.writeNamespace(entry.getKey(), entry.getValue());
         }
       }
     }
 
-    writeSchemaLocation(writer);
+    if (recorded == null) {
+      writeSchemaLocation(writer);
+    }
     writeTargetNamespace(writer);
     writer.endNs();
   }
@@ -199,7 +233,22 @@ public abstract class XMLSerializer<T> {
   }
 
   public XMLSerializer<T> setNamespace(String namespace) {
+    if (!namespaceFixed) {
+      this.namespace = namespace;
+    }
+    return this;
+  }
+
+  /**
+   * Sets a namespace that the enclosing property does not override, as for an entry of {@code
+   * XmlElements} with its own namespace.
+   *
+   * @param namespace the namespace of the element
+   * @return this serializer
+   */
+  public XMLSerializer<T> fixNamespace(String namespace) {
     this.namespace = namespace;
+    this.namespaceFixed = true;
     return this;
   }
 
@@ -299,20 +348,86 @@ public abstract class XMLSerializer<T> {
     return this;
   }
 
+  /**
+   * Declares a prefix on the element just started unless it is already bound to the namespace
+   * there.
+   */
+  protected static void declarePrefix(XMLWriter writer, String prefix, String namespace)
+      throws XMLStreamException {
+    if (prefix != null
+        && !prefix.isEmpty()
+        && namespace != null
+        && !namespace.equals(writer.inScopeNamespace(prefix))) {
+      writer.writeNamespace(prefix, namespace);
+    }
+  }
+
+  /**
+   * The prefix for an attribute in a namespace: the one of {@code @XmlNs}, else one bound to the
+   * namespace at the current position, else a generated one. The caller declares it.
+   */
+  protected String attributePrefix(XMLWriter writer, String namespace) {
+    String prefix = getPrefix(namespace);
+    if (prefix == null) {
+      prefix = writer.inScopePrefix(namespace);
+    }
+    return prefix != null ? prefix : generatedPrefix(namespace);
+  }
+
   protected void writeAttribute(XMLWriter writer, String value) throws XMLStreamException {
-    if (namespace != null && !namespace.equals(parent.getNamespace())) {
-      String prefix = getPrefix(namespace);
-      if (prefix == null) {
-        throw new XMLStreamException(
-            "Unable to process property "
-                + propertyName
-                + " with namespace "
-                + namespace
-                + ", set namespace prefix in @XmlSchema");
+    if (namespace != null && !namespace.isEmpty()) {
+      // an attribute is in a namespace only through a prefix
+      if (XML_NAMESPACE.equals(namespace)) {
+        // the xml prefix is bound by definition and must not be declared
+        writer.writeAttribute("xml:" + propertyName, value);
+        return;
       }
+      String prefix = attributePrefix(writer, namespace);
+      declarePrefix(writer, prefix, namespace);
       writer.writeAttribute(prefix + ":" + propertyName, value);
     } else {
       writer.writeAttribute(propertyName, value);
+    }
+  }
+
+  /**
+   * Returns a prefix for a namespace that no {@code @XmlNs} declares, as JAXB does: {@code ns1},
+   * {@code ns2}... The same namespace gets the same prefix within a document.
+   */
+  protected String generatedPrefix(String namespace) {
+    XMLSerializer<?> root = this;
+    while (root.parent != null) {
+      root = root.parent;
+    }
+    String prefix = root.generatedPrefixes.get(namespace);
+    if (prefix == null) {
+      prefix = "ns" + (root.generatedPrefixes.size() + 1);
+      root.generatedPrefixes.put(namespace, prefix);
+    }
+    return prefix;
+  }
+
+  /**
+   * Starts an element in a namespace, as Jakarta XML Binding writes it: without a declaration when
+   * the namespace is already the default one in scope, with a prefix when {@code @XmlNs} declares
+   * one, or else with a default namespace declaration, {@code xmlns=""} for no namespace.
+   *
+   * @param writer the writer
+   * @param name the local name of the element
+   * @param elementNamespace the namespace of the element, or null to inherit the default one
+   */
+  protected void beginElement(XMLWriter writer, String name, String elementNamespace)
+      throws XMLStreamException {
+    if (elementNamespace == null || elementNamespace.equals(writer.inScopeDefaultNamespace())) {
+      writer.beginObject(name);
+      return;
+    }
+    String prefix = elementNamespace.isEmpty() ? null : getPrefix(elementNamespace);
+    if (prefix != null) {
+      writer.beginObject(prefix, elementNamespace, name);
+      declarePrefix(writer, prefix, elementNamespace);
+    } else {
+      writer.beginObject(elementNamespace, name);
     }
   }
 
@@ -320,16 +435,7 @@ public abstract class XMLSerializer<T> {
     if (type.equals(PropertyType.XML_VALUE)) {
       return;
     }
-    if (namespace != null) {
-      String prefix = getPrefix(namespace);
-      if (prefix != null) {
-        writer.beginObject(prefix, namespace, propertyName);
-      } else {
-        writer.beginObject(namespace, propertyName);
-      }
-    } else {
-      writer.beginObject(propertyName);
-    }
+    beginElement(writer, propertyName, namespace);
   }
 
   protected void writeValue(XMLWriter writer, String value) throws XMLStreamException {
@@ -337,17 +443,12 @@ public abstract class XMLSerializer<T> {
       writer.writeCharacters(value);
       return;
     }
-    if (namespace != null) {
-      String prefix = getPrefix(namespace);
-      if (prefix == null) {
-        writer.beginObject(namespace, propertyName);
-      } else {
-        writer.beginObject(prefix, namespace, propertyName);
-      }
+    if (namespace == null || namespace.equals(writer.inScopeDefaultNamespace())) {
+      writer.value(value);
+    } else {
+      beginElement(writer, propertyName, namespace);
       writer.writeCharacters(value);
       writer.endObject();
-    } else {
-      writer.value(value);
     }
   }
 

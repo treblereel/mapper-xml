@@ -28,11 +28,11 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 @J2clTestInput(DoubleBoxedTest.class)
 public class DoubleBoxedTest {
 
-  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><DoubleType/>";
+  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><doubleType/>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value>17222.02</value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value>17222.02</value></doubleType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><DoubleType><value>-17222.02</value></DoubleType>";
+      "<?xml version='1.0' encoding='UTF-8'?><doubleType><value>-17222.02</value></doubleType>";
 
   private DoubleBoxedTest_DoubleType_XMLMapperImpl mapper =
       DoubleBoxedTest_DoubleType_XMLMapperImpl.INSTANCE;

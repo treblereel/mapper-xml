@@ -16,9 +16,12 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream;
 
+import java.util.List;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * XMLReader interface.
@@ -146,4 +149,61 @@ public interface XMLReader {
   String getAttributeValue(int index);
 
   String getAttributeType(int index);
+
+  /**
+   * @return the namespace declarations of the start element the reader is on, prefix (the empty
+   *     string for the default namespace) to namespace, in document order; empty elsewhere
+   */
+  Map<String, String> getNamespaceDeclarations();
+
+  /**
+   * Makes the reader turn the markers that {@link References} put in text content back into the
+   * values of their references.
+   *
+   * @param references the references of the document
+   */
+  void setReferences(References references);
+
+  /**
+   * @return the pieces of the text the reader is on, CDATA sections and references apart, when it
+   *     contains references; else null
+   */
+  List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> getTextParts();
+
+  /**
+   * While true, whitespace-only text between tags is reported as {@code CHARACTERS} instead of
+   * being skipped. Used by mixed content, where such text is content. Off by default.
+   *
+   * @param preserve whether to report whitespace-only text
+   */
+  void setPreserveWhitespace(boolean preserve);
+
+  /** @return whether whitespace-only text is currently reported */
+  boolean isPreserveWhitespace();
+
+  /**
+   * While true, the comments and processing instructions the reader skips, and the {@code DOCTYPE},
+   * are queued, see {@link #drainMisc()}. Off by default.
+   *
+   * @param collect whether to queue skipped comments and processing instructions
+   */
+  void setCollectMisc(boolean collect);
+
+  /**
+   * @return the comments and processing instructions skipped since the last call, in document
+   *     order; empty when there are none
+   */
+  List<MiscNode> drainMisc();
+
+  /** @return the {@code DOCTYPE} of the document once the reader has passed it, else null */
+  MiscNode getDoctype();
+
+  /**
+   * Reads the current element, which must be a {@code START_ELEMENT}, with its whole subtree as
+   * markup, and moves to its end tag. The markup is self-contained: the namespace declarations in
+   * scope that the subtree uses are declared on its root element.
+   *
+   * @return the markup of the element
+   */
+  String nextFragment() throws XMLStreamException;
 }

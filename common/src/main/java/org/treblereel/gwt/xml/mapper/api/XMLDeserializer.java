@@ -112,12 +112,76 @@ public abstract class XMLDeserializer<T> {
     }
   }
 
+  /**
+   * @return the tag of the element the reader is on, {@code {namespace}local} when it is in a
+   *     namespace, else its local name
+   */
+  public static String tagOf(XMLReader reader) throws XMLStreamException {
+    QName name = reader.peekNodeName();
+    String namespace = name.getNamespaceURI();
+    return namespace == null || namespace.isEmpty()
+        ? name.getLocalPart()
+        : "{" + namespace + "}" + name.getLocalPart();
+  }
+
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the element part, {@code {namespace}local} or {@code local}
+   */
+  public static String elementOfTag(String tag) {
+    int hash = xsiTypeSeparator(tag);
+    return hash < 0 ? tag : tag.substring(0, hash);
+  }
+
+  /** The # before the xsi:type: after the namespace, which may itself contain a #. */
+  private static int xsiTypeSeparator(String tag) {
+    return tag.indexOf('#', tag.lastIndexOf('}') + 1);
+  }
+
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the local name of the element
+   */
+  public static String localOfTag(String tag) {
+    String element = elementOfTag(tag);
+    return element.substring(element.indexOf('}') + 1);
+  }
+
+  /**
+   * @param tag a tag as {@link #getTag} reports it
+   * @return the {@code xsi:type} of the element, or null
+   */
+  public static String xsiTypeOfTag(String tag) {
+    int hash = xsiTypeSeparator(tag);
+    return hash < 0 ? null : tag.substring(hash + 1);
+  }
+
+  /**
+   * The tag that picks an element choice: {@link #tagOf}, followed by {@code #} and the {@code
+   * xsi:type} when the element has one, so that a subtype of an alternative can be read.
+   */
   protected String getTag(XMLReader reader) {
     try {
-      return reader.peekNodeName().getLocalPart();
+      return choiceTagOf(reader);
     } catch (XMLStreamException e) {
       throw new XMLDeserializationException(e);
     }
+  }
+
+  /**
+   * @return the tag that picks an element choice for the element the reader is on: {@link #tagOf},
+   *     followed by {@code #} and its {@code xsi:type} when it has one
+   */
+  public static String choiceTagOf(XMLReader reader) throws XMLStreamException {
+    String type = null;
+    for (int i = 0; i < reader.getAttributeCount(); i++) {
+      QName name = reader.getAttributeName(i);
+      if ("type".equals(name.getLocalPart())
+          && "http://www.w3.org/2001/XMLSchema-instance".equals(name.getNamespaceURI())) {
+        type = reader.getAttributeValue(i);
+      }
+    }
+    return type == null || type.isEmpty() ? tagOf(reader) : tagOf(reader) + "#" + type;
   }
 
   public XMLDeserializer<T> setInheritanceType(Inheritance type) {

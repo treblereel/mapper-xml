@@ -46,6 +46,9 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
   private final boolean writeEmptyXMLArrays;
   private final boolean orderMapEntriesByKeys;
   private final boolean wrapExceptions;
+  private final boolean prettyPrint;
+  private final ElementOrder elementOrder;
+  private final String indent;
 
   private DefaultXMLSerializationContext(
       boolean serializeNulls,
@@ -54,7 +57,11 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       boolean writeNullMapValues,
       boolean writeEmptyXMLArrays,
       boolean orderMapEntriesByKeys,
-      boolean wrapExceptions) {
+      boolean wrapExceptions,
+      boolean prettyPrint,
+      String indent,
+      ElementOrder elementOrder) {
+    this.elementOrder = elementOrder;
     this.serializeNulls = serializeNulls;
     this.writeDatesAsTimestamps = writeDatesAsTimestamps;
     this.writeDateKeysAsTimestamps = writeDateKeysAsTimestamps;
@@ -62,6 +69,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     this.writeEmptyXMLArrays = writeEmptyXMLArrays;
     this.orderMapEntriesByKeys = orderMapEntriesByKeys;
     this.wrapExceptions = wrapExceptions;
+    this.prettyPrint = prettyPrint;
+    this.indent = indent;
   }
 
   /**
@@ -152,7 +161,26 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
    */
   @Override
   public XMLWriter newXMLWriter() throws XMLStreamException {
-    return new XMLWriterHolder().newXMLReader();
+    XMLWriter writer = new XMLWriterHolder().newXMLReader();
+    if (prettyPrint) {
+      writer.setIndent(indent);
+    }
+    return writer;
+  }
+
+  @Override
+  public ElementOrder getElementOrder() {
+    return elementOrder;
+  }
+
+  @Override
+  public boolean isPrettyPrint() {
+    return prettyPrint;
+  }
+
+  @Override
+  public String getIndent() {
+    return indent;
   }
 
   /**
@@ -249,7 +277,7 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
 
     protected boolean serializeNulls = false;
 
-    protected boolean writeDatesAsTimestamps = true;
+    protected boolean writeDatesAsTimestamps = false;
 
     protected boolean writeDateKeysAsTimestamps = false;
 
@@ -260,6 +288,12 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     protected boolean orderMapEntriesByKeys = false;
 
     protected boolean wrapExceptions = true;
+
+    protected boolean prettyPrint = false;
+
+    protected String indent = "  ";
+
+    protected ElementOrder elementOrder;
 
     protected boolean wrapCollections = true;
 
@@ -293,9 +327,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
 
     /**
      * Determines whether {@link Date} and {@link java.sql.Timestamp} values are to be serialized as
-     * numeric timestamps (true; the default), or as textual representation.
-     *
-     * <p>If textual representation is used, the actual format is Option is enabled by default.
+     * numeric timestamps (true), or as {@code xsd:dateTime} values in ISO 8601, as Jakarta XML
+     * Binding does (false; the default).
      *
      * @param writeDatesAsTimestamps true if should writeDatesAsTimestamps
      * @return the builder
@@ -383,6 +416,43 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       return this;
     }
 
+    /**
+     * Determines whether the output is indented: each child element on its own line, one level of
+     * indentation deeper than its parent, while elements with text only stay on one line. Off by
+     * default.
+     *
+     * @param prettyPrint true to indent the output
+     * @return the builder
+     */
+    public Builder prettyPrint(boolean prettyPrint) {
+      this.prettyPrint = prettyPrint;
+      return this;
+    }
+
+    /**
+     * Sets the string written for each level of indentation when pretty print is on. It may hold
+     * only spaces and tabs: anything else would be added as text to the document.
+     *
+     * @param indent the indentation, two spaces by default
+     * @return the builder
+     * @throws IllegalArgumentException if the indentation is null or holds anything but spaces and
+     *     tabs
+     */
+    public Builder indent(String indent) {
+      if (indent == null) {
+        throw new IllegalArgumentException("The indentation must not be null");
+      }
+      for (int i = 0; i < indent.length(); i++) {
+        char c = indent.charAt(i);
+        if (c != ' ' && c != '\t') {
+          throw new IllegalArgumentException(
+              "The indentation may hold only spaces and tabs, but was [" + indent + "]");
+        }
+      }
+      this.indent = indent;
+      return this;
+    }
+
     public final XMLSerializationContext build() {
       return new DefaultXMLSerializationContext(
           serializeNulls,
@@ -391,7 +461,22 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
           writeNullMapValues,
           writeEmptyXMLArrays,
           orderMapEntriesByKeys,
-          wrapExceptions);
+          wrapExceptions,
+          prettyPrint,
+          indent,
+          elementOrder);
+    }
+
+    /**
+     * Writes the beans read with {@code recordOrder} in the order recorded then, instead of the
+     * order of their fields.
+     *
+     * @param elementOrder the recorded order
+     * @return the builder
+     */
+    public Builder keepOrder(ElementOrder elementOrder) {
+      this.elementOrder = elementOrder;
+      return this;
     }
   }
 

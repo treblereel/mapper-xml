@@ -41,6 +41,26 @@ public interface XMLSerializationContext extends XMLMappingContext {
   boolean isWriteDatesAsTimestamps();
 
   /**
+   * Tells whether the output is indented, each child element on its own line.
+   *
+   * @return true if pretty print is on
+   */
+  boolean isPrettyPrint();
+
+  /**
+   * @return the recorded order of elements and attributes to keep while writing, or null when the
+   *     order of the fields is used
+   */
+  ElementOrder getElementOrder();
+
+  /**
+   * Returns the string written for each level of indentation when pretty print is on.
+   *
+   * @return the indentation, two spaces by default
+   */
+  String getIndent();
+
+  /**
    * isWriteDateKeysAsTimestamps.
    *
    * @return a boolean.

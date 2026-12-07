@@ -30,6 +30,27 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 public abstract class BeanPropertyDeserializer<T, V>
     extends HasDeserializerAndParameters<V, XMLDeserializer<V>> {
 
+  /**
+   * Returns the key an attribute property is registered under in a bean's map of property
+   * deserializers. Attributes get their own keys so that an attribute and a child element with the
+   * same local name do not replace each other.
+   *
+   * @param name the local name of the attribute
+   * @return the key for the attribute
+   */
+  /** The key of the {@code @XmlAnyAttribute} property, which takes the attributes left over. */
+  public static final String ANY_ATTRIBUTE_KEY = "@*";
+
+  /**
+   * The key of the {@code @XmlAnyElement} property, which holds the child elements no other
+   * property maps, as {@link org.treblereel.gwt.xml.mapper.api.XmlFragment}s.
+   */
+  public static final String ANY_ELEMENT_KEY = "<*>";
+
+  public static String attributeKey(String name) {
+    return "@" + name;
+  }
+
   private boolean cdata = false;
 
   public BeanPropertyDeserializer() {}
@@ -48,9 +69,23 @@ public abstract class BeanPropertyDeserializer<T, V>
   public void deserialize(XMLReader reader, T bean, XMLDeserializationContext ctx)
       throws XMLStreamException {
     V value = deserialize(reader, ctx);
+    if (value == null && getDefaultValue() != null) {
+      // the element is present but empty: it takes the default value, as in JAXB
+      value = deserialize(getDefaultValue(), ctx);
+    }
     if (value != null) {
       setValue(bean, value, ctx);
     }
+  }
+
+  /**
+   * Returns the value of an element of this property that is present but empty, set with {@code
+   * XmlElement(defaultValue)}. A missing element does not take it.
+   *
+   * @return the default value, or null if there is none
+   */
+  protected String getDefaultValue() {
+    return null;
   }
 
   /**
@@ -61,6 +96,16 @@ public abstract class BeanPropertyDeserializer<T, V>
    * @param ctx a {@link XMLDeserializationContext} object.
    */
   public abstract void setValue(T bean, V value, XMLDeserializationContext ctx);
+
+  /**
+   * Returns the name of the property, the key of its entries in an {@code ElementOrder}: the same
+   * name its serializer has.
+   *
+   * @return the property name, or null if it is not known
+   */
+  public String getPropertyName() {
+    return null;
+  }
 
   public void deserialize(String value, T bean, XMLDeserializationContext ctx) {
     setValue(bean, deserialize(value, ctx), ctx);

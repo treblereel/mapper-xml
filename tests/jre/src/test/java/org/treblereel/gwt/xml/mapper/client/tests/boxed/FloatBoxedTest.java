@@ -28,15 +28,15 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 @J2clTestInput(FloatBoxedTest.class)
 public class FloatBoxedTest {
 
-  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><FloatType/>";
+  private static final String XML = "<?xml version='1.0' encoding='UTF-8'?><floatType/>";
   private static final String XML_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value/></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value/></floatType>";
   private static final String XML_TAG_EMPTY =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value></value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value></value></floatType>";
   private static final String XML_17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value>17222.01</value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value>17222.01</value></floatType>";
   private static final String XML__17222 =
-      "<?xml version='1.0' encoding='UTF-8'?><FloatType><value>-17222.01</value></FloatType>";
+      "<?xml version='1.0' encoding='UTF-8'?><floatType><value>-17222.01</value></floatType>";
 
   private FloatBoxedTest_FloatType_XMLMapperImpl mapper =
       FloatBoxedTest_FloatType_XMLMapperImpl.INSTANCE;

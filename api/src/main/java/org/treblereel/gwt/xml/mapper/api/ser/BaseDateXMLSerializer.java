@@ -152,12 +152,7 @@ public abstract class BaseDateXMLSerializer<D extends Date> extends XMLSerialize
         if (ctx.isWriteDatesAsTimestamps()) {
           writer.value(value.getTime());
         } else {
-          String date = MapperContextProvider.get().dateFormat().format(params, value);
-          if (null == params.getPattern()) {
-            writer.unescapeValue(date);
-          } else {
-            writer.value(date);
-          }
+          writer.value(MapperContextProvider.get().dateFormat().format(params, value));
         }
       }
     }

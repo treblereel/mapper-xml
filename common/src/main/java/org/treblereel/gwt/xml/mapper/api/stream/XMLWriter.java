@@ -16,7 +16,9 @@
 
 package org.treblereel.gwt.xml.mapper.api.stream;
 
+import java.util.List;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.api.MiscNode;
 
 /**
  * XMLWriter interface.
@@ -115,6 +117,21 @@ public interface XMLWriter {
   XMLWriter nullValue() throws XMLStreamException;
 
   /**
+   * Turns pretty print on with the given indentation, or off with null.
+   *
+   * @param indent the string written for each level of indentation, or null
+   */
+  void setIndent(String indent);
+
+  /**
+   * Encodes {@code null} as an empty element marked with {@code xsi:nil="true"}, as Jakarta XML
+   * Binding does for a nillable element.
+   *
+   * @return this writer.
+   */
+  XMLWriter nilValue() throws XMLStreamException;
+
+  /**
    * Encodes {@code value}.
    *
    * @param value a boolean.
@@ -166,7 +183,25 @@ public interface XMLWriter {
 
   void writeDefaultNamespace(String namespace) throws XMLStreamException;
 
+  /**
+   * @return the default namespace in scope at the current position, the empty string when there is
+   *     none
+   */
+  String inScopeDefaultNamespace();
+
   void writeNamespace(String prefix, String namespace) throws XMLStreamException;
+
+  /**
+   * @param prefix a prefix
+   * @return the namespace the prefix is bound to at the current position, or null
+   */
+  String inScopeNamespace(String prefix);
+
+  /**
+   * @param namespace a namespace
+   * @return a prefix bound to it at the current position, the innermost first, or null
+   */
+  String inScopePrefix(String namespace);
 
   void endNs();
 
@@ -179,4 +214,67 @@ public interface XMLWriter {
   void writeSchemaLocation(String s, String schemaLocation) throws XMLStreamException;
 
   void writeTargetNamespace(String targetNamespace) throws XMLStreamException;
+
+  /**
+   * Writes a comment.
+   *
+   * @param text the text of the comment, without {@code <!--} and {@code -->}
+   */
+  void writeComment(String text) throws XMLStreamException;
+
+  /**
+   * Writes a processing instruction.
+   *
+   * @param target its target
+   * @param data its data, possibly empty or null
+   */
+  void writeProcessingInstruction(String target, String data) throws XMLStreamException;
+
+  /**
+   * Writes a {@code DOCTYPE}, before the root element.
+   *
+   * @param doctype a node of kind {@link MiscNode.Kind#DOCTYPE}
+   */
+  void writeDoctype(MiscNode doctype) throws XMLStreamException;
+
+  /**
+   * Writes markup as it is, as a child of the innermost open element.
+   *
+   * @param markup one well-formed element
+   * @throws XMLStreamException if the markup is not one well-formed element
+   */
+  void writeRaw(String markup) throws XMLStreamException;
+
+  /**
+   * Starts a part of the output that pretty print leaves alone: no line breaks or indentation are
+   * added until the matching {@link #endVerbatim()}. Calls nest.
+   */
+  void beginVerbatim();
+
+  /** Ends a part started by {@link #beginVerbatim()}. */
+  void endVerbatim();
+
+  /**
+   * While on, the text of the elements written, and {@link #writeCharacters(String)}, become CDATA
+   * sections; a text that is empty or contains the end of a section is still written as text.
+   *
+   * @param textAsCData true to switch it on
+   */
+  void setTextAsCData(boolean textAsCData);
+
+  /**
+   * While set, a text written as the text of an element, or with {@link #writeCharacters(String)},
+   * that equals these pieces joined is written as them, CDATA sections and references included;
+   * another text is written as one CDATA section if every piece was one, else as text.
+   *
+   * @param parts the pieces the text was read from, or null to stop
+   */
+  void setTextParts(List<org.treblereel.gwt.xml.mapper.api.ElementOrder.TextPart> parts);
+
+  /**
+   * Writes an entity or character reference as it is.
+   *
+   * @param reference the reference, such as {@code &nbsp;} or {@code &#160;}
+   */
+  void writeReference(String reference) throws XMLStreamException;
 }

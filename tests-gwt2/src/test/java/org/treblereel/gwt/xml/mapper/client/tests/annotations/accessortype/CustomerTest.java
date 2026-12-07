@@ -29,7 +29,7 @@ public class CustomerTest extends GWTTestCase {
   Customer_XMLMapperImpl mapper = Customer_XMLMapperImpl.INSTANCE;
 
   private static final String xml =
-      "<?xml version='1.0' encoding='UTF-8'?><Customer id=\"1112\"><firstName><![CDATA[setFirstName]]></firstName><lastName>setLastName</lastName></Customer>";
+      "<?xml version='1.0' encoding='UTF-8'?><customer id=\"1112\"><firstName><![CDATA[setFirstName]]></firstName><lastName>setLastName</lastName></customer>";
 
   public void testSerializeValue() throws XMLStreamException {
     Customer customer = new Customer();

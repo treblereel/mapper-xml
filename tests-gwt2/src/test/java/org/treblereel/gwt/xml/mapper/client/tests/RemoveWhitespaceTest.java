@@ -30,10 +30,10 @@ public class RemoveWhitespaceTest extends GWTTestCase {
 
   private static final String XML =
       "<?xml version='1.0' encoding='UTF-8'?>\n"
-          + "<Person>\n"
+          + "<person>\n"
           + "    <firstName>                               </firstName>\n"
           + "    <lastName>VVV</lastName>\n"
-          + "</Person>";
+          + "</person>";
 
   private final RemoveWhitespaceTest_Person_XMLMapperImpl mapper =
       RemoveWhitespaceTest_Person_XMLMapperImpl.INSTANCE;

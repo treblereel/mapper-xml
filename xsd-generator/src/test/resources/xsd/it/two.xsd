@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:two" elementFormDefault="qualified">
+  <xs:element name="item"><xs:complexType><xs:attribute name="k" type="xs:string"/></xs:complexType></xs:element>
+</xs:schema>

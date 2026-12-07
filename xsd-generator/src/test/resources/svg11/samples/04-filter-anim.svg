@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <defs>
+    <filter id="blur"><feGaussianBlur in="SourceGraphic" stdDeviation="3"/><feOffset dx="2" dy="2"/></filter>
+    <pattern id="pat" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2"/></pattern>
+    <mask id="m"><rect width="100" height="100" fill="white"/></mask>
+  </defs>
+  <rect width="100" height="100" filter="url(#blur)" fill="url(#pat)" mask="url(#m)">
+    <animate attributeName="x" from="0" to="100" dur="5s" repeatCount="indefinite"/>
+    <set attributeName="fill" to="red" begin="1s"/>
+  </rect>
+  <circle r="5"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2s"/></circle>
+  <foreignObject width="100" height="50"><div xmlns="http://www.w3.org/1999/xhtml">html</div></foreignObject>
+  <metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/></metadata>
+</svg>

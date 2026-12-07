@@ -21,13 +21,12 @@ import static org.junit.Assert.assertEquals;
 import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
-import org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.MyTestBeanTest;
 
 @J2clTestInput(AttributeAdapterTest.class)
 public class AttributeAdapterTest {
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><BeanWithAttribute value=\"test value\"/>";
+      "<?xml version='1.0' encoding='UTF-8'?><beanWithAttribute value=\"test value\"/>";
   private static final String ATTRIBUTE_VALUE = "test value";
 
   BeanWithAttribute_XMLMapperImpl mapper = BeanWithAttribute_XMLMapperImpl.INSTANCE;

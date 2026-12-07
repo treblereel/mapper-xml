@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation><xs:documentation>Stored at C:\users\data</xs:documentation></xs:annotation>
+  <xs:complexType name="Base">
+    <xs:annotation><xs:documentation>Stored at C:\users\data</xs:documentation></xs:annotation>
+    <xs:sequence><xs:element name="code" type="xs:string"/></xs:sequence>
+  </xs:complexType>
+  <xs:element name="derived">
+    <xs:complexType><xs:complexContent><xs:extension base="Base">
+      <xs:attribute name="code" type="xs:int"/>
+    </xs:extension></xs:complexContent></xs:complexType>
+  </xs:element>
+</xs:schema>

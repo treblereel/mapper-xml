@@ -16,10 +16,16 @@
 
 package org.treblereel.gwt.xml.mapper.api;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
+import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLIterator;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 import org.treblereel.gwt.xml.mapper.api.stream.impl.DefaultXMLIterator;
@@ -39,26 +45,28 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    * Deserialization options
    */
   private final boolean failOnUnknownProperties;
-  private final boolean acceptSingleValueAsArray;
   private final boolean wrapExceptions;
-  private final boolean useSafeEval;
   private final boolean readUnknownEnumValuesAsNull;
   private final boolean useBrowserTimezone;
   private final XMLIterator iterator;
+  private final Map<String, Object> ids = new HashMap<>();
+  private final List<IdReference> idReferences = new ArrayList<>();
   private final boolean readDateAsTimestamps;
+  private final ElementOrder elementOrder;
+  private final Map<String, String> entities;
 
   private DefaultXMLDeserializationContext(
       boolean failOnUnknownProperties,
-      boolean acceptSingleValueAsArray,
       boolean wrapExceptions,
-      boolean useSafeEval,
       boolean readUnknownEnumValuesAsNull,
       boolean useBrowserTimezone,
-      boolean readDateAsTimestamps) {
+      boolean readDateAsTimestamps,
+      ElementOrder elementOrder,
+      Map<String, String> entities) {
+    this.elementOrder = elementOrder;
+    this.entities = entities;
     this.failOnUnknownProperties = failOnUnknownProperties;
-    this.acceptSingleValueAsArray = acceptSingleValueAsArray;
     this.wrapExceptions = wrapExceptions;
-    this.useSafeEval = useSafeEval;
     this.readUnknownEnumValuesAsNull = readUnknownEnumValuesAsNull;
     this.useBrowserTimezone = useBrowserTimezone;
     this.readDateAsTimestamps = readDateAsTimestamps;
@@ -84,30 +92,6 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   @Override
   public boolean isFailOnUnknownProperties() {
     return failOnUnknownProperties;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>isAcceptSingleValueAsArray
-   *
-   * @see Builder#acceptSingleValueAsArray(boolean)
-   */
-  @Override
-  public boolean isAcceptSingleValueAsArray() {
-    return acceptSingleValueAsArray;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>isUseSafeEval
-   *
-   * @see Builder#useSafeEval(boolean)
-   */
-  @Override
-  public boolean isUseSafeEval() {
-    return useSafeEval;
   }
 
   /**
@@ -146,7 +130,15 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    */
   @Override
   public XMLReader newXMLReader(String input) throws XMLStreamException {
-    return new XMLReaderHolder().newXMLReader(input);
+    // entities are resolved before parsing; their form is kept only when an order is recorded
+    References references = References.prepare(input, entities, getElementOrder() != null);
+    XMLReader reader = new XMLReaderHolder().newXMLReader(references.getInput());
+    if (references.hasMarkers() || references.getInternalSubset() != null) {
+      reader.setReferences(references);
+    }
+    // comments and processing instructions are kept only when an order is recorded
+    reader.setCollectMisc(getElementOrder() != null);
+    return reader;
   }
 
   @Override
@@ -160,36 +152,9 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    * <p>Trace an error with current reader state and returns a corresponding exception.
    */
   @Override
-  public XMLDeserializationException traceError(String message) throws XMLStreamException {
-    return traceError(message, null);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>Trace an error with current reader state and returns a corresponding exception.
-   */
-  @Override
-  public XMLDeserializationException traceError(String message, XMLReader reader)
-      throws XMLStreamException {
+  public XMLDeserializationException traceError(String message) {
     getLogger().log(Level.SEVERE, message);
-    traceReaderInfo(reader);
     return new XMLDeserializationException(message);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>Trace an error and returns a corresponding exception.
-   */
-  @Override
-  public RuntimeException traceError(RuntimeException cause) {
-    getLogger().log(Level.SEVERE, "Error during deserialization", cause);
-    if (wrapExceptions) {
-      return new XMLDeserializationException(cause);
-    } else {
-      return cause;
-    }
   }
 
   /**
@@ -200,15 +165,57 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
   @Override
   public RuntimeException traceError(RuntimeException cause, XMLReader reader)
       throws XMLStreamException {
-    RuntimeException exception = traceError(cause);
+    getLogger().log(Level.SEVERE, "Error during deserialization", cause);
     traceReaderInfo(reader);
-    return exception;
+    return wrapExceptions ? new XMLDeserializationException(cause) : cause;
   }
 
   /** {@inheritDoc} */
   @Override
+  public ElementOrder getElementOrder() {
+    return elementOrder;
+  }
+
+  @Override
   public XMLDeserializerParameters defaultParameters() {
     return MapperContextProvider.get().defaultDeserializerParameters();
+  }
+
+  @Override
+  public void addId(String id, Object instance) {
+    if (id != null) {
+      ids.put(id, instance);
+    }
+  }
+
+  @Override
+  public void addIdReference(String id, Consumer<Object> resolver) {
+    if (id != null) {
+      idReferences.add(new IdReference(id, resolver));
+    }
+  }
+
+  @Override
+  public void resolveIdReferences() {
+    for (IdReference reference : idReferences) {
+      Object target = ids.get(reference.id);
+      if (target != null) {
+        reference.resolver.accept(target);
+      }
+    }
+    idReferences.clear();
+    ids.clear();
+  }
+
+  private static final class IdReference {
+
+    private final String id;
+    private final Consumer<Object> resolver;
+
+    private IdReference(String id, Consumer<Object> resolver) {
+      this.id = id;
+      this.resolver = resolver;
+    }
   }
 
   /** {@inheritDoc} */
@@ -238,19 +245,19 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
    */
   public static class Builder {
 
-    protected boolean failOnUnknownProperties = true;
-
-    protected boolean acceptSingleValueAsArray = false;
+    protected boolean failOnUnknownProperties = false;
 
     protected boolean wrapExceptions = true;
-
-    protected boolean useSafeEval = true;
 
     protected boolean readUnknownEnumValuesAsNull = false;
 
     protected boolean useBrowserTimezone = false;
 
-    private boolean readDateAsTimestamp = true;
+    private boolean readDateAsTimestamp = false;
+
+    private ElementOrder elementOrder;
+
+    private Map<String, String> entities;
 
     private Builder() {}
 
@@ -261,32 +268,15 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
      * all other handling methods for unknown properties have been tried, and property remains
      * unhandled.
      *
-     * <p>Feature is enabled by default (meaning that a {@link XMLDeserializationException} will be
-     * thrown if an unknown property is encountered).
+     * <p>Feature is disabled by default, as in Jakarta XML Binding: unknown elements and attributes
+     * are skipped. When enabled, a {@link XMLDeserializationException} is thrown if an unknown
+     * property is encountered.
      *
      * @param failOnUnknownProperties true if should fail on unknown properties
      * @return the builder
      */
     public Builder failOnUnknownProperties(boolean failOnUnknownProperties) {
       this.failOnUnknownProperties = failOnUnknownProperties;
-      return this;
-    }
-
-    /**
-     * Feature that determines whether it is acceptable to coerce non-array (in JSON) values to work
-     * with Java collection (arrays, java.util.Collection) types. If enabled, collection
-     * deserializers will try to handle non-array values as if they had "implicit" surrounding JSON
-     * array. This feature is meant to be used for compatibility/interoperability reasons, to work
-     * with packages (such as XML-to-JSON converters) that leave out JSON array in cases where there
-     * is just a single element in array.
-     *
-     * <p>Feature is disabled by default.
-     *
-     * @param acceptSingleValueAsArray true if should acceptSingleValueAsArray
-     * @return the builder
-     */
-    public Builder acceptSingleValueAsArray(boolean acceptSingleValueAsArray) {
-      this.acceptSingleValueAsArray = acceptSingleValueAsArray;
       return this;
     }
 
@@ -305,18 +295,6 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
      */
     public Builder wrapExceptions(boolean wrapExceptions) {
       this.wrapExceptions = wrapExceptions;
-      return this;
-    }
-
-    /**
-     * to deserialize JsType <br>
-     * <br>
-     *
-     * @param useSafeEval true if should useSafeEval
-     * @return the builder
-     */
-    public Builder useSafeEval(boolean useSafeEval) {
-      this.useSafeEval = useSafeEval;
       return this;
     }
 
@@ -353,12 +331,37 @@ public class DefaultXMLDeserializationContext implements XMLDeserializationConte
     public final XMLDeserializationContext build() {
       return new DefaultXMLDeserializationContext(
           failOnUnknownProperties,
-          acceptSingleValueAsArray,
           wrapExceptions,
-          useSafeEval,
           readUnknownEnumValuesAsNull,
           useBrowserTimezone,
-          readDateAsTimestamp);
+          readDateAsTimestamp,
+          elementOrder,
+          entities);
+    }
+
+    /**
+     * Gives the replacement text of entities that a document uses without declaring them in the
+     * internal subset of its {@code DOCTYPE}, such as {@code nbsp} from an external DTD, which is
+     * never read. A declaration in the document wins. Without one an undeclared entity is an error.
+     *
+     * @param entities entity name to replacement text
+     * @return the builder
+     */
+    public Builder entities(Map<String, String> entities) {
+      this.entities = entities;
+      return this;
+    }
+
+    /**
+     * Records the order of the elements and attributes of every bean read, so that writing with
+     * {@code keepOrder} can follow it.
+     *
+     * @param elementOrder where to record it
+     * @return the builder
+     */
+    public Builder recordOrder(ElementOrder elementOrder) {
+      this.elementOrder = elementOrder;
+      return this;
     }
   }
 

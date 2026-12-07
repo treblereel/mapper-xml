@@ -18,6 +18,7 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test4;
 
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
+import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
 public class NamespaceTest extends GWTTestCase {
@@ -30,7 +31,7 @@ public class NamespaceTest extends GWTTestCase {
   NSTest_XMLMapperImpl mapper = NSTest_XMLMapperImpl.INSTANCE;
 
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><NSTest xmlns=\"http://www.omg.org/bpmn20\" xmlns:bpmn40=\"http://www.omg.org/bpmn40\"><value>ZZZ</value><value2 xmlns=\"http://www.omg.org/bpmn30\" value3=\"XXX3\" bpmn40:value4=\"XXX4\"><value2 xmlns=\"http://www.omg.org/bpmn30\">XXX2</value2><bpmn40:value5>XXX5</bpmn40:value5><value6 xmlns=\"http://www.omg.org/bpmn20\">XXX6</value6></value2></NSTest>";
+      "<?xml version='1.0' encoding='UTF-8'?><nsTest xmlns=\"http://www.omg.org/bpmn20\" xmlns:bpmn40=\"http://www.omg.org/bpmn40\"><value xmlns=\"\">ZZZ</value><value2 xmlns=\"\" value3=\"XXX3\" bpmn40:value4=\"XXX4\"><value2>XXX2</value2><bpmn40:value5>XXX5</bpmn40:value5><value6 xmlns=\"http://www.omg.org/bpmn20\">XXX6</value6></value2></nsTest>";
 
   public void test() throws XMLStreamException {
     NSTest test1 = new NSTest();
@@ -47,7 +48,7 @@ public class NamespaceTest extends GWTTestCase {
     String xml = mapper.write(test1);
 
     // System.out.println("NamespaceTest 4 " + xml);
-    assertEquals(XML, xml);
+    XmlAssert.assertXmlEquals(XML, xml);
     NSTest tested = mapper.read(xml);
     NSTest2 tested1 = tested.getValue2();
 

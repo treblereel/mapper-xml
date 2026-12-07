@@ -30,11 +30,11 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 public class BigIntegerTest {
   private static final String value = "1548784651132124566543513203245448715154542123114001571970";
 
-  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><BigIntegerBean/>";
+  private static final String XML_EMPTY = "<?xml version='1.0' encoding='UTF-8'?><bigIntegerBean/>";
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><BigIntegerBean><value>"
+      "<?xml version='1.0' encoding='UTF-8'?><bigIntegerBean><value>"
           + value
-          + "</value></BigIntegerBean>";
+          + "</value></bigIntegerBean>";
 
   private BigIntegerTest_BigIntegerBean_XMLMapperImpl mapper =
       BigIntegerTest_BigIntegerBean_XMLMapperImpl.INSTANCE;

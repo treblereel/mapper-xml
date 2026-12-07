@@ -34,9 +34,16 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAccessType;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
@@ -46,6 +53,8 @@ import org.treblereel.gwt.xml.mapper.api.deser.XmlElementWrapperDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.AbstractBeanXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.BeanPropertyDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.HasDeserializerAndParameters;
+import org.treblereel.gwt.xml.mapper.api.deser.bean.IdRefBeanPropertyDeserializer;
+import org.treblereel.gwt.xml.mapper.api.deser.bean.IdRefsBeanPropertyDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.Instance;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.InstanceBuilder;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.MapLike;
@@ -53,7 +62,9 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.ElementNames;
 import org.treblereel.gwt.xml.mapper.apt.definition.PropertyDefinition;
+import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
 import org.treblereel.gwt.xml.mapper.apt.generator.AbstractGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 
@@ -130,6 +141,34 @@ public class DeserializerGenerator extends AbstractGenerator {
                             body.addStatement(
                                 new ReturnStmt(
                                     new StringLiteralExpr(xmlvalue.getPropertyName())))));
+
+    type.getFields().stream()
+        .filter(p -> p.isXmlAnyElement() && XmlAnyElementSupport.isMultiple(p.getProperty()))
+        .findFirst()
+        .ifPresent(
+            any ->
+                declaration
+                    .addMethod("isXmlAnyElementMultiple", Modifier.Keyword.PROTECTED)
+                    .addAnnotation(Override.class)
+                    .setType(boolean.class)
+                    .getBody()
+                    .ifPresent(
+                        body -> body.addStatement(new ReturnStmt(new BooleanLiteralExpr(true)))));
+
+    type.getFields().stream()
+        .filter(PropertyDefinition::isXmlMixed)
+        .findFirst()
+        .ifPresent(
+            mixed ->
+                declaration
+                    .addMethod("getXmlMixedPropertyName", Modifier.Keyword.PROTECTED)
+                    .addAnnotation(Override.class)
+                    .setType(String.class)
+                    .getBody()
+                    .ifPresent(
+                        body ->
+                            body.addStatement(
+                                new ReturnStmt(new StringLiteralExpr(mixed.getPropertyName())))));
   }
 
   @Override
@@ -185,7 +224,10 @@ public class DeserializerGenerator extends AbstractGenerator {
             body -> {
               body.addStatement(expressionStmt);
               for (PropertyDefinition field : beanDefinition.getFields()) {
-                if (field.isUnWrapped() && (field.hasXmlSeeAlso() || field.hasXmlElementRefs())) {
+                // a mixed property is found by its own name: it reads the whole content
+                if (!field.isXmlMixed()
+                    && field.isUnWrapped()
+                    && (field.hasXmlSeeAlso() || field.isElementChoice())) {
                   addBeanPropertyDeserializerInstance(
                       body, beanDefinition.getElement(), beanDefinition, field);
                 } else {
@@ -217,6 +259,7 @@ public class DeserializerGenerator extends AbstractGenerator {
             .setAnonymousClassBody(anonymousClassBody));
     addNewDeserializer(field, anonymousClassBody);
     setValue(type, typeArg, beanDefinition, field, anonymousClassBody);
+    getPropertyName(field, anonymousClassBody);
 
     ExpressionStmt expressionStmt = new ExpressionStmt();
     VariableDeclarationExpr variableDeclarationExpr = new VariableDeclarationExpr();
@@ -228,23 +271,33 @@ public class DeserializerGenerator extends AbstractGenerator {
   }
 
   private void addAliasToMap(BlockStmt body, PropertyDefinition field) {
-    if (field.hasXmlSeeAlso()) {
-
-      for (TypeElement typeElement : field.getXmlSeeAlso()) {
-        body.addStatement(
-            new MethodCallExpr(new NameExpr("map"), "put")
-                .addArgument(new StringLiteralExpr(typeElement.getSimpleName().toString()))
-                .addArgument(field.getPropertyName()));
+    // an element choice names its elements itself, whatever @XmlSeeAlso its type has
+    if (field.isElementChoice()) {
+      Set<String> locals = new LinkedHashSet<>();
+      for (String key : field.getElementChoices().keySet()) {
+        locals.add(ElementNames.localPart(key));
       }
-      body.addStatement(
-          new MethodCallExpr(new NameExpr("map"), "put")
-              .addArgument(new StringLiteralExpr(field.asTypeElement().getSimpleName().toString()))
-              .addArgument(field.getPropertyName()));
-    } else if (field.hasXmlElementRefs()) {
-      for (String typeElement : field.getXmlElementRefs().keySet()) {
+      for (String typeElement : locals) {
         body.addStatement(
             new MethodCallExpr(new NameExpr("map"), "put")
                 .addArgument(new StringLiteralExpr(typeElement))
+                .addArgument(field.getPropertyName()));
+      }
+    } else if (field.hasXmlSeeAlso()) {
+
+      Set<String> names = new LinkedHashSet<>();
+      List<TypeElement> types = new ArrayList<>(Arrays.asList(field.getXmlSeeAlso()));
+      types.add(field.asTypeElement());
+      for (TypeElement typeElement : types) {
+        BeanDefinition definition = context.getBeanDefinition(typeElement.asType());
+        names.add(definition.getXmlRootElement());
+        // the names of documents written before the JAXB naming rules
+        names.addAll(definition.getLegacyNames());
+      }
+      for (String name : names) {
+        body.addStatement(
+            new MethodCallExpr(new NameExpr("map"), "put")
+                .addArgument(new StringLiteralExpr(name))
                 .addArgument(field.getPropertyName()));
       }
     }
@@ -261,8 +314,14 @@ public class DeserializerGenerator extends AbstractGenerator {
     NodeList<BodyDeclaration<?>> anonymousClassBody = new NodeList<>();
 
     ClassOrInterfaceType typeArg = getWrappedType(field);
+    String propertyDeserializerClass =
+        field.isXmlIdRefCollection()
+            ? IdRefsBeanPropertyDeserializer.class.getCanonicalName()
+            : field.isXmlIdRef()
+                ? IdRefBeanPropertyDeserializer.class.getCanonicalName()
+                : BeanPropertyDeserializer.class.getSimpleName();
     ClassOrInterfaceType beanPropertyDeserializer =
-        new ClassOrInterfaceType().setName(BeanPropertyDeserializer.class.getSimpleName());
+        new ClassOrInterfaceType().setName(propertyDeserializerClass);
     beanPropertyDeserializer.setTypeArguments(
         new ClassOrInterfaceType().setName(type.getSimpleName().toString()), typeArg);
     Expression mapPropertyName = getMapPropertyName(field);
@@ -275,12 +334,55 @@ public class DeserializerGenerator extends AbstractGenerator {
                     .setAnonymousClassBody(anonymousClassBody)));
     addNewDeserializer(field, anonymousClassBody);
     setValue(type, typeArg, beanDefinition, field, anonymousClassBody);
+    getPropertyName(field, anonymousClassBody);
     isAttribute(anonymousClassBody, field);
+    if (field.getDefaultValue() != null) {
+      MethodDeclaration defaultValue = new MethodDeclaration();
+      defaultValue.setModifiers(Modifier.Keyword.PROTECTED);
+      defaultValue.addAnnotation(Override.class);
+      defaultValue.setName("getDefaultValue");
+      defaultValue.setType(new ClassOrInterfaceType().setName("String"));
+      defaultValue
+          .getBody()
+          .ifPresent(
+              methodBody ->
+                  methodBody.addAndGetStatement(
+                      new ReturnStmt(new StringLiteralExpr(field.getDefaultValue()))));
+      anonymousClassBody.add(defaultValue);
+    }
+    if (field.isXmlIdRefCollection()) {
+      MethodDeclaration newCollection = new MethodDeclaration();
+      newCollection.setModifiers(Modifier.Keyword.PROTECTED);
+      newCollection.addAnnotation(Override.class);
+      newCollection.setName("newCollection");
+      newCollection.setType(typeArg);
+      newCollection
+          .getBody()
+          .ifPresent(
+              methodBody ->
+                  methodBody.addAndGetStatement(
+                      new ReturnStmt(
+                          new ObjectCreationExpr()
+                              .setType(
+                                  new ClassOrInterfaceType()
+                                      .setName(field.getXmlIdRefCollectionClass())
+                                      .setTypeArguments(new NodeList<>())))));
+      anonymousClassBody.add(newCollection);
+    }
   }
 
   private StringLiteralExpr getMapPropertyName(PropertyDefinition field) {
     if (field.isCData() && (!field.getCData().value() || field.isXmlValue())) {
       return new StringLiteralExpr("$CDATA");
+    }
+    if (field.isXmlAnyAttribute()) {
+      return new StringLiteralExpr(BeanPropertyDeserializer.ANY_ATTRIBUTE_KEY);
+    }
+    if (field.isXmlAnyElement()) {
+      return new StringLiteralExpr(BeanPropertyDeserializer.ANY_ELEMENT_KEY);
+    }
+    if (field.isAttribute()) {
+      return new StringLiteralExpr(BeanPropertyDeserializer.attributeKey(field.getPropertyName()));
     }
     return new StringLiteralExpr(
         field.isWrapped() ? field.getWrapped().key : field.getPropertyName());
@@ -321,6 +423,26 @@ public class DeserializerGenerator extends AbstractGenerator {
     return expr;
   }
 
+  /**
+   * Generates {@code getPropertyName()}, which returns the name the serializer of the property has:
+   * the key of the property's entries in an {@code ElementOrder}.
+   */
+  private void getPropertyName(
+      PropertyDefinition field, NodeList<BodyDeclaration<?>> anonymousClassBody) {
+    MethodDeclaration method = new MethodDeclaration();
+    method.setModifiers(Modifier.Keyword.PUBLIC);
+    method.addAnnotation(Override.class);
+    method.setName("getPropertyName");
+    method.setType(new ClassOrInterfaceType().setName("String"));
+    method
+        .getBody()
+        .ifPresent(
+            body ->
+                body.addAndGetStatement(
+                    new ReturnStmt(new StringLiteralExpr(field.getPropertyName()))));
+    anonymousClassBody.add(method);
+  }
+
   private void setValue(
       TypeElement type,
       ClassOrInterfaceType fieldType,
@@ -339,6 +461,19 @@ public class DeserializerGenerator extends AbstractGenerator {
     method
         .getBody()
         .ifPresent(body -> body.addAndGetStatement(getFieldAccessor(beanDefinition, field)));
+    if (field.isXmlId()) {
+      // the bean can now be the target of @XmlIDREF references
+      method
+          .getBody()
+          .ifPresent(
+              body ->
+                  body.addAndGetStatement(
+                      new MethodCallExpr(new NameExpr("ctx"), "addId")
+                          .addArgument(
+                              new MethodCallExpr(new NameExpr("String"), "valueOf")
+                                  .addArgument(new NameExpr("value")))
+                          .addArgument(new NameExpr("bean"))));
+    }
     anonymousClassBody.add(method);
   }
 
@@ -499,10 +634,19 @@ public class DeserializerGenerator extends AbstractGenerator {
               body ->
                   body.addAndGetStatement(new ReturnStmt().setExpression(new NullLiteralExpr())));
     } else {
+      ExecutableElement factory = BeanDefinition.getFactoryMethod(type.getElement());
+      Expression creation =
+          factory == null
+              ? instanceBuilder
+              : new MethodCallExpr(
+                  new NameExpr(
+                      MoreElements.asType(factory.getEnclosingElement())
+                          .getQualifiedName()
+                          .toString()),
+                  factory.getSimpleName().toString());
       method
           .getBody()
-          .ifPresent(
-              body -> body.addAndGetStatement(new ReturnStmt().setExpression(instanceBuilder)));
+          .ifPresent(body -> body.addAndGetStatement(new ReturnStmt().setExpression(creation)));
     }
 
     anonymousClassBody.add(method);

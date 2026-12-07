@@ -44,7 +44,64 @@ public final class JsDateFormat implements MapperContext.DateFormat {
 
   @Override
   public Date parse(boolean useBrowserTimezone, String pattern, Boolean hasTz, String date) {
-    double value = JsDate.parse(date);
-    return new Date((long) value);
+    Date local = parseLocal(date);
+    if (local != null) {
+      return local;
+    }
+    return new Date((long) JsDate.parse(date));
+  }
+
+  /**
+   * Parses a date or a date-time without a timezone as local time, as Jakarta XML Binding does.
+   * {@code Date.parse} is not used for them: it reads a date alone as UTC, and older engines read a
+   * date-time without a timezone as UTC as well.
+   *
+   * @return the date, or null if the value has a timezone or is not in that form
+   */
+  private static Date parseLocal(String value) {
+    if (value == null) {
+      return null;
+    }
+    String v = value.trim();
+    if (v.length() < 10 || v.charAt(4) != '-' || v.charAt(7) != '-') {
+      return null;
+    }
+    String time = "";
+    if (v.length() > 10) {
+      if (v.charAt(10) != 'T') {
+        return null;
+      }
+      time = v.substring(11);
+      if (time.endsWith("Z") || time.indexOf('+') >= 0 || time.indexOf('-') >= 0) {
+        return null;
+      }
+      if (time.length() < 5 || time.charAt(2) != ':') {
+        return null;
+      }
+    }
+    try {
+      double year = Integer.parseInt(v.substring(0, 4));
+      double month = Integer.parseInt(v.substring(5, 7)) - 1;
+      double day = Integer.parseInt(v.substring(8, 10));
+      double hours = 0;
+      double minutes = 0;
+      double seconds = 0;
+      double millis = 0;
+      if (!time.isEmpty()) {
+        hours = Integer.parseInt(time.substring(0, 2));
+        minutes = Integer.parseInt(time.substring(3, 5));
+        if (time.length() >= 8 && time.charAt(5) == ':') {
+          seconds = Integer.parseInt(time.substring(6, 8));
+          if (time.length() > 9 && time.charAt(8) == '.') {
+            String fraction = (time.substring(9) + "000").substring(0, 3);
+            millis = Integer.parseInt(fraction);
+          }
+        }
+      }
+      JsDate date = new JsDate(year, month, day, hours, minutes, seconds, millis);
+      return new Date((long) date.getTime());
+    } catch (NumberFormatException e) {
+      return null;
+    }
   }
 }

@@ -21,17 +21,25 @@ import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.google.auto.common.MoreElements;
 import com.google.auto.common.MoreTypes;
+import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlCData;
 import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
-import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlElements;
+import jakarta.xml.bind.annotation.XmlID;
+import jakarta.xml.bind.annotation.XmlIDREF;
+import jakarta.xml.bind.annotation.XmlList;
+import jakarta.xml.bind.annotation.XmlNsForm;
 import jakarta.xml.bind.annotation.XmlSchema;
+import jakarta.xml.bind.annotation.XmlType;
 import jakarta.xml.bind.annotation.XmlValue;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
 import java.util.Map;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.ArrayType;
@@ -87,7 +95,7 @@ public class PropertyDefinition extends Definition {
   public String getPropertyName() {
     if (property.getAnnotation(XmlElementWrapper.class) != null
         && !property.getAnnotation(XmlElementWrapper.class).name().equals(DEFAULT)) {
-      if (property.getAnnotation(XmlElementRefs.class) != null) {
+      if (isElementChoice()) {
         return property.getAnnotation(XmlElementWrapper.class).name();
       }
     }
@@ -106,6 +114,12 @@ public class PropertyDefinition extends Definition {
   }
 
   public String getNamespace() {
+    if (property.getAnnotation(XmlElementRef.class) != null
+        || property.getAnnotation(XmlElementRefs.class) != null) {
+      // the element of a reference is the root element of the referenced type, in its namespace
+      return null;
+    }
+
     if (property.getAnnotation(XmlElement.class) != null
         && !property.getAnnotation(XmlElement.class).namespace().equals(DEFAULT)) {
       return property.getAnnotation(XmlElement.class).namespace();
@@ -116,23 +130,69 @@ public class PropertyDefinition extends Definition {
       return property.getAnnotation(XmlAttribute.class).namespace();
     }
 
-    XmlRootElement parent = property.getEnclosingElement().getAnnotation(XmlRootElement.class);
-    if (parent != null && parent.namespace() != null && !parent.namespace().equals(DEFAULT)) {
-      return parent.namespace();
+    if (isXmlValue()) {
+      return null;
     }
+    if (isAttribute()) {
+      // an attribute without a prefix has no namespace, unless attributeFormDefault = QUALIFIED
+      XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+      return schema != null && schema.attributeFormDefault() == XmlNsForm.QUALIFIED
+          ? emptyToNull(getClassNamespace())
+          : null;
+    }
+    return isQualified() ? getClassNamespace() : "";
+  }
 
-    XmlSchema schema = null;
-    if (!context.getTypeUtils().isSimpleType(bean) && !bean.getKind().equals(TypeKind.ARRAY)) {
-      schema =
-          MoreElements.getPackage(MoreTypes.asTypeElement(bean)).getAnnotation(XmlSchema.class);
+  /**
+   * Returns the namespace of the class declaring the property, the one its qualified local elements
+   * are in: {@code @XmlType(namespace)}, else the namespace of {@code @XmlSchema} on its package,
+   * else no namespace.
+   */
+  private String getClassNamespace() {
+    XmlType xmlType = property.getEnclosingElement().getAnnotation(XmlType.class);
+    if (xmlType != null && !xmlType.namespace().equals(DEFAULT)) {
+      return xmlType.namespace();
     }
-    if (schema != null && !schema.namespace().isEmpty()) {
-      return schema.namespace();
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null ? schema.namespace() : "";
+  }
+
+  private static String emptyToNull(String namespace) {
+    return namespace == null || namespace.isEmpty() ? null : namespace;
+  }
+
+  /**
+   * Tells whether the element of this property is in the namespace of its class. As Jakarta XML
+   * Binding requires, an element without an explicit namespace has no namespace unless the package
+   * of the class declaring the property is {@code @XmlSchema(elementFormDefault = QUALIFIED)}.
+   * Attributes and {@code @XmlValue} have no element of their own and are reported as qualified.
+   */
+  public boolean isQualified() {
+    if (isAttribute() || isXmlValue()) {
+      return true;
     }
-    return null;
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element != null && !element.namespace().equals(DEFAULT)) {
+      return true;
+    }
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
+  }
+
+  private boolean isWrapperQualified() {
+    XmlSchema schema = MoreElements.getPackage(property).getAnnotation(XmlSchema.class);
+    return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
+  }
+
+  /** @return true if the property holds the attributes that no other property maps */
+  public boolean isXmlAnyAttribute() {
+    return property.getAnnotation(XmlAnyAttribute.class) != null;
   }
 
   public boolean isAttribute() {
+    if (isXmlAnyAttribute()) {
+      return true;
+    }
     if (getBean().getKind().equals(TypeKind.DECLARED)
         && MoreTypes.asElement(getBean()).getAnnotation(XmlTypeAdapter.class) != null) {
       return MoreTypes.asElement(getBean()).getAnnotation(XmlTypeAdapter.class).isAttribute();
@@ -156,12 +216,129 @@ public class PropertyDefinition extends Definition {
     return property.getAnnotation(XmlElementWrapper.class) != null;
   }
 
+  /**
+   * Tells whether a null value is written as {@code xsi:nil="true"}. Only single-valued properties
+   * are supported: for arrays, collections and maps {@code nillable} is still ignored.
+   */
+  public boolean isNillable() {
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element == null || !element.nillable() || isAttribute() || isXmlValue()) {
+      return false;
+    }
+    TypeMirror type = getBean();
+    return !type.getKind().equals(TypeKind.ARRAY)
+        && !context.getTypeUtils().isCollection(type)
+        && !context.getTypeUtils().isIterable(type)
+        && !context.getTypeUtils().isMap(type);
+  }
+
+  /** @return true if the property references objects by their {@code @XmlID} */
+  public boolean isXmlIdRef() {
+    return property.getAnnotation(XmlIDREF.class) != null;
+  }
+
+  /** @return true if the property is a collection of {@code @XmlIDREF} references */
+  public boolean isXmlIdRefCollection() {
+    return isXmlIdRef() && XmlIdRefFieldDefinition.isCollection(getBean(), context);
+  }
+
+  /** @return true if the property holds the identifier of the bean */
+  public boolean isXmlId() {
+    return property.getAnnotation(XmlID.class) != null;
+  }
+
+  /** @return the class to instantiate for a collection of references */
+  public String getXmlIdRefCollectionClass() {
+    String result = XmlListSupport.collectionClass(getBean());
+    if (result == null) {
+      throw new GenerationException(
+          "Unable to instantiate " + getBean() + " for @XmlIDREF " + property);
+    }
+    return result;
+  }
+
+  /** @return the {@code XmlElement(defaultValue)} of a property with simple content, or null */
+  public String getDefaultValue() {
+    XmlElement element = property.getAnnotation(XmlElement.class);
+    if (element == null || "\u0000".equals(element.defaultValue()) || isAttribute()) {
+      return null;
+    }
+    TypeMirror type = getBean();
+    boolean simple =
+        type.getKind().isPrimitive()
+            || context.getTypeUtils().isSimpleType(type)
+            || (type.getKind().equals(TypeKind.DECLARED)
+                && MoreTypes.asElement(type).getKind().equals(ElementKind.ENUM));
+    return simple ? element.defaultValue() : null;
+  }
+
+  /**
+   * Tells whether the property is an array, a collection or an iterable whose items are written as
+   * separate elements, each of which an element order can place: not wrapped, not an {@code
+   * XmlList} value, not a map, a 2D array or a {@code byte[]}.
+   */
+  public boolean isRepeatedElement() {
+    TypeMirror type = getBean();
+    boolean array = type.getKind().equals(TypeKind.ARRAY);
+    if (!array
+        && !context.getTypeUtils().isCollection(type)
+        && !context.getTypeUtils().isIterable(type)) {
+      return false;
+    }
+    if (isWrapped() || isAttribute() || isXmlValue() || isXmlMixed()) {
+      return false;
+    }
+    if (property.getAnnotation(XmlList.class) != null
+        && XmlListSupport.isSupported(type, context)) {
+      return false;
+    }
+    if (array) {
+      TypeMirror component = ((ArrayType) type).getComponentType();
+      return !component.getKind().equals(TypeKind.ARRAY)
+          && !component.getKind().equals(TypeKind.BYTE);
+    }
+    return true;
+  }
+
+  /** @return true if the property holds unmapped elements, see {@link XmlAnyElementSupport} */
+  public boolean isXmlAnyElement() {
+    return XmlAnyElementSupport.isAnyElement(property);
+  }
+
+  /** @return true if the property holds mixed content, see {@link XmlMixedSupport} */
+  public boolean isXmlMixed() {
+    return XmlMixedSupport.isMixed(property);
+  }
+
   public boolean isXmlValue() {
     return property.getAnnotation(XmlValue.class) != null;
   }
 
+  /**
+   * Tells whether the element of the property is chosen by the type of its value, with {@code
+   * XmlElements} or {@code XmlElementRefs}, rather than named after the property.
+   */
+  public boolean isElementChoice() {
+    return property.getAnnotation(XmlElements.class) != null
+        || property.getAnnotation(XmlElementRefs.class) != null;
+  }
+
+  /**
+   * @return the element names of an {@link #isElementChoice() element choice} and their types, or
+   *     null
+   */
+  public Map<String, TypeMirror> getElementChoices() {
+    if (asTypeMirror() == null) {
+      return null;
+    }
+    if (property.getAnnotation(XmlElements.class) != null) {
+      return TypeUtils.getXmlElements(context, getProperty(), XmlElements.class);
+    }
+    return getXmlElementRefs();
+  }
+
   public boolean isUnWrapped() {
-    if (property.getAnnotation(XmlElementRefs.class) != null) {
+    if (isElementChoice()) {
       if (property.getAnnotation(XmlElementWrapper.class) != null) {
         return false;
       }
@@ -284,10 +461,11 @@ public class PropertyDefinition extends Definition {
         !property.getAnnotation(XmlElementWrapper.class).name().equals(DEFAULT)
             ? property.getAnnotation(XmlElementWrapper.class).name()
             : getPropertyName();
+    // the wrapper element follows the rule of a local element of the class
     String namespace =
         !property.getAnnotation(XmlElementWrapper.class).namespace().equals(DEFAULT)
             ? property.getAnnotation(XmlElementWrapper.class).namespace()
-            : null;
+            : isWrapperQualified() ? getClassNamespace() : "";
     return new Pair<>(name, namespace);
   }
 

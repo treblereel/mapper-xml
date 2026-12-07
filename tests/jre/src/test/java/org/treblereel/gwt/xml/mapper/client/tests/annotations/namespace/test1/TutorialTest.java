@@ -30,7 +30,7 @@ import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.cl
 @J2clTestInput(TutorialTest.class)
 public class TutorialTest {
   private static final String XML =
-      "<?xml version='1.0' encoding='UTF-8'?><_tutorial xmlns=\"http://ns\" xmlns:ci=\"http://www.ci\" xmlns:cl=\"http://www.cl\"><id xmlns=\"http://ns\">0</id><cl:names><name>NAME</name></cl:names><cl:names><name>NAME2</name></cl:names><wrapper><cl:types><name>NAME</name></cl:types><cl:types><name>NAME2</name></cl:types></wrapper><cl:arrays><name>F1</name></cl:arrays><cl:arrays><name>F2</name></cl:arrays></_tutorial>";
+      "<?xml version='1.0' encoding='UTF-8'?><_tutorial xmlns=\"http://ns\" xmlns:ci=\"http://www.ci\" xmlns:cl=\"http://www.cl\"><id xmlns=\"http://www.omg.org/bpmn20\">0</id><names xmlns=\"http://www.omg.org/bpmn20\"><cl:name>NAME</cl:name></names><names xmlns=\"http://www.omg.org/bpmn20\"><cl:name>NAME2</cl:name></names><wrapper xmlns=\"http://www.omg.org/bpmn20\"><cl:types><cl:name>NAME</cl:name></cl:types><cl:types><cl:name>NAME2</cl:name></cl:types></wrapper><cl:arrays><cl:name>F1</cl:name></cl:arrays><cl:arrays><cl:name>F2</cl:name></cl:arrays></_tutorial>";
   private static final Tutorial_XMLMapperImpl mapper = Tutorial_XMLMapperImpl.INSTANCE;
 
   @Test

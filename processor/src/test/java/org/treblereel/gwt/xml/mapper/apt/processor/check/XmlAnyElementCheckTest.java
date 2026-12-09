@@ -93,7 +93,7 @@ public class XmlAnyElementCheckTest {
     List<String> warnings =
         harness()
             .compile(
-                source("p.H", "public abstract class H implements DomHandler {}"),
+                source("p.H", "public abstract class H implements DomHandler<Object, Object> {}"),
                 bean("  @XmlAnyElement(H.class) public List<Object> any;"));
     assertEquals(1, warnings.size());
     assertTrue(warnings.get(0), warnings.get(0).contains("@XmlAnyElement(value)"));

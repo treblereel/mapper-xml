@@ -474,6 +474,14 @@ XML:
   <drawing><circle><radius>2</radius></circle><square><side>3</side></square></drawing>
 ```
 
+`@XmlElement`, `@XmlElementRef` and `@XmlJavaTypeAdapter` are repeatable, so the container can be left out:
+
+```java
+    @XmlElement(name = "circle", type = Circle.class)
+    @XmlElement(name = "square", type = Square.class)
+    private List<Shape> shapes;
+```
+
 ### @XmlElementRefs
 Compared to an element property (property with @XmlElement annotation), a reference property has a different substitution semantics. When a subclass is assigned to a property, an element property produces the same tag name with @xsi:type, whereas a reference property produces a different tag name (the tag name that's on the subclass.)
 

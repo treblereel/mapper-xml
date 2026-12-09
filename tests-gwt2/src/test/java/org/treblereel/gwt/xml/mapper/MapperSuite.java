@@ -257,6 +257,8 @@ public class MapperSuite {
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.ownprefix.OwnPrefixTest
             .class);
+    suite.addTestSuite(
+        org.treblereel.gwt.xml.mapper.client.tests.annotations.repeatable.RepeatableTest.class);
     suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.xsd.GeneratedModelTest.class);
     return suite;
   }

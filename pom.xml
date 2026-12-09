@@ -66,7 +66,7 @@
         <xerces.version>2.12.2</xerces.version>
         <apache.commons.lang3.version>3.9</apache.commons.lang3.version>
         <j2cl.platform.version>20261107-1</j2cl.platform.version>
-        <jakarta4g.version>0.7</jakarta4g.version>
+        <jakarta4g.version>0.8</jakarta4g.version>
         <stdlib.version>0.9</stdlib.version>
         <com.fasterxml.woodstox.version>6.2.1</com.fasterxml.woodstox.version>
         <auto.common.version>1.2.2</auto.common.version>

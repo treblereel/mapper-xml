@@ -14,6 +14,9 @@
     <description>Test cases for J2CL</description>
 
     <properties>
+        <!-- records need source 16+; the library itself stays at 1.8 -->
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
@@ -113,7 +116,7 @@
             <plugin>
                 <groupId>org.treblereel.j2cl.plugin</groupId>
                 <artifactId>j2cl-maven-plugin</artifactId>
-                <version>0.24.3</version>
+                <version>0.24.4</version>
                 <configuration>
                     <compilationLevel>ADVANCED</compilationLevel>
                     <annotationProcessorMode>IGNORE_MAVEN</annotationProcessorMode>

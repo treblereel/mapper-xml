@@ -34,6 +34,13 @@
     <url>https://github.com/treblereel</url>
   </organization>
 
+  <properties>
+    <!-- a build-time tool that reads records; the generated code stays at the library's level -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.treblereel.gwt.xml.mapper</groupId>

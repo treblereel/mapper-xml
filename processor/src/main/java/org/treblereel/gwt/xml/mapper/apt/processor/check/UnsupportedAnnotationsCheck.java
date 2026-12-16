@@ -36,6 +36,7 @@ import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.RecordComponentElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.DeclaredType;
@@ -43,6 +44,7 @@ import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
 import javax.tools.Diagnostic;
+import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.XmlListSupport;
 import org.treblereel.gwt.xml.mapper.apt.definition.XmlMixedSupport;
@@ -123,6 +125,10 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
   }
 
   private void checkMethod(ExecutableElement method, GenerationContext context) {
+    if (isRecordAccessor(method)) {
+      // the compiler copies the annotations of a record component onto its accessor
+      return;
+    }
     for (AnnotationMirror annotation : method.getAnnotationMirrors()) {
       TypeElement annotationType = (TypeElement) annotation.getAnnotationType().asElement();
       String pkg = MoreElements.getPackage(annotationType).getQualifiedName().toString();
@@ -135,6 +141,19 @@ public class UnsupportedAnnotationsCheck implements BeanCheck {
                 + " on a method is ignored by mapper-xml, annotate the field instead");
       }
     }
+  }
+
+  private static boolean isRecordAccessor(ExecutableElement method) {
+    Element owner = method.getEnclosingElement();
+    if (!TypeUtils.isRecord(owner)) {
+      return false;
+    }
+    for (RecordComponentElement component : ((TypeElement) owner).getRecordComponents()) {
+      if (method.equals(component.getAccessor())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean isW3cDomHandler(XmlAnyElement annotation) {

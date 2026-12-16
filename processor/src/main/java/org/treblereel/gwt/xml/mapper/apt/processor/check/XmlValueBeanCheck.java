@@ -47,7 +47,12 @@ public class XmlValueBeanCheck implements BeanCheck {
 
   private long checkThereIsOnlyOneXmlValueField(
       TypeElement type, Set<Element> elements, GenerationContext context) {
-    long count = elements.stream().filter(f -> f.getAnnotation(XmlValue.class) != null).count();
+    // fields only: the compiler copies the annotations of a record component onto its accessor
+    long count =
+        elements.stream()
+            .filter(f -> f.getKind().isField())
+            .filter(f -> f.getAnnotation(XmlValue.class) != null)
+            .count();
     if (count > 1) {
       throw new GenerationException(
           "@XmlValue is only allowed one per class, but "

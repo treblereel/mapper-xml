@@ -34,23 +34,27 @@ import org.treblereel.gwt.xml.mapper.api.XmlFragment;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
 /**
- * Base implementation of {@link XMLDeserializer} for beans.
+ * Base implementation of {@link XMLDeserializer} for beans: the properties are read into a builder
+ * of type {@code B}, which {@link #build} turns into the bean. For a class the builder is the bean
+ * itself, see {@link AbstractBeanXMLDeserializer}.
  *
+ * @param <T> the type of the bean
+ * @param <B> the type the properties are read into
  * @author Nicolas Morel
  * @version $Id: $
  */
-public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
-    implements InternalDeserializer<T, AbstractBeanXMLDeserializer<T>> {
+public abstract class AbstractBuilderBeanXMLDeserializer<T, B> extends XMLDeserializer<T>
+    implements InternalDeserializer<T, AbstractBuilderBeanXMLDeserializer<T, B>> {
 
   private static final QName XSI_NIL =
       new QName("http://www.w3.org/2001/XMLSchema-instance", "nil");
 
-  protected final InstanceBuilder<T> instanceBuilder;
+  protected final InstanceBuilder<B> instanceBuilder;
   private final IdentityDeserializationInfo defaultIdentityInfo;
-  private MapLike<BeanPropertyDeserializer<T, ?>> deserializers;
+  private MapLike<BeanPropertyDeserializer<B, ?>> deserializers;
 
-  /** Constructor for AbstractBeanXMLDeserializer. */
-  protected AbstractBeanXMLDeserializer() {
+  /** Constructor for AbstractBuilderBeanXMLDeserializer. */
+  protected AbstractBuilderBeanXMLDeserializer() {
     this.instanceBuilder = initInstanceBuilder();
     this.defaultIdentityInfo = initIdentityInfo();
   }
@@ -60,7 +64,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
    *
    * @return a {@link InstanceBuilder} object.
    */
-  protected InstanceBuilder<T> initInstanceBuilder() {
+  protected InstanceBuilder<B> initInstanceBuilder() {
     return null;
   }
 
@@ -91,7 +95,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
    *
    * @return a {@link MapLike} object.
    */
-  protected MapLike<BeanPropertyDeserializer<T, ?>> initDeserializers() {
+  protected MapLike<BeanPropertyDeserializer<B, ?>> initDeserializers() {
     // Change by Ahmad Bawaneh, replace JSNI types with IsInterop types
     return MapperContextProvider.get().mapLikeFactory().make();
   }
@@ -151,19 +155,19 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
 
     // what precedes the element belongs to its parent, or to the prolog
     reader.drainMisc();
-    T instance = instanceBuilder.newInstance(reader, ctx, params, null, null).getInstance();
+    B instance = instanceBuilder.newInstance(reader, ctx, params, null, null).getInstance();
     ElementOrder elementOrder = ctx.getElementOrder();
     if (elementOrder != null) {
       elementOrder.recordNamespaces(instance, reader.getNamespaceDeclarations());
     }
 
     if (reader.getAttributeCount() > 0) {
-      BeanPropertyDeserializer<T, ?> anyAttribute =
+      BeanPropertyDeserializer<B, ?> anyAttribute =
           deserializers.get(BeanPropertyDeserializer.ANY_ATTRIBUTE_KEY);
       Map<QName, String> otherAttributes = null;
       for (int i = 0; i < reader.getAttributeCount(); i++) {
         String propertyName = getPropertyName(reader.getAttributeName(i));
-        BeanPropertyDeserializer<T, ?> property =
+        BeanPropertyDeserializer<B, ?> property =
             deserializers.get(BeanPropertyDeserializer.attributeKey(propertyName));
         if (property != null) {
           processed = true;
@@ -187,11 +191,11 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       }
       if (otherAttributes != null) {
         processed = true;
-        ((BeanPropertyDeserializer<T, Map<QName, String>>) anyAttribute)
+        ((BeanPropertyDeserializer<B, Map<QName, String>>) anyAttribute)
             .setValue(instance, otherAttributes, ctx);
       }
     }
-    T result = null;
+    B result = null;
 
     if (deserializers.get("$CDATA") != null) {
       deserializers.get("$CDATA").deserialize(reader, instance, ctx);
@@ -210,7 +214,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       deserializers.get(getXmlMixedPropertyName()).deserialize(reader, instance, ctx);
       processed = true;
     } else {
-      BeanPropertyDeserializer<T, ?> anyElement =
+      BeanPropertyDeserializer<B, ?> anyElement =
           deserializers.get(BeanPropertyDeserializer.ANY_ELEMENT_KEY);
       List<Object> anyElements = anyElement == null ? null : new ArrayList<>();
       result =
@@ -234,7 +238,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
                     }
                     if (reader1.peek() == XMLStreamConstants.START_ELEMENT
                         || !propertyName.getLocalPart().equals(getRootNodeName())) {
-                      BeanPropertyDeserializer<T, ?> property =
+                      BeanPropertyDeserializer<B, ?> property =
                           getPropertyDeserializer(propertyName.getLocalPart(), ctx1);
                       if (property != null) {
                         recordElement(ctx1, bean, property);
@@ -290,16 +294,33 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
       // comments and processing instructions after the last child
       recordMisc(ctx, instance, reader.drainMisc());
       if (anyElements != null && !anyElements.isEmpty()) {
-        ((BeanPropertyDeserializer<T, Object>) anyElement)
+        ((BeanPropertyDeserializer<B, Object>) anyElement)
             .setValue(instance, isXmlAnyElementMultiple() ? anyElements : anyElements.get(0), ctx);
       }
     }
-    if (result == null && processed) {
-      return instance;
-    }
-
-    return result;
+    B read = result == null && processed ? instance : result;
+    return read == null ? null : finish(read, ctx);
   }
+
+  /** Turns what was read into the bean; what the element order recorded moves along. */
+  private T finish(B builder, XMLDeserializationContext ctx) {
+    T bean = build(builder, ctx);
+    ElementOrder order = ctx.getElementOrder();
+    if (order != null && (Object) bean != builder) {
+      order.rebind(builder, bean);
+    }
+    return bean;
+  }
+
+  /**
+   * Creates the bean from what the properties were read into. A record is read into a builder and
+   * created once, from all its components; any other bean is its own builder.
+   *
+   * @param builder the object the properties were set on
+   * @param ctx the context of the read
+   * @return the bean
+   */
+  protected abstract T build(B builder, XMLDeserializationContext ctx);
 
   /**
    * Tells whether an attribute goes to the {@code @XmlAnyAttribute} property: namespace
@@ -437,9 +458,9 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
    */
   public abstract Class getDeserializedType();
 
-  private BeanPropertyDeserializer<T, ?> getPropertyDeserializer(
+  private BeanPropertyDeserializer<B, ?> getPropertyDeserializer(
       String propertyName, XMLDeserializationContext ctx) throws XMLStreamException {
-    BeanPropertyDeserializer<T, ?> property = deserializers.get(propertyName);
+    BeanPropertyDeserializer<B, ?> property = deserializers.get(propertyName);
     if (null == property && ctx.isFailOnUnknownProperties()) {
       throw ctx.traceError(
           "Unknown property '"
@@ -452,7 +473,7 @@ public abstract class AbstractBeanXMLDeserializer<T> extends XMLDeserializer<T>
 
   /** {@inheritDoc} */
   @Override
-  public AbstractBeanXMLDeserializer<T> getDeserializer() {
+  public AbstractBuilderBeanXMLDeserializer<T, B> getDeserializer() {
     return this;
   }
 }

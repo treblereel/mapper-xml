@@ -922,6 +922,25 @@ public class TypeUtils {
     return Optional.empty();
   }
 
+  /**
+   * @param type a type
+   * @return true if the type is a record: it is read into a builder and created by its canonical
+   *     constructor
+   */
+  public static boolean isRecord(Element type) {
+    return type != null && type.getKind() == ElementKind.RECORD;
+  }
+
+  /**
+   * @param field a field
+   * @return true if the field is the private field of a record component
+   */
+  public static boolean isRecordComponent(Element field) {
+    return field.getKind() == ElementKind.FIELD
+        && !field.getModifiers().contains(Modifier.STATIC)
+        && isRecord(field.getEnclosingElement());
+  }
+
   public boolean hasGetter(VariableElement variable) {
     return getGetter(variable) != null;
   }
@@ -942,6 +961,10 @@ public class TypeUtils {
 
   public List<String> compileGetterMethodName(VariableElement variable) {
     String varName = variable.getSimpleName().toString();
+    if (isRecordComponent(variable)) {
+      // the accessor of a record component is named after the component
+      return java.util.Collections.singletonList(varName + "()");
+    }
     boolean isBoolean = isBoolean(variable);
     List<String> result = new ArrayList<>();
     result.add("get" + StringUtils.capitalize(varName) + "()");

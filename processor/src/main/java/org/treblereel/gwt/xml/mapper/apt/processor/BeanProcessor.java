@@ -20,6 +20,7 @@ import com.google.auto.common.MoreTypes;
 import jakarta.xml.bind.annotation.XmlAnyAttribute;
 import jakarta.xml.bind.annotation.XmlElementRefs;
 import jakarta.xml.bind.annotation.XmlElements;
+import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapters;
@@ -196,13 +197,17 @@ public class BeanProcessor {
     if (field.getModifiers().contains(Modifier.STATIC)
         || field.getModifiers().contains(Modifier.TRANSIENT)
         || field.getAnnotation(XmlTransient.class) != null
-        || field.getModifiers().contains(Modifier.FINAL)
+        || (field.getModifiers().contains(Modifier.FINAL) && !TypeUtils.isRecordComponent(field))
         || hasXmlAdapter(field)) {
       return false;
     }
     if (field.getAnnotation(XmlAnyAttribute.class) != null) {
       // a map of attribute names to values: there is no bean to process
       return false;
+    }
+    if (TypeUtils.isRecordComponent(field)) {
+      // read through its accessor, given to the canonical constructor: no setter
+      return true;
     }
     if (!field.getModifiers().contains(Modifier.PRIVATE)
         || typeUtils.hasGetter(field) && typeUtils.hasSetter(field)) {
@@ -262,7 +267,11 @@ public class BeanProcessor {
     }
 
     List<ExecutableElement> constructors = ElementFilter.constructorsIn(type.getEnclosedElements());
-    if (BeanDefinition.getFactoryMethod(type) != null) {
+    if (TypeUtils.isRecord(type)) {
+      // a record is created by its canonical constructor once all its components are read
+      constructors = java.util.Collections.emptyList();
+      checkRecord(type);
+    } else if (BeanDefinition.getFactoryMethod(type) != null) {
       // instances are created by the factory method of @XmlType, not by a constructor
       constructors = java.util.Collections.emptyList();
     }
@@ -280,5 +289,22 @@ public class BeanProcessor {
     beanChecks.forEach(check -> check.check(type, context));
 
     return type;
+  }
+
+  /**
+   * A record is created once, at the end of its element: an {@code @XmlIDREF} component, which is
+   * set when the whole document has been read, cannot be given to it.
+   */
+  private void checkRecord(TypeElement type) {
+    for (VariableElement field : ElementFilter.fieldsIn(type.getEnclosedElements())) {
+      if (TypeUtils.isRecordComponent(field) && field.getAnnotation(XmlIDREF.class) != null) {
+        throw new GenerationException(
+            "@XmlIDREF is not supported on a record component: ["
+                + type
+                + "."
+                + field.getSimpleName()
+                + "] is resolved after the record is created");
+      }
+    }
   }
 }

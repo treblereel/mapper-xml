@@ -414,8 +414,10 @@ public class SerializerGenerator extends AbstractGenerator {
 
   private Expression getFieldAccessor(BeanDefinition beanDefinition, PropertyDefinition field) {
     boolean hasGetter = typeUtils.hasGetter(field.getProperty());
+    // the field of a record component is private: it is read through its accessor
+    boolean record = TypeUtils.isRecordComponent(field.getProperty());
 
-    if (beanDefinition.getAccessorType().equals(XmlAccessType.FIELD) || !hasGetter) {
+    if (!record && (beanDefinition.getAccessorType().equals(XmlAccessType.FIELD) || !hasGetter)) {
       return new FieldAccessExpr(
           new NameExpr("bean"), field.getProperty().getSimpleName().toString());
     }

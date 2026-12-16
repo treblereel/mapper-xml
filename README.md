@@ -108,6 +108,26 @@ Example of deserializing to POJO:
   Person person1 = mapper.read(result);
 ```
 
+## Records
+
+A `record` is mapped like a class, on the JVM, in GWT2 and in J2CL. Its components are the properties: put the
+annotations on the components, the compiler passes them on. No setters or no-arg constructor are needed: the
+components are read first and the record is created once, by its canonical constructor.
+
+```java
+@XMLMapper
+@XmlRootElement(name = "point")
+public record Point(@XmlAttribute int x, @XmlElement(name = "why") int y, @XmlTransient String label) {}
+
+// <point x="1"><why>2</why></point>
+```
+
+A component that is missing from the document, or `xsi:nil`, gets `null` or the default of its primitive type.
+An exception thrown by the constructor is reported as an `XMLDeserializationException`. A record can be an
+`@XmlID` target, but an `@XmlIDREF` component is rejected at compile time: references are resolved after the
+whole document is read, when the record already exists. The annotation processor needs JDK 17 to run; the
+library itself stays Java 8 compatible.
+
 ## Supported annotations and data types:
 
 Supported `JAXB` annotations:

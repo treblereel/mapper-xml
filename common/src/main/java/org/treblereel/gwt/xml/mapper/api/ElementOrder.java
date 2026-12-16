@@ -51,6 +51,31 @@ public final class ElementOrder {
   }
 
   /**
+   * Moves what was recorded for one object to another. A record is read into a builder and created
+   * at the end of its element: what was recorded for the builder belongs to the record.
+   *
+   * @param from the object the entries were recorded for
+   * @param to the object they belong to
+   */
+  public void rebind(Object from, Object to) {
+    if (from == to) {
+      return;
+    }
+    move(records, from, to);
+    move(prologs, from, to);
+    move(epilogs, from, to);
+    move(valueTexts, from, to);
+    move(namespaces, from, to);
+  }
+
+  private static <V> void move(Map<Object, V> map, Object from, Object to) {
+    V value = map.remove(from);
+    if (value != null) {
+      map.put(to, value);
+    }
+  }
+
+  /**
    * Records what precedes the root element of a document: comments, processing instructions and the
    * {@code DOCTYPE}, in document order.
    *

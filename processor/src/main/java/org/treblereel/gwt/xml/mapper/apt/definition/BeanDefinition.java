@@ -205,7 +205,11 @@ public class BeanDefinition extends Definition {
       Predicate<VariableElement> isAnnotated) {
     return context.getTypeUtils().getAllFieldsIn(element).stream()
         .filter(field -> !field.getModifiers().contains(Modifier.STATIC))
-        .filter(field -> !field.getModifiers().contains(Modifier.FINAL))
+        // the fields of a record are final: they are its components
+        .filter(
+            field ->
+                !field.getModifiers().contains(Modifier.FINAL)
+                    || TypeUtils.isRecordComponent(field))
         .filter(field -> !field.getModifiers().contains(Modifier.TRANSIENT))
         .filter(field -> field.getAnnotation(XmlTransient.class) == null)
         .filter(isAnnotated)

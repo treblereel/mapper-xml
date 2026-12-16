@@ -259,6 +259,8 @@ public class MapperSuite {
             .class);
     suite.addTestSuite(
         org.treblereel.gwt.xml.mapper.client.tests.annotations.repeatable.RepeatableTest.class);
+    suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.records.RecordLanguageTest.class);
+    suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.records.RecordTest.class);
     suite.addTestSuite(org.treblereel.gwt.xml.mapper.client.tests.xsd.GeneratedModelTest.class);
     return suite;
   }

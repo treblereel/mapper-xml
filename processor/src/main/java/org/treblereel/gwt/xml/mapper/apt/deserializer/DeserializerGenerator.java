@@ -18,9 +18,11 @@ package org.treblereel.gwt.xml.mapper.apt.deserializer;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.BodyDeclaration;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.AssignExpr;
+import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.BooleanLiteralExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
@@ -32,6 +34,7 @@ import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
+import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.google.auto.common.MoreElements;
@@ -44,13 +47,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.RecordComponentElement;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.TypeMirror;
 import org.treblereel.gwt.xml.mapper.api.MapperContextProvider;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.deser.XmlElementWrapperDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.AbstractBeanXMLDeserializer;
+import org.treblereel.gwt.xml.mapper.api.deser.bean.AbstractBuilderBeanXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.BeanPropertyDeserializer;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.HasDeserializerAndParameters;
 import org.treblereel.gwt.xml.mapper.api.deser.bean.IdRefBeanPropertyDeserializer;
@@ -70,6 +76,9 @@ import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 
 /** @author Dmitrii Tikhomirov Created by treblereel 3/18/20 */
 public class DeserializerGenerator extends AbstractGenerator {
+
+  /** The name of the builder a record is read into, a nested class of its deserializer. */
+  private static final String RECORD_BUILDER = "XMLRecordBuilder";
 
   public DeserializerGenerator(GenerationContext context, TreeLogger logger) {
     super(context, logger.branch(TreeLogger.INFO, "Deserializers generation started"));
@@ -97,12 +106,93 @@ public class DeserializerGenerator extends AbstractGenerator {
     cu.addImport(XMLReader.class);
     cu.addImport(type.getQualifiedName());
 
-    declaration
-        .getExtendedTypes()
-        .add(
-            new ClassOrInterfaceType()
-                .setName(AbstractBeanXMLDeserializer.class.getSimpleName())
-                .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName())));
+    if (isRecord(type)) {
+      cu.addImport(AbstractBuilderBeanXMLDeserializer.class);
+      declaration
+          .getExtendedTypes()
+          .add(
+              new ClassOrInterfaceType()
+                  .setName(AbstractBuilderBeanXMLDeserializer.class.getSimpleName())
+                  .setTypeArguments(
+                      new ClassOrInterfaceType().setName(type.getSimpleName()),
+                      new ClassOrInterfaceType().setName(recordBuilder())));
+      addRecordBuilder(type);
+    } else {
+      declaration
+          .getExtendedTypes()
+          .add(
+              new ClassOrInterfaceType()
+                  .setName(AbstractBeanXMLDeserializer.class.getSimpleName())
+                  .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName())));
+    }
+  }
+
+  private static boolean isRecord(BeanDefinition type) {
+    return TypeUtils.isRecord(type.getElement());
+  }
+
+  /** The type the properties are set on: the bean itself, or the builder of a record. */
+  private String targetType(BeanDefinition type) {
+    // qualified: the nested class is not in scope in the extends clause of its own class
+    return isRecord(type) ? recordBuilder() : type.getSimpleName();
+  }
+
+  private String recordBuilder() {
+    return declaration.getNameAsString() + "." + RECORD_BUILDER;
+  }
+
+  /**
+   * Adds the builder of a record, a field per component, and {@code build()}, which creates the
+   * record with its canonical constructor.
+   */
+  private void addRecordBuilder(BeanDefinition type) {
+    TypeElement record = type.getElement();
+    ClassOrInterfaceDeclaration builder =
+        new ClassOrInterfaceDeclaration(
+            new NodeList<>(Modifier.staticModifier(), Modifier.finalModifier()),
+            false,
+            RECORD_BUILDER);
+    ObjectCreationExpr creation =
+        new ObjectCreationExpr().setType(new ClassOrInterfaceType().setName(type.getSimpleName()));
+    for (RecordComponentElement component : record.getRecordComponents()) {
+      String name = component.getSimpleName().toString();
+      TypeMirror componentType =
+          context.getProcessingEnv().getTypeUtils().erasure(component.asType());
+      builder.addField(componentType.toString(), name);
+      creation.addArgument(new FieldAccessExpr(new NameExpr("builder"), name));
+    }
+    declaration.addMember(builder);
+
+    MethodDeclaration build = declaration.addMethod("build", Modifier.Keyword.PROTECTED);
+    build.addAnnotation(Override.class);
+    build.setType(type.getSimpleName());
+    build.addParameter(recordBuilder(), "builder");
+    build.addParameter(XMLDeserializationContext.class.getSimpleName(), "ctx");
+    BlockStmt body = new BlockStmt();
+    body.addStatement(
+        new VariableDeclarationExpr(
+            new VariableDeclarator(
+                new ClassOrInterfaceType().setName(type.getSimpleName()), "bean", creation)));
+    for (PropertyDefinition field : type.getFields()) {
+      if (field.isXmlId()) {
+        // only now can the record be the target of @XmlIDREF references
+        String name = field.getProperty().getSimpleName().toString();
+        Expression id = new FieldAccessExpr(new NameExpr("builder"), name);
+        Expression register =
+            new MethodCallExpr(new NameExpr("ctx"), "addId")
+                .addArgument(new MethodCallExpr(new NameExpr("String"), "valueOf").addArgument(id))
+                .addArgument(new NameExpr("bean"));
+        body.addStatement(
+            field.getProperty().asType().getKind().isPrimitive()
+                ? new ExpressionStmt(register)
+                : new IfStmt(
+                    new BinaryExpr(id, new NullLiteralExpr(), BinaryExpr.Operator.NOT_EQUALS),
+                    new ExpressionStmt(register),
+                    null));
+      }
+    }
+    body.addStatement(new ReturnStmt(new NameExpr("bean")));
+    build.setBody(body);
   }
 
   @Override
@@ -193,8 +283,7 @@ public class DeserializerGenerator extends AbstractGenerator {
                     new ClassOrInterfaceType()
                         .setName(BeanPropertyDeserializer.class.getSimpleName())
                         .setTypeArguments(
-                            new ClassOrInterfaceType()
-                                .setName(beanDefinition.getElement().getSimpleName().toString()),
+                            new ClassOrInterfaceType().setName(targetType(beanDefinition)),
                             new ClassOrInterfaceType().setName("?"))));
     ClassOrInterfaceType varType =
         new ClassOrInterfaceType()
@@ -203,8 +292,7 @@ public class DeserializerGenerator extends AbstractGenerator {
                 new ClassOrInterfaceType()
                     .setName(BeanPropertyDeserializer.class.getSimpleName())
                     .setTypeArguments(
-                        new ClassOrInterfaceType()
-                            .setName(beanDefinition.getElement().getSimpleName().toString()),
+                        new ClassOrInterfaceType().setName(targetType(beanDefinition)),
                         new ClassOrInterfaceType().setName("?")));
 
     VariableDeclarator map = new VariableDeclarator();
@@ -245,7 +333,7 @@ public class DeserializerGenerator extends AbstractGenerator {
     ClassOrInterfaceType beanPropertyDeserializer =
         new ClassOrInterfaceType().setName(BeanPropertyDeserializer.class.getSimpleName());
     beanPropertyDeserializer.setTypeArguments(
-        new ClassOrInterfaceType().setName(type.getSimpleName().toString()), typeArg);
+        new ClassOrInterfaceType().setName(targetType(beanDefinition)), typeArg);
 
     VariableDeclarator result = new VariableDeclarator();
     result.setType(beanPropertyDeserializer);
@@ -323,7 +411,7 @@ public class DeserializerGenerator extends AbstractGenerator {
     ClassOrInterfaceType beanPropertyDeserializer =
         new ClassOrInterfaceType().setName(propertyDeserializerClass);
     beanPropertyDeserializer.setTypeArguments(
-        new ClassOrInterfaceType().setName(type.getSimpleName().toString()), typeArg);
+        new ClassOrInterfaceType().setName(targetType(beanDefinition)), typeArg);
     Expression mapPropertyName = getMapPropertyName(field);
     body.addStatement(
         new MethodCallExpr(new NameExpr("map"), "put")
@@ -454,15 +542,15 @@ public class DeserializerGenerator extends AbstractGenerator {
     method.addAnnotation(Override.class);
     method.setName("setValue");
     method.setType("void");
-    method.addParameter(type.getSimpleName().toString(), "bean");
+    method.addParameter(targetType(beanDefinition), "bean");
     method.addParameter(fieldType, "value");
     method.addParameter(XMLDeserializationContext.class.getSimpleName(), "ctx");
 
     method
         .getBody()
         .ifPresent(body -> body.addAndGetStatement(getFieldAccessor(beanDefinition, field)));
-    if (field.isXmlId()) {
-      // the bean can now be the target of @XmlIDREF references
+    if (field.isXmlId() && !isRecord(beanDefinition)) {
+      // the bean can now be the target of @XmlIDREF references; a record is, once it is built
       method
           .getBody()
           .ifPresent(
@@ -520,7 +608,7 @@ public class DeserializerGenerator extends AbstractGenerator {
         .setType(
             new ClassOrInterfaceType()
                 .setName(InstanceBuilder.class.getSimpleName())
-                .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName())));
+                .setTypeArguments(new ClassOrInterfaceType().setName(targetType(type))));
     VariableDeclarator deserializers = new VariableDeclarator();
     deserializers.setType("MapLike<HasDeserializerAndParameters>");
     deserializers.setName("deserializers");
@@ -546,7 +634,7 @@ public class DeserializerGenerator extends AbstractGenerator {
     ClassOrInterfaceType instanceBuilderType =
         new ClassOrInterfaceType()
             .setName(InstanceBuilder.class.getSimpleName())
-            .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName()));
+            .setTypeArguments(new ClassOrInterfaceType().setName(targetType(type)));
 
     instanceBuilder.setType(instanceBuilderType);
     NodeList<BodyDeclaration<?>> anonymousClassBody = new NodeList<>();
@@ -567,7 +655,7 @@ public class DeserializerGenerator extends AbstractGenerator {
     method.setType(
         new ClassOrInterfaceType()
             .setName("Instance")
-            .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName())));
+            .setTypeArguments(new ClassOrInterfaceType().setName(targetType(type))));
     addParameter(method, "XMLReader", "reader");
     addParameter(method, "XMLDeserializationContext", "ctx");
     addParameter(method, "XMLDeserializerParameters", "params");
@@ -578,7 +666,7 @@ public class DeserializerGenerator extends AbstractGenerator {
     ClassOrInterfaceType instanceBuilderType =
         new ClassOrInterfaceType()
             .setName(Instance.class.getSimpleName())
-            .setTypeArguments(new ClassOrInterfaceType().setName(type.getSimpleName()));
+            .setTypeArguments(new ClassOrInterfaceType().setName(targetType(type)));
 
     instanceBuilder.setType(instanceBuilderType);
     instanceBuilder.addArgument(new MethodCallExpr("create"));
@@ -617,14 +705,14 @@ public class DeserializerGenerator extends AbstractGenerator {
     MethodDeclaration method = new MethodDeclaration();
     method.setModifiers(Modifier.Keyword.PRIVATE);
     method.setName("create");
-    method.setType(new ClassOrInterfaceType().setName(type.getSimpleName()));
+    method.setType(new ClassOrInterfaceType().setName(targetType(type)));
 
     ObjectCreationExpr instanceBuilder = new ObjectCreationExpr();
-    ClassOrInterfaceType instanceBuilderType =
-        new ClassOrInterfaceType().setName(type.getSimpleName());
+    ClassOrInterfaceType instanceBuilderType = new ClassOrInterfaceType().setName(targetType(type));
     instanceBuilder.setType(instanceBuilderType);
 
-    if (type.getXmlSeeAlso() != null
+    if (!isRecord(type)
+        && type.getXmlSeeAlso() != null
         && MoreTypes.asTypeElement(type.getBean())
             .getModifiers()
             .contains(javax.lang.model.element.Modifier.ABSTRACT)) {
@@ -634,7 +722,8 @@ public class DeserializerGenerator extends AbstractGenerator {
               body ->
                   body.addAndGetStatement(new ReturnStmt().setExpression(new NullLiteralExpr())));
     } else {
-      ExecutableElement factory = BeanDefinition.getFactoryMethod(type.getElement());
+      ExecutableElement factory =
+          isRecord(type) ? null : BeanDefinition.getFactoryMethod(type.getElement());
       Expression creation =
           factory == null
               ? instanceBuilder

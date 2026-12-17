@@ -85,6 +85,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- The jakarta4g bom 0.8 still manages jaxb at 0.7; jaxb 0.8 has the generic DomHandler and HexBinaryAdapter. -->
+            <dependency>
+                <groupId>org.treblereel.gwt.jakarta</groupId>
+                <artifactId>jaxb</artifactId>
+                <version>${jakarta4g.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.treblereel.gwt.jakarta</groupId>
                 <artifactId>bom</artifactId>

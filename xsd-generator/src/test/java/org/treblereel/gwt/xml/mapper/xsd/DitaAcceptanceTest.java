@@ -18,11 +18,47 @@ package org.treblereel.gwt.xml.mapper.xsd;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.treblereel.gwt.xml.mapper.xsd.TestResources.path;
 
+import java.io.StringReader;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.xml.XMLConstants;
+import javax.xml.catalog.CatalogFeatures;
+import javax.xml.catalog.CatalogManager;
+import javax.xml.parsers.SAXParserFactory;
+import javax.xml.transform.sax.SAXSource;
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
+import javax.xml.validation.Validator;
+import org.apache.xerces.xs.XSModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
+import org.treblereel.gwt.xml.mapper.api.XmlFragment;
+import org.treblereel.gwt.xml.mapper.xsd.model.JavaClass;
+import org.treblereel.gwt.xml.mapper.xsd.model.JavaProperty;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.xml.sax.InputSource;
 
 /**
  * The DITA 1.3 schemas: generated, compiled with the processor, and round-tripped on a corpus. SVG
@@ -39,16 +75,16 @@ class DitaAcceptanceTest {
   static final String SVG_PACKAGE = "org.treblereel.dita.svg";
 
   /** The elements with mixed content, whose whitespace counts, as {namespace}name. */
-  static java.util.Set<String> mixed = new java.util.HashSet<>();
+  static Set<String> mixed = new HashSet<>();
   /** The class of each root element, by {namespace}name. */
-  static java.util.Map<String, String> rootClasses = new java.util.HashMap<>();
+  static Map<String, String> rootClasses = new HashMap<>();
 
   @BeforeAll
   static void generateAndCompile() throws Exception {
     Path dir = Paths.get("target", "dita-acceptance");
     if (Files.exists(dir)) {
-      try (java.util.stream.Stream<Path> files = Files.walk(dir)) {
-        files.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+      try (Stream<Path> files = Files.walk(dir)) {
+        files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
       }
     }
     GeneratorOptions.Builder options =
@@ -68,19 +104,19 @@ class DitaAcceptanceTest {
     };
     loader = IntegrationTest.build(options, dir, shells);
     DitaAcceptanceTest.options = options.build();
-    java.util.List<org.apache.xerces.xs.XSModel> models = new java.util.ArrayList<>();
-    java.util.List<String> sources = new java.util.ArrayList<>();
+    List<XSModel> models = new ArrayList<>();
+    List<String> sources = new ArrayList<>();
     for (Path schema : DitaAcceptanceTest.options.schemas()) {
       models.add(SchemaLoader.load(schema, DitaAcceptanceTest.options.catalogs()));
       sources.add(schema.toString());
     }
-    for (org.treblereel.gwt.xml.mapper.xsd.model.JavaClass type :
+    for (JavaClass type :
         Models.all(new SchemaCollector(DitaAcceptanceTest.options).collect(models, sources))) {
       String name = "{" + namespaceOf(type.packageName()) + "}" + type.rootName();
       if (type.rootName() != null && !type.name().contains(".")) {
         rootClasses.putIfAbsent(name, type.packageName() + "." + type.name());
       }
-      for (org.treblereel.gwt.xml.mapper.xsd.model.JavaProperty property : type.properties()) {
+      for (JavaProperty property : type.properties()) {
         if (property.mixed() && type.rootName() != null) {
           mixed.add(name);
         }
@@ -94,7 +130,7 @@ class DitaAcceptanceTest {
   }
 
   /** The {namespace}name of an element. */
-  static String qualified(org.w3c.dom.Element element) {
+  static String qualified(Element element) {
     String namespace = element.getNamespaceURI();
     return "{" + (namespace == null ? "" : namespace) + "}" + element.getLocalName();
   }
@@ -109,11 +145,11 @@ class DitaAcceptanceTest {
 
   /** Validates a document against the DITA 1.3 shell for its root element, without loading DTDs. */
   /** The namespace declarations of an element, prefix to namespace. */
-  static java.util.Map<String, String> declarations(org.w3c.dom.Element element) {
-    java.util.Map<String, String> result = new java.util.TreeMap<>();
-    org.w3c.dom.NamedNodeMap attributes = element.getAttributes();
+  static Map<String, String> declarations(Element element) {
+    Map<String, String> result = new TreeMap<>();
+    NamedNodeMap attributes = element.getAttributes();
     for (int i = 0; i < attributes.getLength(); i++) {
-      org.w3c.dom.Node attribute = attributes.item(i);
+      Node attribute = attributes.item(i);
       if ("http://www.w3.org/2000/xmlns/".equals(attribute.getNamespaceURI())) {
         result.put(attribute.getNodeName(), attribute.getNodeValue());
       }
@@ -129,34 +165,28 @@ class DitaAcceptanceTest {
                 ? "dita13/bookmap/xsd/bookmap.xsd"
                 : "dita13/technicalContent/xsd/ditabase.xsd";
     try {
-      javax.xml.validation.Validator validator = schema(shell).newValidator();
-      javax.xml.parsers.SAXParserFactory factory = javax.xml.parsers.SAXParserFactory.newInstance();
+      Validator validator = schema(shell).newValidator();
+      SAXParserFactory factory = SAXParserFactory.newInstance();
       factory.setNamespaceAware(true);
       factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
       validator.validate(
-          new javax.xml.transform.sax.SAXSource(
-              factory.newSAXParser().getXMLReader(),
-              new org.xml.sax.InputSource(new java.io.StringReader(xml))));
+          new SAXSource(
+              factory.newSAXParser().getXMLReader(), new InputSource(new StringReader(xml))));
       return null;
     } catch (Exception e) {
       return String.valueOf(e.getMessage());
     }
   }
 
-  private static final java.util.Map<String, javax.xml.validation.Schema> SCHEMAS =
-      new java.util.HashMap<>();
+  private static final Map<String, Schema> SCHEMAS = new HashMap<>();
 
-  private static javax.xml.validation.Schema schema(String shell) throws Exception {
-    javax.xml.validation.Schema known = SCHEMAS.get(shell);
+  private static Schema schema(String shell) throws Exception {
+    Schema known = SCHEMAS.get(shell);
     if (known == null) {
-      javax.xml.validation.SchemaFactory factory =
-          javax.xml.validation.SchemaFactory.newInstance(
-              javax.xml.XMLConstants.W3C_XML_SCHEMA_NS_URI);
+      SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
       factory.setResourceResolver(
-          javax.xml.catalog.CatalogManager.catalogResolver(
-              javax.xml.catalog.CatalogFeatures.builder()
-                  .with(javax.xml.catalog.CatalogFeatures.Feature.RESOLVE, "continue")
-                  .build(),
+          CatalogManager.catalogResolver(
+              CatalogFeatures.builder().with(CatalogFeatures.Feature.RESOLVE, "continue").build(),
               path("svg11/catalog.xml").toUri(),
               path("dita13/catalog.xml").toUri()));
       // the SVG 1.1 content models violate Unique Particle Attribution, as the DTD conversion does
@@ -170,30 +200,30 @@ class DitaAcceptanceTest {
   @Test
   void corpusRoundTrip() throws Exception {
     Path corpus = path("dita13-corpus");
-    java.util.List<Path> files;
-    try (java.util.stream.Stream<Path> walk = Files.walk(corpus)) {
+    List<Path> files;
+    try (Stream<Path> walk = Files.walk(corpus)) {
       files =
           walk.filter(f -> f.toString().endsWith(".dita") || f.toString().endsWith(".ditamap"))
               .sorted()
-              .collect(java.util.stream.Collectors.toList());
+              .collect(Collectors.toList());
     }
-    java.util.List<String> failures = new java.util.ArrayList<>();
-    java.util.List<String> skipped = new java.util.ArrayList<>();
+    List<String> failures = new ArrayList<>();
+    List<String> skipped = new ArrayList<>();
     int keptInvalid = 0;
     for (Path file : files) {
-      String xml = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
+      String xml = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
       if (xml.startsWith("\uFEFF")) {
         xml = xml.substring(1);
       }
       try {
-        org.w3c.dom.Document input = DomCompare.parse(xml);
+        Document input = DomCompare.parse(xml);
         String root = input.getDocumentElement().getLocalName();
         String invalid = invalid(xml, root);
         Object mapper = mapperFor(qualified(input.getDocumentElement()));
         String written =
             IntegrationTest.roundTripWithOrder(
                 mapper, xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""));
-        org.w3c.dom.Document output = DomCompare.parse(written);
+        Document output = DomCompare.parse(written);
         String difference = DomCompare.difference(input, output, mixed);
         if (difference == null
             && !declarations(input.getDocumentElement())
@@ -247,23 +277,19 @@ class DitaAcceptanceTest {
     String xml =
         new String(
             Files.readAllBytes(path("dita13-corpus/svg/02-structure.dita")),
-            java.nio.charset.StandardCharsets.UTF_8);
+            StandardCharsets.UTF_8);
     Object topic =
         IntegrationTest.read(
             mapperFor("{}topic"),
             xml.replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", ""),
-            org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext.builder().build());
-    java.util.Set<String> svg = new java.util.TreeSet<>();
-    java.util.List<Object> fragments = new java.util.ArrayList<>();
-    collect(
-        topic,
-        svg,
-        fragments,
-        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+            DefaultXMLDeserializationContext.builder().build());
+    Set<String> svg = new TreeSet<>();
+    List<Object> fragments = new ArrayList<>();
+    collect(topic, svg, fragments, Collections.newSetFromMap(new IdentityHashMap<>()));
     assertTrue(fragments.isEmpty(), String.valueOf(fragments));
     assertTrue(
         svg.containsAll(
-            java.util.Arrays.asList(
+            Arrays.asList(
                 "Svg",
                 "Defs",
                 "LinearGradient",
@@ -280,12 +306,9 @@ class DitaAcceptanceTest {
 
   /** Collects the SVG classes and the raw fragments reachable from a bean. */
   private static void collect(
-      Object value,
-      java.util.Set<String> svg,
-      java.util.List<Object> fragments,
-      java.util.Set<Object> seen)
+      Object value, Set<String> svg, List<Object> fragments, Set<Object> seen)
       throws IllegalAccessException {
-    if (value instanceof org.treblereel.gwt.xml.mapper.api.XmlFragment) {
+    if (value instanceof XmlFragment) {
       fragments.add(value);
     } else if (value instanceof Iterable) {
       for (Object item : (Iterable<?>) value) {
@@ -299,8 +322,8 @@ class DitaAcceptanceTest {
         svg.add(value.getClass().getSimpleName());
       }
       for (Class<?> type = value.getClass(); type != Object.class; type = type.getSuperclass()) {
-        for (java.lang.reflect.Field field : type.getDeclaredFields()) {
-          if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+        for (Field field : type.getDeclaredFields()) {
+          if (!Modifier.isStatic(field.getModifiers())) {
             field.setAccessible(true);
             collect(field.get(value), svg, fragments, seen);
           }
@@ -312,8 +335,7 @@ class DitaAcceptanceTest {
   @Test
   void compiles() throws Exception {
     long classes;
-    try (java.util.stream.Stream<Path> files =
-        Files.walk(Paths.get("target", "dita-acceptance", "src"))) {
+    try (Stream<Path> files = Files.walk(Paths.get("target", "dita-acceptance", "src"))) {
       classes = files.filter(f -> f.toString().endsWith(".java")).count();
     }
     System.out.println("DITA 1.3: " + classes + " generated source files");

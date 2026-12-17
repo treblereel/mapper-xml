@@ -19,7 +19,9 @@ import java.util.Map;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/30/20
+ */
 @XMLMapper
 public class StringMap {
 

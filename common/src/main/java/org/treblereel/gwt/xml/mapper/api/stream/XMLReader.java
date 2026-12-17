@@ -178,7 +178,9 @@ public interface XMLReader {
    */
   void setPreserveWhitespace(boolean preserve);
 
-  /** @return whether whitespace-only text is currently reported */
+  /**
+   * @return whether whitespace-only text is currently reported
+   */
   boolean isPreserveWhitespace();
 
   /**
@@ -195,7 +197,9 @@ public interface XMLReader {
    */
   List<MiscNode> drainMisc();
 
-  /** @return the {@code DOCTYPE} of the document once the reader has passed it, else null */
+  /**
+   * @return the {@code DOCTYPE} of the document once the reader has passed it, else null
+   */
   MiscNode getDoctype();
 
   /**

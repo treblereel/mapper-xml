@@ -20,7 +20,9 @@ import java.util.List;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/6/20
+ */
 @XMLMapper
 public class DataHolder {
 

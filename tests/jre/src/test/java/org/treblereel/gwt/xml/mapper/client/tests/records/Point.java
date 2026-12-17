@@ -25,7 +25,8 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 /** An attribute, a renamed element, a transient component and a compact constructor. */
 @XMLMapper
 @XmlRootElement(name = "point")
-public record Point(@XmlAttribute int x, @XmlElement(name = "why") int y, @XmlTransient String label) {
+public record Point(
+    @XmlAttribute int x, @XmlElement(name = "why") int y, @XmlTransient String label) {
 
   public Point {
     if (x < 0) {

@@ -23,7 +23,9 @@ import java.util.List;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.cl.Name;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/28/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/28/20
+ */
 @XMLMapper
 @XmlRootElement(name = "_tutorial", namespace = "http://ns")
 public class Tutorial {

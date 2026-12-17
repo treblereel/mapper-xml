@@ -17,5 +17,7 @@ package org.treblereel.gwt.xml.mapper.api.custom;
 
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/20/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/20/20
+ */
 public abstract class CustomXMLSerializer<T> extends XMLSerializer<T> {}

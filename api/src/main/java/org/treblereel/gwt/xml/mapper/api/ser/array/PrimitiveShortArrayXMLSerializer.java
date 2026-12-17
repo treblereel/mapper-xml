@@ -44,6 +44,7 @@ public class PrimitiveShortArrayXMLSerializer extends BasicArrayXMLSerializer<sh
   public static BasicArrayXMLSerializer getInstance(String propertyName) {
     return new PrimitiveShortArrayXMLSerializer().setPropertyName(propertyName);
   }
+
   /** {@inheritDoc} */
   @Override
   protected boolean isEmpty(short[] value) {

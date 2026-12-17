@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.arrays.dd;
 import java.util.Arrays;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/8/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/8/21
+ */
 @XMLMapper
 public class BooleanArray2d {
 

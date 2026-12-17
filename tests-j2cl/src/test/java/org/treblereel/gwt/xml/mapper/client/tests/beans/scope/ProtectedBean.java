@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans.scope;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/13/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/13/20
+ */
 @XMLMapper
 public class ProtectedBean {
 

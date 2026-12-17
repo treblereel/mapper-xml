@@ -15,7 +15,9 @@
  */
 package org.treblereel.gwt.xml.mapper.api.utils;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/2/20
+ */
 public class Pair<K, V> {
 
   public final K key;

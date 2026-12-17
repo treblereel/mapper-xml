@@ -114,7 +114,9 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
 
     private DateXMLDeserializer() {}
 
-    /** @return an instance of {@link DateXMLDeserializer} */
+    /**
+     * @return an instance of {@link DateXMLDeserializer}
+     */
     public static DateXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -148,7 +150,9 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
 
     private SqlDateXMLDeserializer() {}
 
-    /** @return an instance of {@link SqlDateXMLDeserializer} */
+    /**
+     * @return an instance of {@link SqlDateXMLDeserializer}
+     */
     public static SqlDateXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -178,7 +182,9 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
 
     private SqlTimeXMLDeserializer() {}
 
-    /** @return an instance of {@link SqlTimeXMLDeserializer} */
+    /**
+     * @return an instance of {@link SqlTimeXMLDeserializer}
+     */
     public static SqlTimeXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -202,7 +208,9 @@ public abstract class BaseDateXMLDeserializer<D extends Date> extends XMLDeseria
 
     private SqlTimestampXMLDeserializer() {}
 
-    /** @return an instance of {@link SqlTimestampXMLDeserializer} */
+    /**
+     * @return an instance of {@link SqlTimestampXMLDeserializer}
+     */
     public static SqlTimestampXMLDeserializer getInstance() {
       return INSTANCE;
     }

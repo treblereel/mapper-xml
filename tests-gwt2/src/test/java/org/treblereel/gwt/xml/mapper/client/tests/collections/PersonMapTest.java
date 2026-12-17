@@ -25,7 +25,9 @@ import java.util.Map;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/31/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/31/20
+ */
 public class PersonMapTest extends GWTTestCase {
 
   @Override

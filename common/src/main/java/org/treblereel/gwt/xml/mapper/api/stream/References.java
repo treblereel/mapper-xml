@@ -78,7 +78,9 @@ public final class References {
     return references;
   }
 
-  /** @return the document to parse */
+  /**
+   * @return the document to parse
+   */
   public String getInput() {
     return input;
   }
@@ -91,7 +93,9 @@ public final class References {
     return internalSubset;
   }
 
-  /** @return true if the input carries markers to turn back */
+  /**
+   * @return true if the input carries markers to turn back
+   */
   public boolean hasMarkers() {
     return !sources.isEmpty();
   }

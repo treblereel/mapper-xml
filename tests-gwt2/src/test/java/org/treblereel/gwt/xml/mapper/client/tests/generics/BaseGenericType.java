@@ -15,7 +15,9 @@
  */
 package org.treblereel.gwt.xml.mapper.client.tests.generics;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/15/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/15/20
+ */
 public abstract class BaseGenericType<T, V> {
 
   private T field1;

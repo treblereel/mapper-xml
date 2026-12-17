@@ -76,6 +76,7 @@ class DitaAcceptanceTest {
 
   /** The elements with mixed content, whose whitespace counts, as {namespace}name. */
   static Set<String> mixed = new HashSet<>();
+
   /** The class of each root element, by {namespace}name. */
   static Map<String, String> rootClasses = new HashMap<>();
 

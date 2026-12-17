@@ -20,7 +20,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/20/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/20/20
+ */
 public abstract class CustomXMLDeserializer<T> extends XMLDeserializer<T> {
 
   public abstract T deserialize(

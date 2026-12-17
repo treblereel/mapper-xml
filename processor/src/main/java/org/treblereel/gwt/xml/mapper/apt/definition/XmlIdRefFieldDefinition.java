@@ -50,12 +50,16 @@ public class XmlIdRefFieldDefinition extends FieldDefinition {
     super(property, context);
   }
 
-  /** @return true if the property is a collection of references */
+  /**
+   * @return true if the property is a collection of references
+   */
   static boolean isCollection(TypeMirror type, GenerationContext context) {
     return context.getTypeUtils().isCollection(type);
   }
 
-  /** @return the type of the referenced objects */
+  /**
+   * @return the type of the referenced objects
+   */
   static TypeMirror referencedType(TypeMirror type, GenerationContext context) {
     if (isCollection(type, context)) {
       return context
@@ -114,7 +118,9 @@ public class XmlIdRefFieldDefinition extends FieldDefinition {
     return result;
   }
 
-  /** @return the expression reading the @XmlID of a referenced object */
+  /**
+   * @return the expression reading the @XmlID of a referenced object
+   */
   private Expression idAccessor(TypeElement referenced, Expression object) {
     for (VariableElement candidate : context.getTypeUtils().getAllFieldsIn(referenced)) {
       if (candidate.getAnnotation(XmlID.class) != null) {

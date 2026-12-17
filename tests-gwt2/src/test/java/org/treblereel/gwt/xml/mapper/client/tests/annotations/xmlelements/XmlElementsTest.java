@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlElements picks the element, name and namespace, by the type of the value: no xsi:type. */
+/**
+ * @XmlElements picks the element, name and namespace, by the type of the value: no xsi:type.
+ */
 public class XmlElementsTest extends GWTTestCase {
 
   @Override

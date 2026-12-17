@@ -19,7 +19,9 @@ import jakarta.xml.bind.annotation.XmlAttribute;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/8/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/8/20
+ */
 @XMLMapper
 public class Child extends Parent {
 

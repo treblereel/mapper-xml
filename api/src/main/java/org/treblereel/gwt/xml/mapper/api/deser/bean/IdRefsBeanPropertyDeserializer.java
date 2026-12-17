@@ -32,7 +32,9 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 public abstract class IdRefsBeanPropertyDeserializer<T, C extends Collection>
     extends BeanPropertyDeserializer<T, C> {
 
-  /** @return a new, empty collection of the type of the property */
+  /**
+   * @return a new, empty collection of the type of the property
+   */
   protected abstract C newCollection();
 
   @Override

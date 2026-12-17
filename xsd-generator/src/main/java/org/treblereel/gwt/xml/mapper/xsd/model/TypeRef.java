@@ -47,24 +47,34 @@ public record TypeRef(
     return new TypeRef("java.util", "List", List.of(item), false);
   }
 
-  /** @return the qualified name of the raw type */
+  /**
+   * @return the qualified name of the raw type
+   */
   public String qualifiedName() {
-    return packageName == null || packageName.isEmpty() ? simpleName : packageName + "." + simpleName;
+    return packageName == null || packageName.isEmpty()
+        ? simpleName
+        : packageName + "." + simpleName;
   }
 
-  /** @return the name of the class to import: the outermost class of a nested one */
+  /**
+   * @return the name of the class to import: the outermost class of a nested one
+   */
   public String importName() {
     int dot = simpleName.indexOf('.');
     String outer = dot < 0 ? simpleName : simpleName.substring(0, dot);
     return packageName + "." + outer;
   }
 
-  /** @return true for {@code List<...>} */
+  /**
+   * @return true for {@code List<...>}
+   */
   public boolean isList() {
     return "java.util".equals(packageName) && "List".equals(simpleName);
   }
 
-  /** @return the boxed type of a primitive, else this */
+  /**
+   * @return the boxed type of a primitive, else this
+   */
   public TypeRef boxed() {
     if (!primitive || simpleName.endsWith("[]")) {
       return this;

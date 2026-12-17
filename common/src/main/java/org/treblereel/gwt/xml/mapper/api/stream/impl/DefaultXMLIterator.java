@@ -28,7 +28,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLIterator;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/19/20
+ */
 public class DefaultXMLIterator implements XMLIterator {
 
   private final QName xsiType = new QName("http://www.w3.org/2001/XMLSchema-instance", "type");

@@ -24,7 +24,9 @@ import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/29/20
+ */
 @J2clTestInput(ByteArray2dTest.class)
 public class ByteArray2dTest {
 

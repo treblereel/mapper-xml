@@ -23,7 +23,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/3/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/3/20
+ */
 public class FailOnUnknownPropertiesTest extends GWTTestCase {
 
   @Override

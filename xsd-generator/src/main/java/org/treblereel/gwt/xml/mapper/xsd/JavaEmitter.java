@@ -389,6 +389,7 @@ public class JavaEmitter {
 
     private final String packageName;
     private final Map<String, String> bySimpleName = new HashMap<>();
+
     /** Simple names declared in the file, which only their own class may use. */
     private final Map<String, String> declared = new HashMap<>();
 
@@ -402,7 +403,9 @@ public class JavaEmitter {
       declared.putIfAbsent(simpleName, qualifiedName);
     }
 
-    /** @return the name to write for a class given by its qualified name */
+    /**
+     * @return the name to write for a class given by its qualified name
+     */
     String use(String qualifiedName) {
       int dot = qualifiedName.lastIndexOf('.');
       String pkg = dot < 0 ? "" : qualifiedName.substring(0, dot);
@@ -425,7 +428,9 @@ public class JavaEmitter {
       return simple;
     }
 
-    /** @return the name to write for a raw type */
+    /**
+     * @return the name to write for a raw type
+     */
     String name(TypeRef type) {
       if (type.primitive()) {
         return type.simpleName();
@@ -440,7 +445,9 @@ public class JavaEmitter {
       return outer + simple.substring(dot);
     }
 
-    /** @return the type with its type arguments */
+    /**
+     * @return the type with its type arguments
+     */
     String render(TypeRef type) {
       String name = name(type);
       if (type.typeArguments().isEmpty()) {
@@ -459,7 +466,9 @@ public class JavaEmitter {
     }
   }
 
-  /** @return the declared type of the top-level declaration, for tests */
+  /**
+   * @return the declared type of the top-level declaration, for tests
+   */
   static TypeDeclaration<?> first(CompilationUnit cu) {
     return cu.getType(0);
   }

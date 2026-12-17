@@ -22,7 +22,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/26/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/26/20
+ */
 @J2clTestInput(EnumTest.class)
 public class EnumTest {
   EnumBean_XMLMapperImpl mapper = EnumBean_XMLMapperImpl.INSTANCE;

@@ -31,7 +31,9 @@ import org.treblereel.gwt.xml.mapper.api.custom.CustomXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.custom.CustomXMLSerializer;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 public class CustomHandlerProcessor {
 
   private GenerationContext context;

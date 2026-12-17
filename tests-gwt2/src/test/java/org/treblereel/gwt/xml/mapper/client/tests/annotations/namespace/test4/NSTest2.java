@@ -20,7 +20,9 @@ import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/4/20
+ */
 @XmlRootElement(namespace = "http://www.omg.org/bpmn30")
 public class NSTest2 {
 

@@ -28,7 +28,9 @@ import org.treblereel.gwt.xml.mapper.apt.TypeRegistry;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/11/20
+ */
 public class GenerationContext {
 
   private final RoundEnvironment roundEnvironment;

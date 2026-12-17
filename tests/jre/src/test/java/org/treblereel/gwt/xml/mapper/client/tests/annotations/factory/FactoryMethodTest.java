@@ -22,7 +22,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlType(factoryClass, factoryMethod) creates the instances when reading, as in JAXB. */
+/**
+ * @XmlType(factoryClass, factoryMethod) creates the instances when reading, as in JAXB.
+ */
 @J2clTestInput(FactoryMethodTest.class)
 public class FactoryMethodTest {
 

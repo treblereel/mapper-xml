@@ -46,7 +46,9 @@ public final class XmlMixedSupport {
 
   private XmlMixedSupport() {}
 
-  /** @return true if the field is mapped as mixed content */
+  /**
+   * @return true if the field is mapped as mixed content
+   */
   public static boolean isMixed(VariableElement field) {
     if (field.getAnnotation(XmlMixed.class) == null
         || field.asType().getKind() != TypeKind.DECLARED) {

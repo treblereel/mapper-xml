@@ -44,7 +44,9 @@ import org.treblereel.gwt.xml.mapper.api.deser.XmlJavaAdapterDeserializer;
 import org.treblereel.gwt.xml.mapper.api.ser.XmlJavaAdapterSerializer;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 public class XmlJavaTypeAdapterFieldDefinition extends FieldDefinition {
   private final FieldDefinition fieldDefinition;
   private final XmlJavaTypeAdapter typeAdapter;

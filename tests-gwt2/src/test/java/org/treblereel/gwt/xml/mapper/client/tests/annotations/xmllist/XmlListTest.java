@@ -23,7 +23,9 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlList maps a collection of simple values to a single whitespace-separated value. */
+/**
+ * @XmlList maps a collection of simple values to a single whitespace-separated value.
+ */
 public class XmlListTest extends GWTTestCase {
 
   @Override

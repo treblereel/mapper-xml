@@ -44,6 +44,7 @@ public class PrimitiveFloatArrayXMLSerializer extends BasicArrayXMLSerializer<fl
   public static BasicArrayXMLSerializer getInstance(String propertyName) {
     return new PrimitiveFloatArrayXMLSerializer().setPropertyName(propertyName);
   }
+
   /** {@inheritDoc} */
   @Override
   protected boolean isEmpty(float[] value) {

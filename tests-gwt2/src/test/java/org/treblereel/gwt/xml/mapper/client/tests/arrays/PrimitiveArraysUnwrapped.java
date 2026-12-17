@@ -20,7 +20,9 @@ import java.util.Arrays;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlUnwrappedCollection;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/2/20
+ */
 @XMLMapper
 public class PrimitiveArraysUnwrapped {
 

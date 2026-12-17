@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans.iface;
 
 import java.util.Objects;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/8/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/8/20
+ */
 public class Address2 implements IAddress {
 
   private String address;

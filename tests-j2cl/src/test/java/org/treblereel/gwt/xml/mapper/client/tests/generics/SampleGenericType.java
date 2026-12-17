@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.generics;
 
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/15/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/15/20
+ */
 @XMLMapper
 public class SampleGenericType extends BaseGenericType<String, Integer> {
 

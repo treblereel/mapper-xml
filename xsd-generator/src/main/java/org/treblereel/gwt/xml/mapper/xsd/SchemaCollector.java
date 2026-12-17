@@ -68,20 +68,27 @@ public class SchemaCollector {
 
   /** Global elements by key, over all schemas, first declaration wins. */
   private final Map<String, XSElementDeclaration> elements = new TreeMap<>();
+
   /** Named complex types by key. */
   private final Map<String, XSComplexTypeDefinition> types = new TreeMap<>();
+
   /** For each named complex type, the types that derive from it (by identity). */
   private final Map<String, Set<String>> derivedFrom = new HashMap<>();
+
   /** For each named complex type, the element declarations that use it as their type. */
   private final Map<String, Set<String>> usedAsElementType = new HashMap<>();
+
   /** The global elements and named types of each schema, by key. */
   private final List<Map<String, XSElementDeclaration>> modelElements = new ArrayList<>();
 
   private final List<Map<String, XSComplexTypeDefinition>> modelTypes = new ArrayList<>();
+
   /** The classes that extend each class through XSD type derivation, for @XmlSeeAlso. */
   private final Map<String, Set<String>> derivedClasses = new TreeMap<>();
+
   /** The members of each substitution group head, by the head's key. */
   private final Map<String, Set<String>> substitutes = new HashMap<>();
+
   /** For each named complex type, the non-abstract global elements of that type. */
   private final Map<String, Set<String>> elementsOfType = new HashMap<>();
 
@@ -89,8 +96,10 @@ public class SchemaCollector {
   private final Map<String, TypeRef> classOfElement = new HashMap<>();
 
   private final Map<String, TypeRef> classOfType = new HashMap<>();
+
   /** The root element of each type class whose only element puts its root on the type. */
   private final Map<String, XSElementDeclaration> rootOfType = new HashMap<>();
+
   /** Names taken in each package. */
   private final Map<String, Set<String>> takenNames = new HashMap<>();
 
@@ -202,7 +211,9 @@ public class SchemaCollector {
     }
   }
 
-  /** @param id a name for the element that is the same in every schema */
+  /**
+   * @param id a name for the element that is the same in every schema
+   */
   private void countElement(XSElementDeclaration element, String id, Set<Object> visited) {
     XSTypeDefinition type = element.getTypeDefinition();
     if (type.getName() != null && type instanceof XSComplexTypeDefinition) {
@@ -450,7 +461,9 @@ public class SchemaCollector {
     return null;
   }
 
-  /** @return the class of an anonymous type whose content is being built, or null */
+  /**
+   * @return the class of an anonymous type whose content is being built, or null
+   */
   TypeRef anonymousInProgress(XSComplexTypeDefinition type) {
     return anonymousInProgress.get(type);
   }
@@ -490,7 +503,9 @@ public class SchemaCollector {
         && generated(type.getNamespace());
   }
 
-  /** @return true if the class of a type extends the class of its base, rather than copying it */
+  /**
+   * @return true if the class of a type extends the class of its base, rather than copying it
+   */
   boolean extendsBase(XSComplexTypeDefinition type) {
     XSTypeDefinition base = type.getBaseType();
     if (base == type
@@ -532,7 +547,9 @@ public class SchemaCollector {
         || derivedFrom.getOrDefault(key(type), Set.of()).isEmpty();
   }
 
-  /** @return true if the class of a type is a subclass of the class of an ancestor type */
+  /**
+   * @return true if the class of a type is a subclass of the class of an ancestor type
+   */
   boolean isSubclass(XSTypeDefinition type, XSTypeDefinition ancestor) {
     XSTypeDefinition current = type;
     while (current != ancestor) {

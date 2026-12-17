@@ -22,7 +22,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/1/20
+ */
 public class XmlElementWrapperDeserializer<T> extends XMLDeserializer<T> {
 
   private final XMLDeserializer<T> internalXMLDeserializer;

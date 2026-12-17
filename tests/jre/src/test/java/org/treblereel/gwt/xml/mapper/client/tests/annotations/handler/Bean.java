@@ -21,7 +21,9 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XmlTypeAdapter;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.handler.marshaller.IdDemarshaller;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.handler.marshaller.IdMarshaller;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 @XMLMapper
 public class Bean {
 

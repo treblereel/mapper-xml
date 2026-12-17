@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.generics;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/15/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/15/20
+ */
 public class SampleGenericTypeTest extends GWTTestCase {
 
   @Override

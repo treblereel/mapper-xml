@@ -74,6 +74,7 @@ public class TypeUtils {
 
   /** Constant <code>BEAN_JSON_SERIALIZER_IMPL="BeanXMLSerializerImpl"</code> */
   public static final String BEAN_XML_SERIALIZER_IMPL = "BeanXMLSerializerImpl";
+
   /** Constant <code>BEAN_JSON_DESERIALIZER_IMPL="BeanJsonDeserializerImpl"</code> */
   public static final String BEAN_XML_DESERIALIZER_IMPL = "BeanXMLDeserializerImpl";
 
@@ -364,7 +365,9 @@ public class TypeUtils {
                         .equals("JsonSubTypes")) // Get JsonSubType annotation mirror
             .flatMap(
                 am ->
-                    am.getElementValues().entrySet()
+                    am
+                        .getElementValues()
+                        .entrySet()
                         .stream()) // do a flat map for JsonSubType element values map entries
             .filter(
                 entry ->
@@ -384,7 +387,9 @@ public class TypeUtils {
         .collect(
             Collectors.toMap(
                 am ->
-                    am.getElementValues().entrySet()
+                    am
+                        .getElementValues()
+                        .entrySet()
                         .stream() // create a stream from all element values map entries for a given
                         // JsonSubType.Type
                         .filter(
@@ -404,7 +409,9 @@ public class TypeUtils {
                         .findFirst()
                         .orElse(null),
                 am ->
-                    am.getElementValues().entrySet()
+                    am
+                        .getElementValues()
+                        .entrySet()
                         .stream() // create a stream from all element values map entries for a given
                         // JsonSubType.Type
                         .filter(

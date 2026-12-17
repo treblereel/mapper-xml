@@ -27,7 +27,9 @@ import java.util.LinkedHashSet;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlList maps a collection of simple values to a single whitespace-separated value. */
+/**
+ * @XmlList maps a collection of simple values to a single whitespace-separated value.
+ */
 @J2clTestInput(XmlListTest.class)
 public class XmlListTest {
 

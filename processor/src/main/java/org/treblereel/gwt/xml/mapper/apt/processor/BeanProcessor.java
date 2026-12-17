@@ -54,7 +54,9 @@ import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlAnyElementCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlMixedCheck;
 import org.treblereel.gwt.xml.mapper.apt.processor.check.XmlValueBeanCheck;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/11/20
+ */
 public class BeanProcessor {
 
   private final GenerationContext context;

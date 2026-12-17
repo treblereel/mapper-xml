@@ -20,7 +20,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.TransientBean;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.TransientBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/29/20
+ */
 public class TransientBeanTest extends GWTTestCase {
 
   @Override

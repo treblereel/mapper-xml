@@ -51,6 +51,7 @@ class SvgAcceptanceTest {
   static final String PACKAGE = "org.example.svg";
 
   static ClassLoader loader;
+
   /** The elements with mixed content, as {namespace}name. */
   static Set<String> mixed = new HashSet<>();
 

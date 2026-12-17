@@ -33,7 +33,9 @@ import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/18/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/18/20
+ */
 public class JsNativeXMLWriter implements XMLWriter {
 
   private static final String HEADER = "<?xml version='1.0' encoding='UTF-8'?>";
@@ -41,6 +43,7 @@ public class JsNativeXMLWriter implements XMLWriter {
   static final String XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
 
   protected String deferredName;
+
   /** The indentation of one level when pretty print is on, null when it is off. */
   protected String indent;
 
@@ -59,11 +62,13 @@ public class JsNativeXMLWriter implements XMLWriter {
   private final List<String> references = new ArrayList<>();
 
   private Deque<Node> stack = new ArrayDeque<>();
+
   /** The default namespace in scope for each open element, innermost first. */
   private final Deque<String> defaultNamespaces = new ArrayDeque<>();
 
   /** The prefixes declared on each open element, the innermost first. */
   private final Deque<Map<String, String>> prefixScopes = new ArrayDeque<>();
+
   /** For each open element, innermost first, whether it has a child element yet. */
   private final Deque<Boolean> childElements = new ArrayDeque<>();
 
@@ -359,7 +364,9 @@ public class JsNativeXMLWriter implements XMLWriter {
     }
   }
 
-  /** @return true if the output is indented */
+  /**
+   * @return true if the output is indented
+   */
   protected boolean isPrettyPrint() {
     return indent != null;
   }

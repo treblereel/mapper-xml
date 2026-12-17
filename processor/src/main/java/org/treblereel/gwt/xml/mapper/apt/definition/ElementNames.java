@@ -24,17 +24,23 @@ public final class ElementNames {
 
   private ElementNames() {}
 
-  /** @return the key of an element choice */
+  /**
+   * @return the key of an element choice
+   */
   public static String key(String namespace, String localName) {
     return namespace == null || namespace.isEmpty() ? localName : "{" + namespace + "}" + localName;
   }
 
-  /** @return the local name of a key */
+  /**
+   * @return the local name of a key
+   */
   public static String localPart(String key) {
     return key.startsWith("{") ? key.substring(key.indexOf('}') + 1) : key;
   }
 
-  /** @return the namespace of a key, or null when it names none */
+  /**
+   * @return the namespace of a key, or null when it names none
+   */
   public static String namespace(String key) {
     return key.startsWith("{") ? key.substring(1, key.indexOf('}')) : null;
   }

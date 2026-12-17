@@ -24,7 +24,9 @@ import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlXsiType;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/4/20
+ */
 @J2clTestInput(XsiTypeTest.class)
 public class XsiTypeTest {
 

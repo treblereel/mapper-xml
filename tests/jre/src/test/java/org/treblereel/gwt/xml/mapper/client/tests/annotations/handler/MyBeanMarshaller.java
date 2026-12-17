@@ -21,7 +21,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
 import org.treblereel.gwt.xml.mapper.api.custom.CustomXMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/17/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/17/20
+ */
 public class MyBeanMarshaller extends CustomXMLSerializer<MyBean> {
 
   @Override

@@ -67,7 +67,9 @@ final class ContentModelBuilder {
     }
   }
 
-  /** @return true if the content of a type goes into one content list */
+  /**
+   * @return true if the content of a type goes into one content list
+   */
   static boolean collapses(XSParticle particle, boolean mixed) {
     if (mixed) {
       return true;
@@ -87,7 +89,9 @@ final class ContentModelBuilder {
     final Map<String, XSTerm> terms = new LinkedHashMap<>();
     boolean collapse;
 
-    /** @return the number of distinct terms below the particle */
+    /**
+     * @return the number of distinct terms below the particle
+     */
     int walk(XSParticle particle, boolean repeatedAbove) {
       boolean repeats =
           repeatedAbove || particle.getMaxOccursUnbounded() || particle.getMaxOccurs() > 1;

@@ -25,7 +25,9 @@ import org.treblereel.gwt.xml.mapper.client.tests.bpmn.bpmn.di.BPMNPlane;
 import org.treblereel.gwt.xml.mapper.client.tests.bpmn.bpmn.di.BPMNShape;
 import org.treblereel.gwt.xml.mapper.client.tests.bpmn.drools.MetaData;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/6/20
+ */
 public class BPMNTest extends GWTTestCase {
 
   @Override

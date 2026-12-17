@@ -54,12 +54,16 @@ public record JavaClass(
     nestedEnums = List.copyOf(nestedEnums);
   }
 
-  /** @return the name of the class inside its outer class, or its name */
+  /**
+   * @return the name of the class inside its outer class, or its name
+   */
   public String simpleName() {
     return name.substring(name.lastIndexOf('.') + 1);
   }
 
-  /** @return a reference to this class */
+  /**
+   * @return a reference to this class
+   */
   public TypeRef ref() {
     return new TypeRef(packageName, name, List.of(), false);
   }

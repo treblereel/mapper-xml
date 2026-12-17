@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter;
 
 import jakarta.xml.bind.annotation.XmlAttribute;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/30/20
+ */
 public class MyCustomBean2Type {
 
   @XmlAttribute private String value;

@@ -59,7 +59,9 @@ import org.treblereel.gwt.xml.mapper.apt.definition.PropertyDefinition;
 import org.treblereel.gwt.xml.mapper.apt.generator.AbstractGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/18/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/18/20
+ */
 public class SerializerGenerator extends AbstractGenerator {
 
   public static final String STRING = "String";

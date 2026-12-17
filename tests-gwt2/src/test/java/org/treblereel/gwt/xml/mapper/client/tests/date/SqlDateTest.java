@@ -20,7 +20,9 @@ import java.sql.Date;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.date.SQLDateBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/27/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/27/20
+ */
 public class SqlDateTest extends GWTTestCase {
 
   @Override

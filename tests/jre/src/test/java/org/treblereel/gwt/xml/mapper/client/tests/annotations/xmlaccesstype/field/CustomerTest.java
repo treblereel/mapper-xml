@@ -22,7 +22,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/13/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/13/21
+ */
 @J2clTestInput(CustomerTest.class)
 public class CustomerTest {
 

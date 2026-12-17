@@ -24,7 +24,9 @@ import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.ci
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.ci.Tutorial_XMLMapperImpl;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.cl.Name;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/28/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/28/20
+ */
 public class TutorialTest extends GWTTestCase {
 
   @Override

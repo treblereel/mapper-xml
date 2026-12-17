@@ -20,7 +20,9 @@ import static org.junit.Assert.assertEquals;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/13/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/13/20
+ */
 public class ProtectedBeanTest {
   ProtectedBean_XMLMapperImpl mapper = ProtectedBean_XMLMapperImpl.INSTANCE;
 

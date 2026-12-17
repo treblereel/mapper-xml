@@ -22,7 +22,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/15/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/15/20
+ */
 @J2clTestInput(SampleGenericTypeTest.class)
 public class SampleGenericTypeTest {
   private static final String XML =

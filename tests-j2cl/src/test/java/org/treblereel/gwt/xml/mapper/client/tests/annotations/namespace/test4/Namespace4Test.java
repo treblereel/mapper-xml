@@ -23,7 +23,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Assert;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/4/20
+ */
 @J2clTestInput(Namespace4Test.class)
 public class Namespace4Test {
   NSTest_XMLMapperImpl mapper = NSTest_XMLMapperImpl.INSTANCE;

@@ -21,7 +21,9 @@ import java.util.LinkedList;
 import java.util.List;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/13/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/13/20
+ */
 public class IfaceBeanTest extends GWTTestCase {
 
   @Override

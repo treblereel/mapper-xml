@@ -22,7 +22,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlAccessorOrder(ALPHABETICAL) sorts the properties of the class by name. */
+/**
+ * @XmlAccessorOrder(ALPHABETICAL) sorts the properties of the class by name.
+ */
 @J2clTestInput(AccessorOrderTest.class)
 public class AccessorOrderTest {
 

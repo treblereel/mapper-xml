@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans;
 
 import java.util.Objects;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/11/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/11/20
+ */
 public class Address {
 
   private int id;

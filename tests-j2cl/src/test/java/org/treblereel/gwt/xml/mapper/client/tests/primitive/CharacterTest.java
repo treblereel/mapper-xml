@@ -23,7 +23,9 @@ import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.CharacterBean;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.CharacterBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/26/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/26/20
+ */
 @J2clTestInput(CharacterTest.class)
 public class CharacterTest {
 

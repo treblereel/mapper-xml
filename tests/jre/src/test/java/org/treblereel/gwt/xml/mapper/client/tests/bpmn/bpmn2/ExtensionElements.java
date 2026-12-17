@@ -15,5 +15,7 @@
  */
 package org.treblereel.gwt.xml.mapper.client.tests.bpmn.bpmn2;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/6/20
+ */
 public class ExtensionElements {}

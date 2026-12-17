@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans;
 import jakarta.xml.bind.annotation.XmlTransient;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/29/20
+ */
 @XMLMapper
 public class TransientBean {
 

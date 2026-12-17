@@ -26,7 +26,9 @@ import java.util.List;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/13/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/13/21
+ */
 @XMLMapper
 @XmlAccessorType(value = XmlAccessType.FIELD)
 public class Customer {

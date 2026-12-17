@@ -24,7 +24,9 @@ import java.util.List;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/13/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/13/20
+ */
 @J2clTestInput(IfaceBeanTest.class)
 public class IfaceBeanTest {
 

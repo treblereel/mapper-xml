@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.factory;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlType(factoryClass, factoryMethod) creates the instances when reading, as in JAXB. */
+/**
+ * @XmlType(factoryClass, factoryMethod) creates the instances when reading, as in JAXB.
+ */
 public class FactoryMethodTest extends GWTTestCase {
 
   @Override

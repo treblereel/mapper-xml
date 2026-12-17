@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.arrays.dd;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/29/20
+ */
 public class LongArray2dTest extends GWTTestCase {
 
   @Override

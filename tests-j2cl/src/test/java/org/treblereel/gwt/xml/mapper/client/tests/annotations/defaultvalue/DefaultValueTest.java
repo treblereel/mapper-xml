@@ -23,7 +23,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlElement(defaultValue) is the value of an element that is present but empty, as in JAXB. */
+/**
+ * @XmlElement(defaultValue) is the value of an element that is present but empty, as in JAXB.
+ */
 @J2clTestInput(DefaultValueTest.class)
 public class DefaultValueTest {
 

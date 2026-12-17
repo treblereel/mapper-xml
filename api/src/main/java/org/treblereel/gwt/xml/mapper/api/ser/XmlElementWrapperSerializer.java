@@ -21,7 +21,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializerParameters;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/1/20
+ */
 public class XmlElementWrapperSerializer<T> extends XMLSerializer<T> {
 
   private final XMLSerializer<T> internalXMLSerializer;

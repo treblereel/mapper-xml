@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlIDREF writes the @XmlID of the referenced object and resolves it back when reading. */
+/**
+ * @XmlIDREF writes the @XmlID of the referenced object and resolves it back when reading.
+ */
 public class XmlIdTest extends GWTTestCase {
 
   @Override

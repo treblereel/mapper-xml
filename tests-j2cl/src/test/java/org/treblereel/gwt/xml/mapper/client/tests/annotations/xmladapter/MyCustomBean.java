@@ -16,7 +16,9 @@
 
 package org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 public class MyCustomBean {
 
   private String value;

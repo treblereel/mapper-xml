@@ -100,12 +100,16 @@ public final class ElementOrder {
     }
   }
 
-  /** @return the nodes before the root element read into this bean, or null */
+  /**
+   * @return the nodes before the root element read into this bean, or null
+   */
   public List<MiscNode> prologOf(Object root) {
     return prologs.get(root);
   }
 
-  /** @return the nodes after the root element read into this bean, or null */
+  /**
+   * @return the nodes after the root element read into this bean, or null
+   */
   public List<MiscNode> epilogOf(Object root) {
     return epilogs.get(root);
   }
@@ -151,12 +155,16 @@ public final class ElementOrder {
     }
   }
 
-  /** @return the pieces of the text of the bean, its {@code @XmlValue}, or null */
+  /**
+   * @return the pieces of the text of the bean, its {@code @XmlValue}, or null
+   */
   public List<TextPart> valueTextOf(Object bean) {
     return valueTexts.get(bean);
   }
 
-  /** @return true if no piece is a CDATA section or a reference */
+  /**
+   * @return true if no piece is a CDATA section or a reference
+   */
   public static boolean isPlain(List<TextPart> parts) {
     for (TextPart part : parts) {
       if (!part.isPlain()) {
@@ -179,7 +187,9 @@ public final class ElementOrder {
     namespaces.put(bean, new LinkedHashMap<>(declarations));
   }
 
-  /** @return the namespace declarations recorded for the element of a bean, or null */
+  /**
+   * @return the namespace declarations recorded for the element of a bean, or null
+   */
   public Map<String, String> namespacesOf(Object bean) {
     return namespaces.get(bean);
   }
@@ -212,7 +222,9 @@ public final class ElementOrder {
     return record == null ? null : record.otherAttributes.get(key);
   }
 
-  /** @return true for an entry of {@link #attributesOf(Object)} that is not a property name */
+  /**
+   * @return true for an entry of {@link #attributesOf(Object)} that is not a property name
+   */
   public static boolean isOtherAttributeKey(String key) {
     return key.startsWith("{");
   }
@@ -317,7 +329,9 @@ public final class ElementOrder {
       this.value = value;
     }
 
-    /** @return its name, with the prefix it was read with */
+    /**
+     * @return its name, with the prefix it was read with
+     */
     public QName getName() {
       return name;
     }
@@ -349,27 +363,37 @@ public final class ElementOrder {
       this.mixedItem = mixedItem;
     }
 
-    /** @return the property of an element, else null */
+    /**
+     * @return the property of an element, else null
+     */
     public String getProperty() {
       return property;
     }
 
-    /** @return the occurrence of an element, or the position of a mixed-content item */
+    /**
+     * @return the occurrence of an element, or the position of a mixed-content item
+     */
     public int getIndex() {
       return index;
     }
 
-    /** @return the comment or processing instruction, else null */
+    /**
+     * @return the comment or processing instruction, else null
+     */
     public MiscNode getMisc() {
       return misc;
     }
 
-    /** @return the bean, fragment or text of a mixed-content item, else null */
+    /**
+     * @return the bean, fragment or text of a mixed-content item, else null
+     */
     public Object getItem() {
       return item;
     }
 
-    /** @return true for an item of a mixed-content list */
+    /**
+     * @return true for an item of a mixed-content list
+     */
     public boolean isMixedItem() {
       return mixedItem;
     }
@@ -409,12 +433,16 @@ public final class ElementOrder {
       this.reference = reference;
     }
 
-    /** @return the reference the piece was read from, such as {@code &nbsp;}, or null */
+    /**
+     * @return the reference the piece was read from, such as {@code &nbsp;}, or null
+     */
     public String getReference() {
       return reference;
     }
 
-    /** @return true for a piece that is neither plain text nor a CDATA section's text alone */
+    /**
+     * @return true for a piece that is neither plain text nor a CDATA section's text alone
+     */
     boolean isPlain() {
       return !cdata && reference == null;
     }
@@ -423,7 +451,9 @@ public final class ElementOrder {
       return text;
     }
 
-    /** @return true if the piece was a CDATA section */
+    /**
+     * @return true if the piece was a CDATA section
+     */
     public boolean isCData() {
       return cdata;
     }

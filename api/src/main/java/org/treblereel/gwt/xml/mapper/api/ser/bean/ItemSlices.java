@@ -29,7 +29,9 @@ final class ItemSlices {
 
   private ItemSlices() {}
 
-  /** @return the number of items of the value, 0 for null */
+  /**
+   * @return the number of items of the value, 0 for null
+   */
   static int size(Object value) {
     if (value == null) {
       return 0;
@@ -74,7 +76,9 @@ final class ItemSlices {
     return 1;
   }
 
-  /** @return a copy of the items [from, to) of the value, of the same kind of value */
+  /**
+   * @return a copy of the items [from, to) of the value, of the same kind of value
+   */
   /**
    * Returns the value in a form whose items {@link #slice} reaches by index: a list for an {@link
    * Iterable}, the value itself for an array. Done once per write, so that writing the items one by

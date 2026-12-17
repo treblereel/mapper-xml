@@ -22,7 +22,9 @@ import org.treblereel.gwt.xml.mapper.api.custom.CustomXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 public class MyBeanDemarshaller extends CustomXMLDeserializer<MyBean> {
 
   @Override

@@ -61,7 +61,9 @@ public record JavaProperty(
     alternatives = List.copyOf(alternatives);
   }
 
-  /** @return true if the property is part of the element content, listed in propOrder */
+  /**
+   * @return true if the property is part of the element content, listed in propOrder
+   */
   public boolean isContent() {
     return kind == Kind.ELEMENT || kind == Kind.CONTENT_LIST || kind == Kind.ANY_ELEMENT;
   }

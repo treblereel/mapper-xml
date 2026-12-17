@@ -44,6 +44,7 @@ public class PrimitiveLongArrayXMLSerializer extends BasicArrayXMLSerializer<lon
   public static BasicArrayXMLSerializer getInstance(String propertyName) {
     return new PrimitiveLongArrayXMLSerializer().setPropertyName(propertyName);
   }
+
   /** {@inheritDoc} */
   @Override
   protected boolean isEmpty(long[] value) {

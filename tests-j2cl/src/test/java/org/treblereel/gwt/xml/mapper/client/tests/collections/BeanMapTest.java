@@ -28,7 +28,9 @@ import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.Users;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.Users_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/30/20
+ */
 @J2clTestInput(BeanMapTest.class)
 public class BeanMapTest {
 

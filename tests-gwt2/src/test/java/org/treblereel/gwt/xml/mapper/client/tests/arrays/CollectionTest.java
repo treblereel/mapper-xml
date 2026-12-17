@@ -19,7 +19,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/27/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/27/20
+ */
 public class CollectionTest extends GWTTestCase {
 
   @Override

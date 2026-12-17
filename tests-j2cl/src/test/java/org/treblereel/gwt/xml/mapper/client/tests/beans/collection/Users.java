@@ -23,7 +23,9 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.Address;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/30/20
+ */
 @XMLMapper
 public class Users {
 

@@ -22,7 +22,9 @@ import jakarta.xml.bind.annotation.XmlElements;
 import java.util.List;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/13/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/13/20
+ */
 @XMLMapper
 public class User implements IUser {
 

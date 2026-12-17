@@ -28,7 +28,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/31/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/31/20
+ */
 @J2clTestInput(PersonMapTest.class)
 public class PersonMapTest {
 

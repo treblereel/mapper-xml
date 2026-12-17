@@ -28,7 +28,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/1/20
+ */
 @J2clTestInput(WrapperTest.class)
 public class WrapperTest {
 

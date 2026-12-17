@@ -19,7 +19,9 @@ import jakarta.xml.bind.annotation.XmlAttribute;
 import java.util.Date;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/27/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/27/20
+ */
 @XMLMapper
 public class DateBean {
 

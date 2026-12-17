@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.beans.address;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import java.util.Objects;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/2/20
+ */
 public class Address {
 
   @XmlAttribute private String street;

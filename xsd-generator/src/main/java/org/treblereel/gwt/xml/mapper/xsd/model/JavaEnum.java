@@ -34,7 +34,9 @@ public record JavaEnum(
     constantToValue = Collections.unmodifiableMap(new LinkedHashMap<>(constantToValue));
   }
 
-  /** @return the name of the enum inside its outer class, or its name */
+  /**
+   * @return the name of the enum inside its outer class, or its name
+   */
   public String simpleName() {
     return name.substring(name.lastIndexOf('.') + 1);
   }

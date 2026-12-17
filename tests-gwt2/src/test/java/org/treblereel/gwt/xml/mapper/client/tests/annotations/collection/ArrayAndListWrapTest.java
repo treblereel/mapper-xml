@@ -24,7 +24,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlUnwrappedCollection;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 8/31/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 8/31/20
+ */
 public class ArrayAndListWrapTest extends GWTTestCase {
 
   @Override

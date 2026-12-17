@@ -23,7 +23,9 @@ import java.util.List;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 @J2clTestInput(XmlRootElementTest.class)
 public class XmlRootElementTest {
 

@@ -24,7 +24,9 @@ import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlElements picks the element, name and namespace, by the type of the value: no xsi:type. */
+/**
+ * @XmlElements picks the element, name and namespace, by the type of the value: no xsi:type.
+ */
 @J2clTestInput(XmlElementsTest.class)
 public class XmlElementsTest {
 

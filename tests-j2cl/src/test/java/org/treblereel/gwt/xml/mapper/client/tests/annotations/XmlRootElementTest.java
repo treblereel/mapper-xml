@@ -30,7 +30,9 @@ import org.treblereel.gwt.xml.mapper.client.tests.annotations.beans.company.Depa
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.beans.company.Employee;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.beans.company.Employee_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 @J2clTestInput(XmlRootElementTest.class)
 public class XmlRootElementTest {
 

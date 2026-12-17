@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.defaultvalue;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlElement(defaultValue) is the value of an element that is present but empty, as in JAXB. */
+/**
+ * @XmlElement(defaultValue) is the value of an element that is present but empty, as in JAXB.
+ */
 public class DefaultValueTest extends GWTTestCase {
 
   @Override

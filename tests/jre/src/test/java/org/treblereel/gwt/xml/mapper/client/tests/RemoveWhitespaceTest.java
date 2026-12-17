@@ -23,7 +23,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/6/20
+ */
 @J2clTestInput(RemoveWhitespaceTest.class)
 public class RemoveWhitespaceTest {
 

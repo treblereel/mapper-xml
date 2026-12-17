@@ -16,5 +16,7 @@
 
 package org.treblereel.gwt.xml.mapper.client.tests.annotations.xmlelementref;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 6/21/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 6/21/21
+ */
 public abstract class Task {}

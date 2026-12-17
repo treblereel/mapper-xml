@@ -20,7 +20,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.StringBean;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.StringBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/26/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/26/20
+ */
 public class StringTest extends GWTTestCase {
 
   @Override

@@ -38,7 +38,9 @@ public final class Main {
     }
   }
 
-  /** @return 0 on success, 1 on a usage, input or generation error (reported on stderr) */
+  /**
+   * @return 0 on success, 1 on a usage, input or generation error (reported on stderr)
+   */
   static int run(String[] args) {
     GeneratorOptions.Builder options = GeneratorOptions.builder();
     boolean hasSchema = false;

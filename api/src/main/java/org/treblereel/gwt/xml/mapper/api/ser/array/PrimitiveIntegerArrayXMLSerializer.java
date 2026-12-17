@@ -44,6 +44,7 @@ public class PrimitiveIntegerArrayXMLSerializer extends BasicArrayXMLSerializer<
   public static BasicArrayXMLSerializer getInstance(String propertyName) {
     return new PrimitiveIntegerArrayXMLSerializer().setPropertyName(propertyName);
   }
+
   /** {@inheritDoc} */
   @Override
   protected boolean isEmpty(int[] value) {

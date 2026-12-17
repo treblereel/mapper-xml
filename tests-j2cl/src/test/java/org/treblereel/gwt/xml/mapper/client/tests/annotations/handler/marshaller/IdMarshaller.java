@@ -22,7 +22,9 @@ import org.treblereel.gwt.xml.mapper.api.custom.CustomXMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.handler.Bean;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 public class IdMarshaller extends CustomXMLSerializer<Bean.Id> {
 
   @Override

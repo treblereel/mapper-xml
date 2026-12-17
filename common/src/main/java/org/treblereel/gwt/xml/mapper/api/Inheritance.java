@@ -15,7 +15,9 @@
  */
 package org.treblereel.gwt.xml.mapper.api;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/7/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/7/20
+ */
 public enum Inheritance {
   NONE,
   TAG,

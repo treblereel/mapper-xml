@@ -47,7 +47,9 @@ public abstract class BaseDateXMLSerializer<D extends Date> extends XMLSerialize
 
     private DateXMLSerializer() {}
 
-    /** @return an instance of {@link DateXMLSerializer} */
+    /**
+     * @return an instance of {@link DateXMLSerializer}
+     */
     public static DateXMLSerializer getInstance() {
       return INSTANCE;
     }
@@ -80,7 +82,9 @@ public abstract class BaseDateXMLSerializer<D extends Date> extends XMLSerialize
 
     private SqlDateXMLSerializer() {}
 
-    /** @return an instance of {@link SqlDateXMLSerializer} */
+    /**
+     * @return an instance of {@link SqlDateXMLSerializer}
+     */
     public static SqlDateXMLSerializer getInstance() {
       return INSTANCE;
     }
@@ -108,7 +112,9 @@ public abstract class BaseDateXMLSerializer<D extends Date> extends XMLSerialize
 
     private SqlTimeXMLSerializer() {}
 
-    /** @return an instance of {@link SqlTimeXMLSerializer} */
+    /**
+     * @return an instance of {@link SqlTimeXMLSerializer}
+     */
     public static SqlTimeXMLSerializer getInstance() {
       return INSTANCE;
     }
@@ -133,7 +139,9 @@ public abstract class BaseDateXMLSerializer<D extends Date> extends XMLSerialize
 
     private SqlTimestampXMLSerializer() {}
 
-    /** @return an instance of {@link SqlTimestampXMLSerializer} */
+    /**
+     * @return an instance of {@link SqlTimestampXMLSerializer}
+     */
     public static SqlTimestampXMLSerializer getInstance() {
       return INSTANCE;
     }

@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.doctype;
 
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/10/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/10/21
+ */
 @XMLMapper
 public class Doctyped {
 

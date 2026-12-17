@@ -21,7 +21,9 @@ import jakarta.xml.bind.annotation.XmlValue;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 11/07/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 11/07/21
+ */
 @XMLMapper
 public class XmlValueHolder {
   @XmlValue

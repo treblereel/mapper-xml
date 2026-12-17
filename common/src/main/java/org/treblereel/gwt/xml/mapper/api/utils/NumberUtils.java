@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.api.utils;
 
 import java.math.BigInteger;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/4/20
+ */
 public class NumberUtils {
 
   private static final long MIN_INT_L = Integer.MIN_VALUE;

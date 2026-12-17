@@ -25,7 +25,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLSerializationContext;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.date.DateBean;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.date.DateBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/27/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/27/20
+ */
 public class DateTest extends GWTTestCase {
 
   @Override

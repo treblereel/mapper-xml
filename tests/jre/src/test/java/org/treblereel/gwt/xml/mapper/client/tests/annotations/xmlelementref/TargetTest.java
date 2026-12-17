@@ -23,7 +23,9 @@ import java.util.ArrayList;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 6/21/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 6/21/21
+ */
 @J2clTestInput(TargetTest.class)
 public class TargetTest {
 

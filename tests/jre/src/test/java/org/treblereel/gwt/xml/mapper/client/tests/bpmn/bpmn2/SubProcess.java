@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.client.tests.bpmn.drools.MetaData;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/6/20
+ */
 @XmlRootElement(name = "subProcess", namespace = "http://www.omg.org/spec/BPMN/20100524/MODEL")
 public class SubProcess {
 

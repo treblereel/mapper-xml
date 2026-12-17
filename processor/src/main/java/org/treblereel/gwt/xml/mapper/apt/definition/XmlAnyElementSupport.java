@@ -34,19 +34,25 @@ public final class XmlAnyElementSupport {
 
   private XmlAnyElementSupport() {}
 
-  /** @return true if the field is a supported {@code @XmlAnyElement} property */
+  /**
+   * @return true if the field is a supported {@code @XmlAnyElement} property
+   */
   public static boolean isAnyElement(VariableElement field) {
     return field.getAnnotation(XmlAnyElement.class) != null
         && !XmlMixedSupport.isMixed(field)
         && (isSingle(field) || isMultiple(field));
   }
 
-  /** @return true if the field holds one element */
+  /**
+   * @return true if the field holds one element
+   */
   public static boolean isSingle(VariableElement field) {
     return is(field.asType(), Object.class.getCanonicalName());
   }
 
-  /** @return true if the field holds a collection of elements */
+  /**
+   * @return true if the field holds a collection of elements
+   */
   public static boolean isMultiple(VariableElement field) {
     if (field.asType().getKind() != TypeKind.DECLARED) {
       return false;

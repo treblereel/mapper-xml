@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test2;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/4/20
+ */
 public class NamespaceTest extends GWTTestCase {
 
   @Override

@@ -25,7 +25,9 @@ import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlIDREF writes the @XmlID of the referenced object and resolves it back when reading. */
+/**
+ * @XmlIDREF writes the @XmlID of the referenced object and resolves it back when reading.
+ */
 @J2clTestInput(XmlIdTest.class)
 public class XmlIdTest {
 

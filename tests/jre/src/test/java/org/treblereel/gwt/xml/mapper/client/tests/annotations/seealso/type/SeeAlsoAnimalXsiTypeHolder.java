@@ -19,7 +19,9 @@ import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso.Animal;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/3/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/3/20
+ */
 @XMLMapper
 public class SeeAlsoAnimalXsiTypeHolder {
 

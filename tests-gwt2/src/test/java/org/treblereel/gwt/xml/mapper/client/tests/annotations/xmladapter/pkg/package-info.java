@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/** @author Dmitrii Tikhomirov Created by treblereel 4/5/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/5/20
+ */
 @XmlJavaTypeAdapters({
   @XmlJavaTypeAdapter(value = MyTestBeanValueAdapter.class, type = MyCustomBean.class),
   @XmlJavaTypeAdapter(value = MyTestBeanValueAdapter.class, type = MyCustomBean2.class),

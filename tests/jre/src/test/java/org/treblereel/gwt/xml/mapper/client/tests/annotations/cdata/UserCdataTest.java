@@ -22,7 +22,9 @@ import java.util.UUID;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/4/20
+ */
 @J2clTestInput(UserCdataTest.class)
 public class UserCdataTest {
 

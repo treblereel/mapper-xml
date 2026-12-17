@@ -40,7 +40,9 @@ import org.treblereel.gwt.xml.mapper.api.deser.EnumXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.ser.EnumXMLSerializer;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class EnumBeanFieldDefinition extends FieldDefinition {
 
   protected EnumBeanFieldDefinition(TypeMirror property, GenerationContext context) {

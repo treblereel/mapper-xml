@@ -20,7 +20,9 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/6/20
+ */
 public class BPMNPlane {
 
   @XmlAttribute private String id;

@@ -24,7 +24,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/19/20
+ */
 public interface XMLIterator {
 
   <T> T iterateOverBean(

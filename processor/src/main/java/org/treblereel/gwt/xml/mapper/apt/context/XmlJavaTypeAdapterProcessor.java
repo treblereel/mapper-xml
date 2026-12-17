@@ -28,7 +28,9 @@ import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 public class XmlJavaTypeAdapterProcessor {
 
   private GenerationContext context;

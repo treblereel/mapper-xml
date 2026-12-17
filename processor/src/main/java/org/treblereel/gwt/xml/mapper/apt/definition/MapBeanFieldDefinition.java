@@ -29,7 +29,9 @@ import org.treblereel.gwt.xml.mapper.api.ser.map.MapXMLSerializer;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class MapBeanFieldDefinition extends FieldDefinition {
 
   private DeclaredType declaredType;

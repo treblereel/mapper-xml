@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans.company;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 @XMLMapper
 public class Employee {
 

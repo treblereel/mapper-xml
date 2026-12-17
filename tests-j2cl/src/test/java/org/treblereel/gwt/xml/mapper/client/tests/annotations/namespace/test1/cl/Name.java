@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test1.c
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/28/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/28/20
+ */
 @XMLMapper
 public class Name {
 

@@ -20,7 +20,9 @@ import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.beans.address.Address;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/2/20
+ */
 @XMLMapper
 public class Company {
 

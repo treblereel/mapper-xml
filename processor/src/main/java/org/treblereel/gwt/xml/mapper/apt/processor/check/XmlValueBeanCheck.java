@@ -30,7 +30,9 @@ import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.definition.BeanDefinition;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/11/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/11/21
+ */
 public class XmlValueBeanCheck implements BeanCheck {
 
   @Override

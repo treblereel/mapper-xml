@@ -87,37 +87,51 @@ public final class MiscNode {
     return kind;
   }
 
-  /** @return the text of a comment, the data of a processing instruction, else null */
+  /**
+   * @return the text of a comment, the data of a processing instruction, else null
+   */
   public String getText() {
     return text;
   }
 
-  /** @return the target of a processing instruction, else null */
+  /**
+   * @return the target of a processing instruction, else null
+   */
   public String getTarget() {
     return target;
   }
 
-  /** @return the data of a processing instruction, else null */
+  /**
+   * @return the data of a processing instruction, else null
+   */
   public String getData() {
     return kind == Kind.PROCESSING_INSTRUCTION ? text : null;
   }
 
-  /** @return the root element name of a {@code DOCTYPE}, else null */
+  /**
+   * @return the root element name of a {@code DOCTYPE}, else null
+   */
   public String getName() {
     return name;
   }
 
-  /** @return the public id of a {@code DOCTYPE}, or null */
+  /**
+   * @return the public id of a {@code DOCTYPE}, or null
+   */
   public String getPublicId() {
     return publicId;
   }
 
-  /** @return the system id of a {@code DOCTYPE}, or null */
+  /**
+   * @return the system id of a {@code DOCTYPE}, or null
+   */
   public String getSystemId() {
     return systemId;
   }
 
-  /** @return the internal subset of a {@code DOCTYPE}, or null */
+  /**
+   * @return the internal subset of a {@code DOCTYPE}, or null
+   */
   public String getInternalSubset() {
     return internalSubset;
   }
@@ -134,7 +148,9 @@ public final class MiscNode {
     }
   }
 
-  /** @return the {@code DOCTYPE} declaration built from its parts */
+  /**
+   * @return the {@code DOCTYPE} declaration built from its parts
+   */
   public String doctypeDeclaration() {
     StringBuilder result = new StringBuilder("<!DOCTYPE ").append(name);
     if (publicId != null) {

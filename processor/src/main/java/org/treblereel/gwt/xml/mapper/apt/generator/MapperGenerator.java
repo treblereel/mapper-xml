@@ -37,7 +37,9 @@ import org.treblereel.gwt.xml.mapper.apt.deserializer.DeserializerGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 import org.treblereel.gwt.xml.mapper.apt.serializer.SerializerGenerator;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/20/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/20/20
+ */
 public class MapperGenerator extends AbstractGenerator {
 
   private static final String MAPPER_IMPL = "_XMLMapperImpl";

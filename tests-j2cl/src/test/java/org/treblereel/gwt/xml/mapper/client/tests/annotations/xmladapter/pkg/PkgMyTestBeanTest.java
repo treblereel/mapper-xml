@@ -23,7 +23,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.MyCustomBean;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 @J2clTestInput(PkgMyTestBeanTest.class)
 public class PkgMyTestBeanTest {
 

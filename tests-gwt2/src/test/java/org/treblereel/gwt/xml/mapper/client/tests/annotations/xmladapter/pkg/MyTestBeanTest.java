@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.MyCustomBean;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 public class MyTestBeanTest extends GWTTestCase {
 
   @Override

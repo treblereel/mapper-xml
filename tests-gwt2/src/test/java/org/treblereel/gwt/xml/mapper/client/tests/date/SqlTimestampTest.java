@@ -20,7 +20,9 @@ import java.sql.Timestamp;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.date.TimestampBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/27/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/27/20
+ */
 public class SqlTimestampTest extends GWTTestCase {
 
   @Override

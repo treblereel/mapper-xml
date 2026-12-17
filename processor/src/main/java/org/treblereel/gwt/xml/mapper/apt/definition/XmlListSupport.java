@@ -64,7 +64,9 @@ public final class XmlListSupport {
     return itemType(type, context) != null && collectionClass(type) != null;
   }
 
-  /** @return the item type of a supported collection, or null */
+  /**
+   * @return the item type of a supported collection, or null
+   */
   static TypeMirror itemType(TypeMirror type, GenerationContext context) {
     if (type.getKind() != TypeKind.DECLARED || !context.getTypeUtils().isCollection(type)) {
       return null;
@@ -81,7 +83,9 @@ public final class XmlListSupport {
     return ITEM_TYPES.contains(name) ? item : null;
   }
 
-  /** @return the class to instantiate for the collection type, or null if there is none */
+  /**
+   * @return the class to instantiate for the collection type, or null if there is none
+   */
   public static String collectionClass(TypeMirror type) {
     TypeElement element = MoreTypes.asTypeElement(type);
     String name = element.getQualifiedName().toString();

@@ -44,6 +44,7 @@ public class PrimitiveDoubleArrayXMLSerializer extends BasicArrayXMLSerializer<d
   public static BasicArrayXMLSerializer getInstance(String propertyName) {
     return new PrimitiveDoubleArrayXMLSerializer().setPropertyName(propertyName);
   }
+
   /** {@inheritDoc} */
   @Override
   protected boolean isEmpty(double[] value) {

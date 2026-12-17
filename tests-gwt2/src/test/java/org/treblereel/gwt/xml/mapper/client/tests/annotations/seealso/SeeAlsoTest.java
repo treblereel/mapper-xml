@@ -27,7 +27,9 @@ import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso.type.SeeAlsoAnimalXsiTypeHolder;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso.type.SeeAlsoAnimalXsiTypeHolder_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/1/20
+ */
 public class SeeAlsoTest extends GWTTestCase {
 
   @Override

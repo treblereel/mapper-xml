@@ -25,7 +25,9 @@ public final class XmlFragment {
 
   private final String xml;
 
-  /** @param xml the markup of one element */
+  /**
+   * @param xml the markup of one element
+   */
   public XmlFragment(String xml) {
     if (xml == null) {
       throw new NullPointerException("xml == null");
@@ -33,7 +35,9 @@ public final class XmlFragment {
     this.xml = xml;
   }
 
-  /** @return the markup of the element */
+  /**
+   * @return the markup of the element
+   */
   public String getXml() {
     return xml;
   }

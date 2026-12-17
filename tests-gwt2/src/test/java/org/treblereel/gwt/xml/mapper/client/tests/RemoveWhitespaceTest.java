@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/6/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/6/20
+ */
 public class RemoveWhitespaceTest extends GWTTestCase {
 
   @Override

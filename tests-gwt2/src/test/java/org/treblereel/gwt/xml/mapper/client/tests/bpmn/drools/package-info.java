@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/** @author Dmitrii Tikhomirov Created by treblereel 4/5/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/5/20
+ */
 @XmlSchema(namespace = "http://www.jboss.org/drools", elementFormDefault = XmlNsForm.QUALIFIED)
 package org.treblereel.gwt.xml.mapper.client.tests.bpmn.drools;
 

@@ -69,7 +69,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private BigDecimalXMLSerializer() {}
 
-    /** @return an instance of {@link BigDecimalXMLSerializer} */
+    /**
+     * @return an instance of {@link BigDecimalXMLSerializer}
+     */
     public static BigDecimalXMLSerializer getInstance() {
       return new BigDecimalXMLSerializer();
     }
@@ -80,7 +82,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private BigIntegerXMLSerializer() {}
 
-    /** @return an instance of {@link BigIntegerXMLSerializer} */
+    /**
+     * @return an instance of {@link BigIntegerXMLSerializer}
+     */
     public static BigIntegerXMLSerializer getInstance() {
       return new BigIntegerXMLSerializer();
     }
@@ -91,7 +95,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private ByteXMLSerializer() {}
 
-    /** @return an instance of {@link ByteXMLSerializer} */
+    /**
+     * @return an instance of {@link ByteXMLSerializer}
+     */
     public static ByteXMLSerializer getInstance() {
       return new ByteXMLSerializer();
     }
@@ -102,7 +108,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private DoubleXMLSerializer() {}
 
-    /** @return an instance of {@link DoubleXMLSerializer} */
+    /**
+     * @return an instance of {@link DoubleXMLSerializer}
+     */
     public static DoubleXMLSerializer getInstance() {
       return new DoubleXMLSerializer();
     }
@@ -126,7 +134,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private FloatXMLSerializer() {}
 
-    /** @return an instance of {@link FloatXMLSerializer} */
+    /**
+     * @return an instance of {@link FloatXMLSerializer}
+     */
     public static FloatXMLSerializer getInstance() {
       return new FloatXMLSerializer();
     }
@@ -149,7 +159,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private IntegerXMLSerializer() {}
 
-    /** @return an instance of {@link IntegerXMLSerializer} */
+    /**
+     * @return an instance of {@link IntegerXMLSerializer}
+     */
     public static IntegerXMLSerializer getInstance() {
       return new IntegerXMLSerializer();
     }
@@ -160,7 +172,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private LongXMLSerializer() {}
 
-    /** @return an instance of {@link LongXMLSerializer} */
+    /**
+     * @return an instance of {@link LongXMLSerializer}
+     */
     public static LongXMLSerializer getInstance() {
       return new LongXMLSerializer();
     }
@@ -184,7 +198,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private ShortXMLSerializer() {}
 
-    /** @return an instance of {@link ShortXMLSerializer} */
+    /**
+     * @return an instance of {@link ShortXMLSerializer}
+     */
     public static ShortXMLSerializer getInstance() {
       return new ShortXMLSerializer();
     }
@@ -195,7 +211,9 @@ public abstract class BaseNumberXMLSerializer<N extends Number> extends XMLSeria
 
     private NumberXMLSerializer() {}
 
-    /** @return an instance of {@link NumberXMLSerializer} */
+    /**
+     * @return an instance of {@link NumberXMLSerializer}
+     */
     public static NumberXMLSerializer getInstance() {
       return new NumberXMLSerializer();
     }

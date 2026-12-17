@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.apt.processor.check;
 import javax.lang.model.element.TypeElement;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/11/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/11/21
+ */
 public interface BeanCheck {
 
   void check(TypeElement type, GenerationContext context);

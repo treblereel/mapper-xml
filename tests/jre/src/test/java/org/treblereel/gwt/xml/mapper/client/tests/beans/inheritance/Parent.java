@@ -17,7 +17,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.beans.inheritance;
 
 import jakarta.xml.bind.annotation.XmlTransient;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/8/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/8/20
+ */
 public class Parent {
 
   private int id;

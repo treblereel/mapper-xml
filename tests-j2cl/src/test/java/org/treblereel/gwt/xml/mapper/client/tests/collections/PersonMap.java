@@ -21,7 +21,9 @@ import java.util.Map;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.Person;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/31/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/31/20
+ */
 @XMLMapper
 public class PersonMap {
 

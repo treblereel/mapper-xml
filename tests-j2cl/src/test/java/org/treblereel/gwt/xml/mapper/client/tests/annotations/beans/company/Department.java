@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/2/20
+ */
 @XMLMapper
 @XmlRootElement(name = "my_department")
 public class Department {

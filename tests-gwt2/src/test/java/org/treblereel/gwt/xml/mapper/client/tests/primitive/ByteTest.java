@@ -20,7 +20,9 @@ import java.util.Objects;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/22/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/22/20
+ */
 public class ByteTest extends GWTTestCase {
 
   @Override

@@ -48,7 +48,7 @@
 
         <maven.compiler.version>3.15.0</maven.compiler.version>
         <maven.source.version>3.2.1</maven.source.version>
-        <maven.fmt.plugin>2.9</maven.fmt.plugin>
+        <maven.fmt.plugin>2.29</maven.fmt.plugin>
         <maven.license.plugin>3.0</maven.license.plugin>
         <maven.shade.plugin>3.6.2</maven.shade.plugin>
         <maven.gpg.plugin>1.6</maven.gpg.plugin>
@@ -141,7 +141,7 @@
                     <version>${maven.license.plugin}</version>
                 </plugin>
                 <plugin>
-                    <groupId>com.coveo</groupId>
+                    <groupId>com.spotify.fmt</groupId>
                     <artifactId>fmt-maven-plugin</artifactId>
                     <version>${maven.fmt.plugin}</version>
                 </plugin>
@@ -219,7 +219,7 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>com.coveo</groupId>
+                <groupId>com.spotify.fmt</groupId>
                 <artifactId>fmt-maven-plugin</artifactId>
                 <executions>
                     <execution>

@@ -60,7 +60,9 @@ import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public abstract class FieldDefinition extends Definition {
 
   protected FieldDefinition(TypeMirror property, GenerationContext context) {

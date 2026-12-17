@@ -39,7 +39,9 @@ import org.treblereel.gwt.xml.mapper.api.MiscNode;
 import org.treblereel.gwt.xml.mapper.api.stream.References;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/19/20
+ */
 public class JsNativeXMLReader implements XMLReader {
 
   private Document doc;

@@ -16,7 +16,9 @@
 
 package org.treblereel.gwt.xml.mapper.api;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/8/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/8/20
+ */
 public enum PropertyType {
   COMMON,
   CDATA,

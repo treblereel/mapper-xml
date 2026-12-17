@@ -23,7 +23,9 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import java.util.List;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 6/21/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 6/21/21
+ */
 @XMLMapper
 @XmlRootElement(name = "target")
 public class Target {

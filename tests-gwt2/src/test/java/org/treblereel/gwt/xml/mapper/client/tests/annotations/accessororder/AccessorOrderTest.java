@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.accessororder;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlAccessorOrder(ALPHABETICAL) sorts the properties of the class by name. */
+/**
+ * @XmlAccessorOrder(ALPHABETICAL) sorts the properties of the class by name.
+ */
 public class AccessorOrderTest extends GWTTestCase {
 
   @Override

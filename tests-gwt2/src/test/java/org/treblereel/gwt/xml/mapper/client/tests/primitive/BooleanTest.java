@@ -20,7 +20,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.BooleanBean;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.BooleanBean_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/22/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/22/20
+ */
 public class BooleanTest extends GWTTestCase {
 
   @Override

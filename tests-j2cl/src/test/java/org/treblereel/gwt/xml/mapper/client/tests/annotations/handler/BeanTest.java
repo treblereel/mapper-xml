@@ -21,7 +21,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 @J2clTestInput(BeanTest.class)
 public class BeanTest {
 

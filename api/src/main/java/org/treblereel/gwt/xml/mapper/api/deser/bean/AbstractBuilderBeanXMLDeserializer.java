@@ -446,7 +446,9 @@ public abstract class AbstractBuilderBeanXMLDeserializer<T, B> extends XMLDeseri
     return false;
   }
 
-  /** @return the name of the {@code @XmlMixed} property that holds the whole content, or null */
+  /**
+   * @return the name of the {@code @XmlMixed} property that holds the whole content, or null
+   */
   protected String getXmlMixedPropertyName() {
     return null;
   }

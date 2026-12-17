@@ -24,7 +24,9 @@ import jakarta.xml.bind.annotation.XmlType;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 6/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 6/30/20
+ */
 @XMLMapper
 @XmlAccessorType(value = XmlAccessType.NONE)
 @XmlType(propOrder = {"id", "firstName", "lastName"})

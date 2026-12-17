@@ -21,7 +21,9 @@ import java.util.LinkedHashMap;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamException;
 
-/** @XmlAnyAttribute keeps the attributes that no other property maps, as in JAXB. */
+/**
+ * @XmlAnyAttribute keeps the attributes that no other property maps, as in JAXB.
+ */
 public class AnyAttributeTest extends GWTTestCase {
 
   @Override

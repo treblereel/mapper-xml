@@ -19,7 +19,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.pkg;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 import org.treblereel.gwt.xml.mapper.client.tests.annotations.xmladapter.MyCustomBean;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 @XMLMapper
 public class MyTestBean {
 

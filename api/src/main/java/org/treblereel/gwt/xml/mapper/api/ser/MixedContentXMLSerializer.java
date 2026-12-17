@@ -212,7 +212,9 @@ public class MixedContentXMLSerializer extends XMLSerializer<Collection<?>> {
       return result == null ? Collections.<MiscNode>emptyList() : result;
     }
 
-    /** @return the pieces the text at a position was read from, if some were CDATA, else null */
+    /**
+     * @return the pieces the text at a position was read from, if some were CDATA, else null
+     */
     List<ElementOrder.TextPart> textParts(int position) {
       return textParts.get(position);
     }

@@ -19,7 +19,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.UUID;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/4/20
+ */
 public class UserCdataTest extends GWTTestCase {
 
   @Override

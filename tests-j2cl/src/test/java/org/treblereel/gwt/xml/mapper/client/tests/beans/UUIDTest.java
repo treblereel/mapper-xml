@@ -23,7 +23,9 @@ import java.util.UUID;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/26/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/26/20
+ */
 @J2clTestInput(UUIDTest.class)
 public class UUIDTest {
 

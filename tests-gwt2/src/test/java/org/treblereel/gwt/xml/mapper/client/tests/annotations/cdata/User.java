@@ -22,7 +22,9 @@ import java.util.Objects;
 import java.util.UUID;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/4/20
+ */
 @XMLMapper
 @XmlRootElement(namespace = "http://www.omg.org/bpmn20")
 public class User {

@@ -20,7 +20,9 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 @XMLMapper
 @XmlRootElement(name = "employee")
 public class Employee {

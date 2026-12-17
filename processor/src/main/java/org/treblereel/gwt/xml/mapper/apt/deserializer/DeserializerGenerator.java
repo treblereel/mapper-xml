@@ -74,7 +74,9 @@ import org.treblereel.gwt.xml.mapper.apt.definition.XmlAnyElementSupport;
 import org.treblereel.gwt.xml.mapper.apt.generator.AbstractGenerator;
 import org.treblereel.gwt.xml.mapper.apt.logger.TreeLogger;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/18/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/18/20
+ */
 public class DeserializerGenerator extends AbstractGenerator {
 
   /** The name of the builder a record is read into, a nested class of its deserializer. */

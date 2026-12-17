@@ -24,7 +24,9 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.exception.XMLDeserializationException;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/29/20
+ */
 public class XmlJavaAdapterDeserializer<V, T> extends XMLDeserializer<T> {
 
   private final XMLDeserializer<V> internalXMLDeserializer;

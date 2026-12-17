@@ -16,5 +16,7 @@
 
 package org.treblereel.gwt.xml.mapper.client.tests.bpmn.bpmn2;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 9/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 9/1/20
+ */
 public interface BPMNViewDefinition {}

@@ -25,7 +25,9 @@ import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlAnyAttribute keeps the attributes that no other property maps, as in JAXB. */
+/**
+ * @XmlAnyAttribute keeps the attributes that no other property maps, as in JAXB.
+ */
 @J2clTestInput(AnyAttributeTest.class)
 public class AnyAttributeTest {
 

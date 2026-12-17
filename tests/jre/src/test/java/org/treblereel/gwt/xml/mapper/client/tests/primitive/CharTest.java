@@ -22,7 +22,9 @@ import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/22/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/22/20
+ */
 // @J2clTestInput(CharTest.class) failed in htmlunit, works in browser
 public class CharTest {
   private static final String XML_EMPTY =

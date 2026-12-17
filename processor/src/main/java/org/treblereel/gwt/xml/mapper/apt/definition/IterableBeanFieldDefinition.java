@@ -28,7 +28,9 @@ import org.treblereel.gwt.xml.mapper.api.Inheritance;
 import org.treblereel.gwt.xml.mapper.api.utils.Pair;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class IterableBeanFieldDefinition extends FieldDefinition {
 
   protected IterableBeanFieldDefinition(TypeMirror property, GenerationContext context) {

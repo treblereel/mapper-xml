@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import java.util.Arrays;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/8/21 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/8/21
+ */
 public class BooleanArray2dTest extends GWTTestCase {
 
   @Override

@@ -22,7 +22,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.BoxedLists;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.BoxedLists_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/29/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/29/20
+ */
 public class BoxedListsTest extends GWTTestCase {
 
   @Override

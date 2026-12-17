@@ -42,7 +42,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private BigDecimalXMLDeserializer() {}
 
-    /** @return an instance of {@link BigDecimalXMLDeserializer} */
+    /**
+     * @return an instance of {@link BigDecimalXMLDeserializer}
+     */
     public static BigDecimalXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -77,7 +79,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private BigIntegerXMLDeserializer() {}
 
-    /** @return an instance of {@link BigIntegerXMLDeserializer} */
+    /**
+     * @return an instance of {@link BigIntegerXMLDeserializer}
+     */
     public static BigIntegerXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -111,7 +115,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private ByteXMLDeserializer() {}
 
-    /** @return an instance of {@link ByteXMLDeserializer} */
+    /**
+     * @return an instance of {@link ByteXMLDeserializer}
+     */
     public static ByteXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -145,7 +151,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private DoubleXMLDeserializer() {}
 
-    /** @return an instance of {@link DoubleXMLDeserializer} */
+    /**
+     * @return an instance of {@link DoubleXMLDeserializer}
+     */
     public static DoubleXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -179,7 +187,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private FloatXMLDeserializer() {}
 
-    /** @return an instance of {@link FloatXMLDeserializer} */
+    /**
+     * @return an instance of {@link FloatXMLDeserializer}
+     */
     public static FloatXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -213,7 +223,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private IntegerXMLDeserializer() {}
 
-    /** @return an instance of {@link IntegerXMLDeserializer} */
+    /**
+     * @return an instance of {@link IntegerXMLDeserializer}
+     */
     public static IntegerXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -247,7 +259,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private LongXMLDeserializer() {}
 
-    /** @return an instance of {@link LongXMLDeserializer} */
+    /**
+     * @return an instance of {@link LongXMLDeserializer}
+     */
     public static LongXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -281,7 +295,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private ShortXMLDeserializer() {}
 
-    /** @return an instance of {@link ShortXMLDeserializer} */
+    /**
+     * @return an instance of {@link ShortXMLDeserializer}
+     */
     public static ShortXMLDeserializer getInstance() {
       return INSTANCE;
     }
@@ -315,7 +331,9 @@ public abstract class BaseNumberXMLDeserializer<N extends Number> extends XMLDes
 
     private NumberXMLDeserializer() {}
 
-    /** @return an instance of {@link NumberXMLDeserializer} */
+    /**
+     * @return an instance of {@link NumberXMLDeserializer}
+     */
     public static NumberXMLDeserializer getInstance() {
       return INSTANCE;
     }

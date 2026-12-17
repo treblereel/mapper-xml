@@ -23,7 +23,9 @@ import com.google.j2cl.junit.apt.J2clTestInput;
 import javax.xml.stream.XMLStreamException;
 import org.junit.Test;
 
-/** @XmlElement(nillable = true) writes xsi:nil for null, and xsi:nil is always read as null. */
+/**
+ * @XmlElement(nillable = true) writes xsi:nil for null, and xsi:nil is always read as null.
+ */
 @J2clTestInput(NillableTest.class)
 public class NillableTest {
 

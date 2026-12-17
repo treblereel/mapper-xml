@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.accessortype;
 import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 6/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 6/30/20
+ */
 public class CustomerTest extends GWTTestCase {
 
   @Override

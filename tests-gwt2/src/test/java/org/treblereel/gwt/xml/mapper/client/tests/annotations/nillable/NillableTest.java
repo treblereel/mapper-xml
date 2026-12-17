@@ -20,7 +20,9 @@ import com.google.gwt.junit.client.GWTTestCase;
 import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.client.tests.XmlAssert;
 
-/** @XmlElement(nillable = true) writes xsi:nil for null, and xsi:nil is always read as null. */
+/**
+ * @XmlElement(nillable = true) writes xsi:nil for null, and xsi:nil is always read as null.
+ */
 public class NillableTest extends GWTTestCase {
 
   @Override

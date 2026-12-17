@@ -54,7 +54,9 @@ import org.treblereel.gwt.xml.mapper.apt.TypeUtils;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class PropertyDefinition extends Definition {
 
   public static final String DEFAULT = "##default";
@@ -184,7 +186,9 @@ public class PropertyDefinition extends Definition {
     return schema != null && schema.elementFormDefault() == XmlNsForm.QUALIFIED;
   }
 
-  /** @return true if the property holds the attributes that no other property maps */
+  /**
+   * @return true if the property holds the attributes that no other property maps
+   */
   public boolean isXmlAnyAttribute() {
     return property.getAnnotation(XmlAnyAttribute.class) != null;
   }
@@ -232,22 +236,30 @@ public class PropertyDefinition extends Definition {
         && !context.getTypeUtils().isMap(type);
   }
 
-  /** @return true if the property references objects by their {@code @XmlID} */
+  /**
+   * @return true if the property references objects by their {@code @XmlID}
+   */
   public boolean isXmlIdRef() {
     return property.getAnnotation(XmlIDREF.class) != null;
   }
 
-  /** @return true if the property is a collection of {@code @XmlIDREF} references */
+  /**
+   * @return true if the property is a collection of {@code @XmlIDREF} references
+   */
   public boolean isXmlIdRefCollection() {
     return isXmlIdRef() && XmlIdRefFieldDefinition.isCollection(getBean(), context);
   }
 
-  /** @return true if the property holds the identifier of the bean */
+  /**
+   * @return true if the property holds the identifier of the bean
+   */
   public boolean isXmlId() {
     return property.getAnnotation(XmlID.class) != null;
   }
 
-  /** @return the class to instantiate for a collection of references */
+  /**
+   * @return the class to instantiate for a collection of references
+   */
   public String getXmlIdRefCollectionClass() {
     String result = XmlListSupport.collectionClass(getBean());
     if (result == null) {
@@ -257,7 +269,9 @@ public class PropertyDefinition extends Definition {
     return result;
   }
 
-  /** @return the {@code XmlElement(defaultValue)} of a property with simple content, or null */
+  /**
+   * @return the {@code XmlElement(defaultValue)} of a property with simple content, or null
+   */
   public String getDefaultValue() {
     XmlElement element = property.getAnnotation(XmlElement.class);
     if (element == null || "\u0000".equals(element.defaultValue()) || isAttribute()) {
@@ -300,12 +314,16 @@ public class PropertyDefinition extends Definition {
     return true;
   }
 
-  /** @return true if the property holds unmapped elements, see {@link XmlAnyElementSupport} */
+  /**
+   * @return true if the property holds unmapped elements, see {@link XmlAnyElementSupport}
+   */
   public boolean isXmlAnyElement() {
     return XmlAnyElementSupport.isAnyElement(property);
   }
 
-  /** @return true if the property holds mixed content, see {@link XmlMixedSupport} */
+  /**
+   * @return true if the property holds mixed content, see {@link XmlMixedSupport}
+   */
   public boolean isXmlMixed() {
     return XmlMixedSupport.isMixed(property);
   }

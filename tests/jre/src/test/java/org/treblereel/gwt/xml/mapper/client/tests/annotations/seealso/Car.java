@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso;
 
 import jakarta.xml.bind.annotation.XmlRootElement;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 8/28/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 8/28/20
+ */
 @XmlRootElement
 public class Car extends Vehicle {
 

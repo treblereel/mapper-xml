@@ -33,7 +33,9 @@ import org.treblereel.gwt.xml.mapper.api.ser.array.ArrayXMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.ser.array.dd.Array2dXMLSerializer;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class ArrayBeanFieldDefinition extends FieldDefinition {
 
   protected ArrayBeanFieldDefinition(TypeMirror property, GenerationContext context) {

@@ -30,7 +30,9 @@ import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
  */
 public class XmlAnyElementXMLSerializer extends XMLSerializer<Object> {
 
-  /** @return a serializer; it keeps no state of its own between calls */
+  /**
+   * @return a serializer; it keeps no state of its own between calls
+   */
   public static XmlAnyElementXMLSerializer getInstance() {
     return new XmlAnyElementXMLSerializer();
   }

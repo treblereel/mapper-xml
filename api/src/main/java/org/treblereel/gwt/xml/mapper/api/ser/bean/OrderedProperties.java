@@ -40,10 +40,13 @@ final class OrderedProperties {
     final BeanPropertySerializer serializer;
     final int from;
     final int to;
+
     /** Comments and processing instructions written right before this step. */
     List<MiscNode> misc = Collections.emptyList();
+
     /** The pieces the text of the element was read from, or null. */
     List<ElementOrder.TextPart> textParts;
+
     /** An attribute kept only in the element order, for a step without a property. */
     String attribute;
 

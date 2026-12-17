@@ -24,7 +24,9 @@ import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class BasicTypeFieldDefinition extends FieldDefinition {
 
   protected BasicTypeFieldDefinition(TypeMirror property, GenerationContext context) {

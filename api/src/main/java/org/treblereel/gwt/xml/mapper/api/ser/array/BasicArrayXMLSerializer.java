@@ -19,7 +19,9 @@ import javax.xml.stream.XMLStreamException;
 import org.treblereel.gwt.xml.mapper.api.XMLSerializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLWriter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/28/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/28/20
+ */
 public abstract class BasicArrayXMLSerializer<T> extends XMLSerializer<T> {
 
   protected boolean isWrapCollections = false;

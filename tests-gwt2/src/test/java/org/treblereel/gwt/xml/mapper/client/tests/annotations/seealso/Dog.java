@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.seealso;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import java.util.Objects;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 7/2/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 7/2/20
+ */
 @XmlRootElement
 public class Dog extends Animal {
 

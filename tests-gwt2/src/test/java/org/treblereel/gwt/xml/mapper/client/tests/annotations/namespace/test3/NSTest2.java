@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.namespace.test3;
 
 import jakarta.xml.bind.annotation.XmlRootElement;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 10/4/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 10/4/20
+ */
 @XmlRootElement
 public class NSTest2 {
 

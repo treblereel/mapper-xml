@@ -25,7 +25,9 @@ import org.junit.Test;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.StringMap;
 import org.treblereel.gwt.xml.mapper.client.tests.beans.collection.StringMap_XMLMapperImpl;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 3/30/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 3/30/20
+ */
 @J2clTestInput(StringMapTest.class)
 public class StringMapTest {
 

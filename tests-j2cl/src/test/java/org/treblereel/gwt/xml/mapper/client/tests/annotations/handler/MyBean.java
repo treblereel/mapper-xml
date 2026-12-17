@@ -18,7 +18,9 @@ package org.treblereel.gwt.xml.mapper.client.tests.annotations.handler;
 import java.util.Objects;
 import org.treblereel.gwt.xml.mapper.api.annotation.XmlTypeAdapter;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 5/19/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 5/19/20
+ */
 @XmlTypeAdapter(serializer = MyBeanMarshaller.class, deserializer = MyBeanDemarshaller.class)
 public class MyBean {
 

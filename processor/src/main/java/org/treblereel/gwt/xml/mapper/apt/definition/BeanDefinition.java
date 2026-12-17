@@ -68,7 +68,9 @@ import org.treblereel.gwt.xml.mapper.apt.XmlNames;
 import org.treblereel.gwt.xml.mapper.apt.context.GenerationContext;
 import org.treblereel.gwt.xml.mapper.apt.exception.GenerationException;
 
-/** @author Dmitrii Tikhomirov Created by treblereel 4/1/20 */
+/**
+ * @author Dmitrii Tikhomirov Created by treblereel 4/1/20
+ */
 public class BeanDefinition extends Definition {
 
   private final TypeElement element;

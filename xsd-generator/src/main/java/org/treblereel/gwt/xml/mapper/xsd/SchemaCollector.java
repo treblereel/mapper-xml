@@ -830,8 +830,25 @@ public class SchemaCollector {
                 false,
                 false,
                 List.of(),
-                documentation(declaration.getAnnotations())));
+                documentation(declaration.getAnnotations()),
+                defaultValue(use)));
       }
+    }
+
+    /**
+     * The default or fixed value of an attribute use, normalized, or null: the use's own, else the
+     * one of the declaration it refers to.
+     */
+    private static String defaultValue(XSAttributeUse use) {
+      if (use.getConstraintType() != XSConstants.VC_NONE && use.getValueConstraintValue() != null) {
+        return use.getValueConstraintValue().getNormalizedValue();
+      }
+      XSAttributeDeclaration declaration = use.getAttrDeclaration();
+      if (declaration.getConstraintType() != XSConstants.VC_NONE
+          && declaration.getValueConstraintValue() != null) {
+        return declaration.getValueConstraintValue().getNormalizedValue();
+      }
+      return null;
     }
 
     /** A simple type, with the enum it needs: top level for a named type, nested otherwise. */

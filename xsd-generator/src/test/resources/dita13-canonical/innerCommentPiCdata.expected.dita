@@ -1,0 +1,10 @@
+<topic id="t">
+  <title>T</title>
+  <body>
+    <p>A</p>
+    <!-- between -->
+    <?pi data?>
+    <p>B</p>
+    <codeblock><![CDATA[<x>]]> and <!-- c --></codeblock>
+  </body>
+</topic>

@@ -60,6 +60,11 @@ public class XmlAnyElementXMLSerializer extends XMLSerializer<Object> {
     if (item == null) {
       return;
     }
+    if (item instanceof String) {
+      // text that the schema allows nowhere, kept in its place
+      writer.writeCharacters((String) item);
+      return;
+    }
     if (!(item instanceof XmlFragment)) {
       throw new XMLSerializationException(
           "The @XmlAnyElement property '"

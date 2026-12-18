@@ -54,6 +54,17 @@ public interface XMLSerializationContext extends XMLMappingContext {
   ElementOrder getElementOrder();
 
   /**
+   * Tells whether a bean read with {@code recordOrder} and written with {@code keepOrder} is
+   * written as its document was read: with an XML declaration only if that document had one, and,
+   * with pretty print, ending with one line break.
+   *
+   * @return true if the document is written as read; false by default
+   */
+  default boolean isDocumentAsRead() {
+    return false;
+  }
+
+  /**
    * Returns the string written for each level of indentation when pretty print is on.
    *
    * @return the indentation, two spaces by default

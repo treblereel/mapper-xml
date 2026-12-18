@@ -72,6 +72,12 @@ public class StringXMLDeserializer extends XMLDeserializer<String> {
     return value;
   }
 
+  /** An empty text is the empty string. */
+  @Override
+  public boolean acceptsEmpty() {
+    return true;
+  }
+
   public StringXMLDeserializer setPropertyType(PropertyType propertyType) {
     this.propertyType = propertyType;
     return this;

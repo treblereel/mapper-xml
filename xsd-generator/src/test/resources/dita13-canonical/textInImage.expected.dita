@@ -1,0 +1,9 @@
+<topic id="t">
+  <title>T</title>
+  <body>
+    <p><image href="a.png">alt</image></p>
+  </body>
+  <related-links>
+    <link href="b.dita"/>
+  </related-links>
+</topic>

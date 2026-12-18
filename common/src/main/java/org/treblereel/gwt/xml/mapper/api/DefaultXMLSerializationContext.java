@@ -50,6 +50,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
   private final ElementOrder elementOrder;
   private final String indent;
 
+  private final boolean documentAsRead;
+
   private DefaultXMLSerializationContext(
       boolean serializeNulls,
       boolean writeDatesAsTimestamps,
@@ -60,8 +62,10 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
       boolean wrapExceptions,
       boolean prettyPrint,
       String indent,
-      ElementOrder elementOrder) {
+      ElementOrder elementOrder,
+      boolean documentAsRead) {
     this.elementOrder = elementOrder;
+    this.documentAsRead = documentAsRead;
     this.serializeNulls = serializeNulls;
     this.writeDatesAsTimestamps = writeDatesAsTimestamps;
     this.writeDateKeysAsTimestamps = writeDateKeysAsTimestamps;
@@ -168,6 +172,12 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     return writer;
   }
 
+  @Override
+  public boolean isDocumentAsRead() {
+    return documentAsRead;
+  }
+
+  /** {@inheritDoc} */
   @Override
   public ElementOrder getElementOrder() {
     return elementOrder;
@@ -294,6 +304,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
     protected String indent = "  ";
 
     protected ElementOrder elementOrder;
+
+    protected boolean documentAsRead = false;
 
     protected boolean wrapCollections = true;
 
@@ -464,7 +476,8 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
           wrapExceptions,
           prettyPrint,
           indent,
-          elementOrder);
+          elementOrder,
+          documentAsRead);
     }
 
     /**
@@ -476,6 +489,19 @@ public class DefaultXMLSerializationContext implements XMLSerializationContext {
      */
     public Builder keepOrder(ElementOrder elementOrder) {
       this.elementOrder = elementOrder;
+      return this;
+    }
+
+    /**
+     * With {@code keepOrder}, writes a bean that was read as its document was: with an XML
+     * declaration only if that document had one, and, with pretty print, ending with one line
+     * break. Off by default, when the declaration is always written.
+     *
+     * @param documentAsRead true to write the document as read
+     * @return the builder
+     */
+    public Builder documentAsRead(boolean documentAsRead) {
+      this.documentAsRead = documentAsRead;
       return this;
     }
   }

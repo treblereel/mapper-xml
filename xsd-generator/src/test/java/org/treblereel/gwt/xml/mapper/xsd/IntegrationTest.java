@@ -142,6 +142,7 @@ class IntegrationTest {
             .keepOrder(order)
             .prettyPrint(true)
             .indent("  ")
+            .documentAsRead(true)
             .build());
   }
 

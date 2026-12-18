@@ -76,6 +76,7 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
         }
         order.recordProlog(result, prolog);
         order.recordEpilog(result, reader.drainMisc());
+        order.recordDeclaration(result, hasDeclaration(in));
       }
       ctx.resolveIdReferences();
       return result;
@@ -126,7 +127,12 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
       if (order != null && value != null) {
         writeMisc(writer, order.epilogOf(value));
       }
-      return writer.getOutput();
+      String output = writer.getOutput();
+      Boolean declared =
+          order != null && value != null && ctx.isDocumentAsRead()
+              ? order.declarationOf(value)
+              : null;
+      return declared == null ? output : asRead(output, declared, ctx.isPrettyPrint());
     } catch (XMLSerializationException e) {
       // already logged, we just throw it
       throw new Error(e);
@@ -137,6 +143,48 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
     } finally {
       writer.close();
     }
+  }
+
+  /** The XML declaration that the writers put first. */
+  private static final String DECLARATION = "<?xml version='1.0' encoding='UTF-8'?>";
+
+  /**
+   * @return true if a document begins with an XML declaration, after a byte order mark
+   */
+  static boolean hasDeclaration(String in) {
+    int start = in.startsWith("\uFEFF") ? 1 : 0;
+    return in.startsWith("<?xml", start)
+        && in.length() > start + 5
+        && Character.isWhitespace(in.charAt(start + 5));
+  }
+
+  /**
+   * Gives a document written for a bean that was read the declaration only if the document read had
+   * one, with double quotes, and, when pretty-printed, one line break at its end.
+   */
+  static String asRead(String output, boolean declared, boolean prettyPrint) {
+    String body = output;
+    if (body.startsWith(DECLARATION)) {
+      body = body.substring(DECLARATION.length());
+      while (body.startsWith("\n") || body.startsWith("\r")) {
+        body = body.substring(1);
+      }
+    }
+    StringBuilder result = new StringBuilder();
+    if (declared) {
+      result.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+      result.append(prettyPrint ? "\n" : "");
+    }
+    result.append(body);
+    if (prettyPrint) {
+      int end = result.length();
+      while (end > 0 && (result.charAt(end - 1) == '\n' || result.charAt(end - 1) == '\r')) {
+        end--;
+      }
+      result.setLength(end);
+      result.append('\n');
+    }
+    return result.toString();
   }
 
   private static void writeMisc(XMLWriter writer, List<MiscNode> nodes) throws XMLStreamException {

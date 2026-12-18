@@ -67,9 +67,14 @@ public abstract class HasDeserializerAndParameters<V, S extends XMLDeserializer<
   }
 
   public V deserialize(String value, XMLDeserializationContext ctx) {
-    if (value == null || value.isEmpty()) {
+    if (value == null) {
       return null;
     }
-    return getDeserializer(null).deserialize(value, ctx, getParameters());
+    XMLDeserializer<V> deserializer = getDeserializer(null);
+    // an empty attribute keeps its empty value only when the document is kept as read
+    if (value.isEmpty() && !(deserializer.acceptsEmpty() && ctx.getElementOrder() != null)) {
+      return null;
+    }
+    return deserializer.deserialize(value, ctx, getParameters());
   }
 }

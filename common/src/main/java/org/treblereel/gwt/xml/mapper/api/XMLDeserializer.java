@@ -193,4 +193,14 @@ public abstract class XMLDeserializer<T> {
     // this.isWrapCollections = false;
     return this;
   }
+
+  /**
+   * Tells whether an empty text is a value of this type, as it is for a string, rather than no
+   * value: an attribute {@code a=""} then keeps its empty value.
+   *
+   * @return true if an empty text is deserialized; false by default
+   */
+  public boolean acceptsEmpty() {
+    return false;
+  }
 }

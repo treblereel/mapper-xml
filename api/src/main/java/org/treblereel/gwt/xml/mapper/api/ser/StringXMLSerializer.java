@@ -47,7 +47,9 @@ public class StringXMLSerializer extends XMLSerializer<String> {
   public void doSerialize(
       XMLWriter writer, String value, XMLSerializationContext ctx, XMLSerializerParameters params)
       throws XMLStreamException {
-    if (ctx.isSerializeNulls() || !isEmpty(value)) {
+    // with the order kept, an attribute with an empty value is present: only a null one is left out
+    boolean keptEmpty = isAttribute && value != null && ctx.getElementOrder() != null;
+    if (ctx.isSerializeNulls() || keptEmpty || !isEmpty(value)) {
       if (type.equals(PropertyType.CDATA)) {
         beginObject(writer);
         writer.writeCData(value);

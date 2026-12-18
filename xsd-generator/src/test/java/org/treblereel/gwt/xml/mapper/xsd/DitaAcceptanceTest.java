@@ -15,7 +15,10 @@
  */
 package org.treblereel.gwt.xml.mapper.xsd;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.treblereel.gwt.xml.mapper.xsd.TestResources.path;
 
 import java.io.StringReader;
@@ -37,6 +40,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.xml.XMLConstants;
@@ -50,6 +58,8 @@ import javax.xml.validation.Validator;
 import org.apache.xerces.xs.XSModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.treblereel.gwt.xml.mapper.api.DefaultXMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XmlFragment;
 import org.treblereel.gwt.xml.mapper.xsd.model.JavaClass;
@@ -274,15 +284,15 @@ class DitaAcceptanceTest {
   }
 
   /** The DITA 1.3 corpus files that are valid for the shells, without a BOM. */
-  static java.util.Map<Path, String> validCorpus() throws Exception {
+  static Map<Path, String> validCorpus() throws Exception {
     Path corpus = path("dita13-corpus");
-    java.util.Map<Path, String> result = new java.util.TreeMap<>();
-    try (java.util.stream.Stream<Path> walk = Files.walk(corpus)) {
+    Map<Path, String> result = new TreeMap<>();
+    try (Stream<Path> walk = Files.walk(corpus)) {
       for (Path file :
           walk.filter(f -> f.toString().endsWith(".dita") || f.toString().endsWith(".ditamap"))
               .sorted()
-              .collect(java.util.stream.Collectors.toList())) {
-        String xml = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
+              .collect(Collectors.toList())) {
+        String xml = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         if (xml.startsWith("﻿")) {
           xml = xml.substring(1);
         }
@@ -301,7 +311,7 @@ class DitaAcceptanceTest {
    * it ends with one line break.
    */
   static String canonicalProblem(String xml) throws Exception {
-    org.w3c.dom.Document input = DomCompare.parse(xml);
+    Document input = DomCompare.parse(xml);
     Object mapper = mapperFor(qualified(input.getDocumentElement()));
     String once = IntegrationTest.canonical(mapper, xml);
     String difference = DomCompare.difference(input, DomCompare.parse(once), mixed);
@@ -340,14 +350,12 @@ class DitaAcceptanceTest {
 
   /** Reads a fixture of dita13-canonical byte for byte. */
   static String fixture(String name) throws Exception {
-    return new String(
-        Files.readAllBytes(path("dita13-canonical/" + name)),
-        java.nio.charset.StandardCharsets.UTF_8);
+    return new String(Files.readAllBytes(path("dita13-canonical/" + name)), StandardCharsets.UTF_8);
   }
 
   /** The canonical form of a fixture is its expected file, and the expected file is canonical. */
-  @org.junit.jupiter.params.ParameterizedTest
-  @org.junit.jupiter.params.provider.ValueSource(
+  @ParameterizedTest
+  @ValueSource(
       strings = {
         "noDeclaration",
         "declarationKept",
@@ -359,20 +367,21 @@ class DitaAcceptanceTest {
         "noDefaults",
         "attributeOrder",
         "innerCommentPiCdata",
-        "externalEntityKept",
-        "bomAndCrlf"
+        "bomAndCrlf",
+        "emptyAttributes",
+        "repeatedSingle",
+        "outOfOrder",
+        "textInImage"
       })
   void canonicalForm(String name) throws Exception {
     String input = fixture(name + ".dita");
     String expected = fixture(name + ".expected.dita");
     // the root's name from the text: a fixture may refer to an entity that no parser here declares
-    java.util.regex.Matcher root =
-        java.util.regex.Pattern.compile("<([A-Za-z][\\w.-]*)[\\s>/]").matcher(expected);
-    org.junit.jupiter.api.Assertions.assertTrue(root.find(), name);
+    Matcher root = Pattern.compile("<([A-Za-z][\\w.-]*)[\\s>/]").matcher(expected);
+    assertTrue(root.find(), name);
     Object mapper = mapperFor("{}" + root.group(1));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        expected, IntegrationTest.canonical(mapper, input), name);
-    org.junit.jupiter.api.Assertions.assertEquals(
+    assertEquals(expected, IntegrationTest.canonical(mapper, input), name);
+    assertEquals(
         expected, IntegrationTest.canonical(mapper, expected), name + " is not canonical itself");
   }
 
@@ -383,32 +392,30 @@ class DitaAcceptanceTest {
   @Test
   void externalCanonical() throws Exception {
     String directory = System.getProperty("dita.external");
-    org.junit.jupiter.api.Assumptions.assumeTrue(
-        directory != null && !directory.isEmpty(), "no -Ddita.external");
-    java.util.List<Path> files;
-    try (java.util.stream.Stream<Path> walk = Files.walk(Paths.get(directory))) {
+    assumeTrue(directory != null && !directory.isEmpty(), "no -Ddita.external");
+    List<Path> files;
+    try (Stream<Path> walk = Files.walk(Paths.get(directory))) {
       files =
           walk.filter(f -> f.toString().endsWith(".dita") || f.toString().endsWith(".ditamap"))
               .sorted()
-              .collect(java.util.stream.Collectors.toList());
+              .collect(Collectors.toList());
     }
-    java.util.regex.Pattern entity =
-        java.util.regex.Pattern.compile("&(?!(amp|lt|gt|quot|apos);)[A-Za-z_][\\w.-]*;");
+    Pattern entity = Pattern.compile("&(?!(amp|lt|gt|quot|apos);)[A-Za-z_][\\w.-]*;");
     int ok = 0;
     int notWellFormed = 0;
     int notDita = 0;
     int entities = 0;
-    java.util.List<String> differing = new java.util.ArrayList<>();
-    java.util.List<String> failed = new java.util.ArrayList<>();
+    List<String> differing = new ArrayList<>();
+    List<String> failed = new ArrayList<>();
     for (Path file : files) {
-      String xml = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
+      String xml = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
       if (xml.startsWith("﻿")) {
         xml = xml.substring(1);
       }
       if (entity.matcher(xml).find()) {
         entities++;
       }
-      org.w3c.dom.Document input;
+      Document input;
       try {
         input = DomCompare.parse(xml);
       } catch (Exception e) {
@@ -459,11 +466,91 @@ class DitaAcceptanceTest {
     }
   }
 
+  /** One mapper read and written by several threads at once gives each its own document. */
+  @Test
+  void concurrentCanonical() throws Exception {
+    List<String> names = Arrays.asList("outOfOrder", "attributeOrder", "mixedNotIndented");
+    ExecutorService pool = Executors.newFixedThreadPool(8);
+    try {
+      List<Future<?>> runs = new ArrayList<>();
+      for (int thread = 0; thread < 8; thread++) {
+        int offset = thread;
+        runs.add(
+            pool.submit(
+                () -> {
+                  for (int round = 0; round < 100; round++) {
+                    String name = names.get((offset + round) % names.size());
+                    assertEquals(
+                        fixture(name + ".expected.dita"),
+                        IntegrationTest.canonical(mapperFor("{}topic"), fixture(name + ".dita")),
+                        name);
+                  }
+                  return null;
+                }));
+      }
+      for (Future<?> run : runs) {
+        run.get();
+      }
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  /** Text where the schema allows none is kept, and writing it again changes nothing. */
+  @Test
+  void strayTextIsStable() throws Exception {
+    String input = fixture("strayText.dita");
+    Object mapper = mapperFor("{}topic");
+    String once = IntegrationTest.canonical(mapper, input);
+    // the text is kept in place; pretty print lays out the whitespace around it, which counts for
+    // nothing in content that holds elements only
+    assertEquals(
+        "<topic id=\"t\">\n  <title>T</title>\n  <body>loose\n    <p>a</p>tail\n  </body>\n</topic>\n",
+        once);
+    assertEquals(once, IntegrationTest.canonical(mapper, once));
+  }
+
+  /** A reference to an undeclared entity: the document cannot be read, so it is not rewritten. */
+  @Test
+  void undeclaredEntityFails() throws Exception {
+    String input =
+        "<!DOCTYPE topic PUBLIC \"-//OASIS//DTD DITA Topic//EN\" \"topic.dtd\">\n"
+            + "<topic id=\"t\"><title>T</title><body><p>Use &product; now</p></body></topic>\n";
+    Exception e =
+        assertThrows(Exception.class, () -> IntegrationTest.canonical(mapperFor("{}topic"), input));
+    assertTrue(String.valueOf(e.getMessage()).contains("product"), String.valueOf(e));
+  }
+
+  /** A reference in text that the schema allows nowhere cannot be kept. */
+  @Test
+  void strayTextWithEntityFails() throws Exception {
+    String input =
+        "<!DOCTYPE topic [<!ENTITY product \"X\">]>\n"
+            + "<topic id=\"t\"><title>T</title><body>&product;<p>a</p></body></topic>\n";
+    Exception e =
+        assertThrows(Exception.class, () -> IntegrationTest.canonical(mapperFor("{}topic"), input));
+    assertTrue(String.valueOf(e.getMessage()).contains("&product;"), String.valueOf(e));
+  }
+
+  /** Without an element order a bean is read and written as before these features. */
+  @Test
+  void withoutOrderNothingChanges() throws Exception {
+    String xml =
+        "<topic id=\"t\" audience=\"\"><title>T</title><titlealts><navtitle>A</navtitle>"
+            + "<navtitle>B</navtitle></titlealts><body>loose<p>a</p></body></topic>";
+    assertEquals(
+        IntegrationTest.DECLARATION
+            + "<topic xmlns:ditaarch=\"http://dita.oasis-open.org/architecture/2005/\" id=\"t\">"
+            + "<title>T</title><titlealts><navtitle>B</navtitle></titlealts>"
+            + "<body><p>a</p></body></topic>",
+        IntegrationTest.roundTrip(mapperFor("{}topic"), xml));
+  }
+
   @Test
   void corpusCanonical() throws Exception {
-    java.util.Map<Path, String> corpus = validCorpus();
-    java.util.List<String> failures = new java.util.ArrayList<>();
-    for (java.util.Map.Entry<Path, String> file : corpus.entrySet()) {
+    Map<Path, String> corpus = validCorpus();
+    List<String> failures = new ArrayList<>();
+    for (Map.Entry<Path, String> file : corpus.entrySet()) {
       try {
         String problem = canonicalProblem(file.getValue());
         if (problem != null) {

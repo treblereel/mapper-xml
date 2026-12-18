@@ -18,9 +18,11 @@ package org.treblereel.gwt.xml.mapper.api.deser.bean;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -31,6 +33,7 @@ import org.treblereel.gwt.xml.mapper.api.XMLDeserializationContext;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.XMLDeserializerParameters;
 import org.treblereel.gwt.xml.mapper.api.XmlFragment;
+import org.treblereel.gwt.xml.mapper.api.deser.collection.BaseIterableXMLDeserializer;
 import org.treblereel.gwt.xml.mapper.api.stream.XMLReader;
 
 /**
@@ -217,6 +220,8 @@ public abstract class AbstractBuilderBeanXMLDeserializer<T, B> extends XMLDeseri
       BeanPropertyDeserializer<B, ?> anyElement =
           deserializers.get(BeanPropertyDeserializer.ANY_ELEMENT_KEY);
       List<Object> anyElements = anyElement == null ? null : new ArrayList<>();
+      // the single-valued properties read so far: a repeated one is kept as markup, not lost
+      Set<String> singles = new HashSet<>();
       result =
           ctx.iterator()
               .iterateOverBean(
@@ -224,13 +229,38 @@ public abstract class AbstractBuilderBeanXMLDeserializer<T, B> extends XMLDeseri
                   (reader1, propertyName, ctx1, bean) -> {
                     // a child element may have the same name as the bean element; only the
                     // bean element itself, handed over when text follows it, is skipped
+                    if (anyElement != null
+                        && ctx1.getElementOrder() != null
+                        && isText(reader1.peek())
+                        && propertyName.getLocalPart().equals(getRootNodeName())
+                        && !reader1.rowValue().trim().isEmpty()) {
+                      // text where the schema allows none: kept in its place, without the
+                      // whitespace around it, which pretty print lays out anew
+                      for (ElementOrder.TextPart part : textParts(reader1)) {
+                        if (part.getReference() != null) {
+                          throw new XMLStreamException(
+                              "Text with the reference "
+                                  + part.getReference()
+                                  + " where the schema allows no text cannot be kept");
+                        }
+                      }
+                      recordElement(ctx1, bean, anyElement);
+                      anyElements.add(reader1.rowValue().trim());
+                      return bean;
+                    }
                     if (reader1.peek() == XMLStreamConstants.START_ELEMENT) {
                       // comments and processing instructions before this child
                       recordMisc(ctx1, bean, reader1.drainMisc());
                     }
                     if (anyElement != null
                         && reader1.peek() == XMLStreamConstants.START_ELEMENT
-                        && deserializers.get(propertyName.getLocalPart()) == null) {
+                        && (deserializers.get(propertyName.getLocalPart()) == null
+                            || ctx1.getElementOrder() != null
+                                && isRepeatedSingle(
+                                    deserializers.get(propertyName.getLocalPart()),
+                                    propertyName.getLocalPart(),
+                                    singles,
+                                    reader1))) {
                       // an element no property maps: kept as markup
                       recordElement(ctx1, bean, anyElement);
                       anyElements.add(new XmlFragment(reader1.nextFragment()));
@@ -377,6 +407,18 @@ public abstract class AbstractBuilderBeanXMLDeserializer<T, B> extends XMLDeseri
     }
     return Collections.singletonList(
         new ElementOrder.TextPart(reader.rowValue(), reader.peek() == XMLStreamConstants.CDATA));
+  }
+
+  /**
+   * Tells whether an element maps to a property that holds one value and was read before in this
+   * bean, and records it as read otherwise.
+   */
+  private static boolean isRepeatedSingle(
+      BeanPropertyDeserializer<?, ?> property, String name, Set<String> singles, XMLReader reader) {
+    if (property.getDeserializer(reader) instanceof BaseIterableXMLDeserializer) {
+      return false;
+    }
+    return !singles.add(name);
   }
 
   private static boolean isText(int event) {

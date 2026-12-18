@@ -156,7 +156,9 @@ public class ModelMerger {
         a.mixed() || b.mixed(),
         a.anyElement() || b.anyElement(),
         alternatives,
-        a.javadoc() != null ? a.javadoc() : b.javadoc());
+        a.javadoc() != null ? a.javadoc() : b.javadoc(),
+        // two schemas that disagree on a default leave none
+        Objects.equals(a.defaultValue(), b.defaultValue()) ? a.defaultValue() : null);
   }
 
   private static JavaProperty optional(JavaProperty property) {
@@ -175,7 +177,8 @@ public class ModelMerger {
         property.mixed(),
         property.anyElement(),
         property.alternatives(),
-        property.javadoc());
+        property.javadoc(),
+        property.defaultValue());
   }
 
   private static JavaEnum merge(JavaEnum a, JavaEnum b) {

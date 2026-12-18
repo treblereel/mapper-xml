@@ -69,7 +69,9 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
         }
         prolog = reader.drainMisc();
       }
-      T result = getDeserializer(reader).deserialize(reader, ctx);
+      // a deserializer of its own: bean deserializers keep the state of the read they are in, so
+      // one shared by threads reading at the same time mixes their documents
+      T result = newDeserializer(reader).deserialize(reader, ctx);
       if (order != null && result != null) {
         while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
           reader.next();
@@ -123,7 +125,8 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
       if (order != null && value != null) {
         writeMisc(writer, order.prologOf(value));
       }
-      getSerializer().serialize(writer, value, ctx);
+      // a serializer of its own, for the same reason as in read
+      ((XMLSerializer<T>) newSerializer()).serialize(writer, value, ctx);
       if (order != null && value != null) {
         writeMisc(writer, order.epilogOf(value));
       }

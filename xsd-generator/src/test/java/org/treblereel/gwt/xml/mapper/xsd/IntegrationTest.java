@@ -128,6 +128,23 @@ class IntegrationTest {
     return write(mapper, bean, DefaultXMLSerializationContext.builder().keepOrder(order).build());
   }
 
+  /**
+   * The canonical form: read recording the order, written with it, pretty-printed by two spaces.
+   */
+  static String canonical(Object mapper, String xml) throws Exception {
+    ElementOrder order = new ElementOrder();
+    Object bean =
+        read(mapper, xml, DefaultXMLDeserializationContext.builder().recordOrder(order).build());
+    return write(
+        mapper,
+        bean,
+        DefaultXMLSerializationContext.builder()
+            .keepOrder(order)
+            .prettyPrint(true)
+            .indent("  ")
+            .build());
+  }
+
   private static final String PO =
       "<purchaseOrder xmlns=\"urn:po\" orderDate=\"1999-10-20\"><shipTo country=\"US\"><name>Alice</name>"
           + "<zip>90952</zip></shipTo><comment>Hurry</comment><items><item partNum=\"872-AA\" status=\"STATUS\">"

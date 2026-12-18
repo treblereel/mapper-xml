@@ -1,0 +1,2 @@
+# Compared byte for byte by DitaAcceptanceTest: never convert their line endings (bomAndCrlf.dita has CRLF on purpose).
+xsd-generator/src/test/resources/dita13-canonical/** -text

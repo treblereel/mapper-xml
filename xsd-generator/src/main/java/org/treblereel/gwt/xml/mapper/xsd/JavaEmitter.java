@@ -28,15 +28,23 @@ import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.expr.ArrayInitializerExpr;
 import com.github.javaparser.ast.expr.AssignExpr;
+import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.BooleanLiteralExpr;
+import com.github.javaparser.ast.expr.CastExpr;
 import com.github.javaparser.ast.expr.ClassExpr;
+import com.github.javaparser.ast.expr.ConditionalExpr;
+import com.github.javaparser.ast.expr.DoubleLiteralExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
+import com.github.javaparser.ast.expr.IntegerLiteralExpr;
+import com.github.javaparser.ast.expr.LongLiteralExpr;
 import com.github.javaparser.ast.expr.MarkerAnnotationExpr;
 import com.github.javaparser.ast.expr.MemberValuePair;
 import com.github.javaparser.ast.expr.Name;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.NormalAnnotationExpr;
+import com.github.javaparser.ast.expr.NullLiteralExpr;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.SingleMemberAnnotationExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
@@ -44,8 +52,11 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.PrimitiveType;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -72,6 +83,9 @@ public class JavaEmitter {
   private static final String JAXB = "jakarta.xml.bind.annotation.";
   private static final String XML_MAPPER = "org.treblereel.gwt.xml.mapper.api.annotation.XMLMapper";
 
+  /** The enums of the model by qualified name, to write the default value of an enum attribute. */
+  private final Map<String, JavaEnum> enums = new HashMap<>();
+
   /**
    * @param model what to write
    * @param outputDir the source root
@@ -79,6 +93,13 @@ public class JavaEmitter {
    */
   public List<Path> emit(GeneratorModel model, Path outputDir) {
     List<Path> written = new ArrayList<>();
+    enums.clear();
+    for (JavaEnum type : model.enums()) {
+      enums.put(type.packageName() + "." + type.name(), type);
+    }
+    for (JavaClass type : model.classes()) {
+      collectEnums(type);
+    }
     for (JavaPackage pkg : model.packages()) {
       if (pkg.namespace() != null || !pkg.prefixToNamespace().isEmpty()) {
         written.add(write(outputDir, pkg.name(), "package-info", packageInfo(pkg)));
@@ -92,6 +113,15 @@ public class JavaEmitter {
     }
     written.sort(null);
     return written;
+  }
+
+  private void collectEnums(JavaClass type) {
+    for (JavaEnum nested : type.nestedEnums()) {
+      enums.put(nested.packageName() + "." + nested.name(), nested);
+    }
+    for (JavaClass nested : type.nestedClasses()) {
+      collectEnums(nested);
+    }
   }
 
   private static Path write(Path outputDir, String packageName, String name, String source) {
@@ -233,6 +263,7 @@ public class JavaEmitter {
     }
     for (JavaProperty property : type.properties()) {
       accessors(decl, property, imports);
+      orDefault(decl, property, imports);
     }
     for (JavaClass nested : type.nestedClasses()) {
       ClassOrInterfaceDeclaration inner =
@@ -345,6 +376,111 @@ public class JavaEmitter {
                         new FieldAccessExpr(new ThisExpr(), name),
                         new NameExpr(name),
                         AssignExpr.Operator.ASSIGN))));
+  }
+
+  /**
+   * A {@code get...OrDefault()} method for an attribute with a default or fixed value: the field
+   * keeps what the document has, so that a document is written as read, and the method gives the
+   * value the schema supplies when the document has none.
+   */
+  private void orDefault(ClassOrInterfaceDeclaration decl, JavaProperty property, Imports imports) {
+    if (property.kind() != JavaProperty.Kind.ATTRIBUTE) {
+      return;
+    }
+    Expression value = defaultExpression(property, imports);
+    if (value == null) {
+      return;
+    }
+    String name = property.javaName();
+    String capitalized = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    MethodDeclaration method =
+        decl.addMethod("get" + capitalized + "OrDefault", Modifier.Keyword.PUBLIC);
+    method.setType(imports.render(property.type()));
+    method.setJavadocComment(
+        javadoc(
+            "The value of the attribute "
+                + property.xmlName()
+                + ", or \""
+                + property.defaultValue()
+                + "\" that the schema gives it when the document has none."));
+    method.setBody(
+        new BlockStmt()
+            .addStatement(
+                new ReturnStmt(
+                    new ConditionalExpr(
+                        new BinaryExpr(
+                            new NameExpr(name),
+                            new NullLiteralExpr(),
+                            BinaryExpr.Operator.NOT_EQUALS),
+                        new NameExpr(name),
+                        value))));
+  }
+
+  /**
+   * The default value of a property as a Java expression of its type, or null: for a primitive (a
+   * required attribute is always present), a list, a type without a literal, or a value that does
+   * not parse.
+   */
+  private Expression defaultExpression(JavaProperty property, Imports imports) {
+    String value = property.defaultValue();
+    TypeRef type = property.type();
+    if (value == null || type.primitive() || !type.typeArguments().isEmpty()) {
+      return null;
+    }
+    JavaEnum javaEnum = enums.get(type.qualifiedName());
+    if (javaEnum != null) {
+      for (Map.Entry<String, String> constant : javaEnum.constantToValue().entrySet()) {
+        if (constant.getValue().equals(value)) {
+          return new FieldAccessExpr(new NameExpr(imports.name(type)), constant.getKey());
+        }
+      }
+      return null;
+    }
+    try {
+      switch (type.qualifiedName()) {
+        case "java.lang.String":
+          return string(value);
+        case "java.lang.Boolean":
+          return new BooleanLiteralExpr(value.equals("true") || value.equals("1"));
+        case "java.lang.Integer":
+          return new IntegerLiteralExpr(String.valueOf(Integer.parseInt(value)));
+        case "java.lang.Short":
+          return new CastExpr(
+              PrimitiveType.shortType(),
+              new IntegerLiteralExpr(String.valueOf(Short.parseShort(value))));
+        case "java.lang.Byte":
+          return new CastExpr(
+              PrimitiveType.byteType(),
+              new IntegerLiteralExpr(String.valueOf(Byte.parseByte(value))));
+        case "java.lang.Long":
+          return new LongLiteralExpr(Long.parseLong(value) + "L");
+        case "java.lang.Float":
+          float f = Float.parseFloat(value);
+          return Float.isInfinite(f) || Float.isNaN(f) ? null : new DoubleLiteralExpr(f + "f");
+        case "java.lang.Double":
+          double d = Double.parseDouble(value);
+          return Double.isInfinite(d) || Double.isNaN(d)
+              ? null
+              : new DoubleLiteralExpr(Double.toString(d));
+        case "java.math.BigInteger":
+          return new ObjectCreationExpr(
+              null,
+              new ClassOrInterfaceType().setName(imports.name(type)),
+              new NodeList<>(
+                  string(
+                      new BigInteger(value.startsWith("+") ? value.substring(1) : value)
+                          .toString())));
+        case "java.math.BigDecimal":
+          return new ObjectCreationExpr(
+              null,
+              new ClassOrInterfaceType().setName(imports.name(type)),
+              new NodeList<>(string(new BigDecimal(value).toString())));
+        default:
+          return null;
+      }
+    } catch (NumberFormatException e) {
+      return null;
+    }
   }
 
   private static ClassExpr classExpr(String name) {

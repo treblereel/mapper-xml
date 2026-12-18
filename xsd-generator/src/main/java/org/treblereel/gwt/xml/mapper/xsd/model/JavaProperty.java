@@ -32,6 +32,7 @@ import java.util.List;
  * @param anyElement a content list that also keeps unknown elements, {@code @XmlAnyElement}
  * @param alternatives the elements of a content list
  * @param javadoc the documentation of the schema, or null
+ * @param defaultValue the default or fixed value of an attribute, normalized, or null
  */
 public record JavaProperty(
     Kind kind,
@@ -45,7 +46,8 @@ public record JavaProperty(
     boolean mixed,
     boolean anyElement,
     List<Alternative> alternatives,
-    String javadoc) {
+    String javadoc,
+    String defaultValue) {
 
   /** What a field maps. */
   public enum Kind {
@@ -59,6 +61,36 @@ public record JavaProperty(
 
   public JavaProperty {
     alternatives = List.copyOf(alternatives);
+  }
+
+  /** A property without a default value. */
+  public JavaProperty(
+      Kind kind,
+      String javaName,
+      String namespace,
+      String xmlName,
+      TypeRef type,
+      boolean required,
+      boolean nillable,
+      boolean xmlList,
+      boolean mixed,
+      boolean anyElement,
+      List<Alternative> alternatives,
+      String javadoc) {
+    this(
+        kind,
+        javaName,
+        namespace,
+        xmlName,
+        type,
+        required,
+        nillable,
+        xmlList,
+        mixed,
+        anyElement,
+        alternatives,
+        javadoc,
+        null);
   }
 
   /**

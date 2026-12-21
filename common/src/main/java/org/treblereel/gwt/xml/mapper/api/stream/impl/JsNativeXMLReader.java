@@ -57,8 +57,16 @@ public class JsNativeXMLReader implements XMLReader {
 
   protected JsNativeXMLReader() {}
 
-  public JsNativeXMLReader(String input) {
+  /**
+   * @param input the document to read
+   * @throws XMLStreamException if {@code input} is not well-formed, as the reader of the JVM does
+   */
+  public JsNativeXMLReader(String input) throws XMLStreamException {
     doc = new DOMParser().parseFromString(input, "text/xml");
+    String error = ParserError.find(doc);
+    if (error != null) {
+      throw new XMLStreamException("Not well-formed: " + error);
+    }
     List<NodeWrapper> nodes = new LinkedList<>();
     visit(doc, null, nodes);
     iterator = nodes.iterator();

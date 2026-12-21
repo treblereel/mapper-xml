@@ -20,6 +20,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: maven
       - name: Build and test
         run: |
           mvn -B package --file pom.xml -pl '!tests-gwt2,!tests-j2cl'
@@ -52,6 +53,7 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           distribution: 'temurin'
+          cache: maven
       - name: Setup Chrome
         if: matrix.java != '17'
         uses: browser-actions/setup-chrome@v2.2.0

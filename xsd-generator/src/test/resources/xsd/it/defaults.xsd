@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:attribute name="class" type="xs:string" default="- topic/topic "/>
+  <xs:simpleType name="yesno">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="yes"/>
+      <xs:enumeration value="no"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="topic">
+    <xs:complexType>
+      <xs:sequence><xs:element ref="p" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+      <xs:attribute ref="class"/>
+      <xs:attribute name="id" type="xs:string"/>
+      <xs:attribute name="toc" type="yesno" default="yes"/>
+      <xs:attribute name="version" type="xs:string" fixed="1.3"/>
+      <xs:attribute name="draft" type="xs:boolean" default="false"/>
+      <xs:attribute name="level" type="xs:int" default="2"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="p">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute ref="class" default="- topic/p "/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

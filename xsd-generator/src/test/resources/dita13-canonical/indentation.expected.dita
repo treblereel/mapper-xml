@@ -1,0 +1,10 @@
+<task id="t">
+  <title>T</title>
+  <taskbody>
+    <steps>
+      <step>
+        <cmd>Do</cmd>
+      </step>
+    </steps>
+  </taskbody>
+</task>

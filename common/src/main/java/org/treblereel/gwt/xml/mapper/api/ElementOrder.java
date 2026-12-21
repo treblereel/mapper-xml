@@ -40,6 +40,7 @@ public final class ElementOrder {
   private final Map<Object, List<MiscNode>> epilogs = new IdentityHashMap<>();
   private final Map<Object, List<TextPart>> valueTexts = new IdentityHashMap<>();
   private final Map<Object, Map<String, String>> namespaces = new IdentityHashMap<>();
+  private final Map<Object, Boolean> declarations = new IdentityHashMap<>();
 
   /** Forgets everything recorded. */
   public void clear() {
@@ -48,6 +49,7 @@ public final class ElementOrder {
     epilogs.clear();
     valueTexts.clear();
     namespaces.clear();
+    declarations.clear();
   }
 
   /**
@@ -66,6 +68,7 @@ public final class ElementOrder {
     move(epilogs, from, to);
     move(valueTexts, from, to);
     move(namespaces, from, to);
+    move(declarations, from, to);
   }
 
   private static <V> void move(Map<Object, V> map, Object from, Object to) {
@@ -105,6 +108,24 @@ public final class ElementOrder {
    */
   public List<MiscNode> prologOf(Object root) {
     return prologs.get(root);
+  }
+
+  /**
+   * Records whether the document read into a root bean began with an XML declaration.
+   *
+   * @param root the bean of the root element
+   * @param declared true if the document had a declaration
+   */
+  public void recordDeclaration(Object root, boolean declared) {
+    declarations.put(root, declared);
+  }
+
+  /**
+   * @return whether the document read into this bean had an XML declaration, or null if it was not
+   *     read
+   */
+  public Boolean declarationOf(Object root) {
+    return declarations.get(root);
   }
 
   /**

@@ -45,12 +45,13 @@ public class DefaultXMLIterator implements XMLIterator {
       throws XMLStreamException {
     QName rootNode = reader.peekNodeName();
     reader.next();
-    if (reader.peek() == XMLStreamConstants.CHARACTERS) {
-      return scanner.accept(reader, rootNode, ctx, instance);
-    }
     int counter = 0;
 
     while (reader.hasNext()) {
+      if (counter == 0 && reader.peek() == XMLStreamConstants.CHARACTERS) {
+        // text of the bean element itself, between its children: the scanner may keep it
+        scanner.accept(reader, rootNode, ctx, instance);
+      }
       if (reader.peek() == XMLStreamConstants.START_ELEMENT) {
         counter++;
         scanner.accept(reader, reader.peekNodeName(), ctx, instance);

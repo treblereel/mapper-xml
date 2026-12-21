@@ -736,6 +736,19 @@ Main --catalog svg11/catalog.xml --catalog dita13/catalog.xml \
   --package http://www.w3.org/2000/svg=org.example.svg --default-package org.example.dita ...
 ```
 
+An attribute with a `default` or `fixed` value keeps in its field only what the document has, so a document
+is written as it was read, without the defaults. A `get...OrDefault()` method gives the value the schema
+supplies when the document has none, as a validating parser would; DITA's `@class`, for example:
+
+```java
+P p = ...; // read from <p>text</p>
+p.getClazz();          // null
+p.getClazzOrDefault(); // "- topic/p "
+```
+
+The method is generated for string, boolean, numeric and enum attributes. An element that two schemas generate
+into one class with different defaults (DITA's `shortdesc` in maps and in topics) gets none.
+
 With Maven, run it before compilation with `exec-maven-plugin` and add the output directory as a source root:
 
 ```xml

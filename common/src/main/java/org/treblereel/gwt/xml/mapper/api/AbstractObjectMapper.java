@@ -70,10 +70,12 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
         prolog = reader.drainMisc();
       }
       T result = getDeserializer(reader).deserialize(reader, ctx);
+      // read on to the end, so that what follows the root element is checked as well: the parser
+      // of the browser rejects a document that is not well-formed after its root, so must this one
+      while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
+        reader.next();
+      }
       if (order != null && result != null) {
-        while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
-          reader.next();
-        }
         order.recordProlog(result, prolog);
         order.recordEpilog(result, reader.drainMisc());
       }

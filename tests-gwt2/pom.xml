@@ -22,6 +22,9 @@
         <maven.gwt.plugin>1.3.0</maven.gwt.plugin>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- built at a release, but neither signed nor published -->
+        <skipPublishing>true</skipPublishing>
+        <gpg.skip>true</gpg.skip>
     </properties>
 
     <dependencies>

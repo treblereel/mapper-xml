@@ -72,10 +72,12 @@ public abstract class AbstractObjectMapper<T> implements ObjectMapper<T> {
       // a deserializer of its own: bean deserializers keep the state of the read they are in, so
       // one shared by threads reading at the same time mixes their documents
       T result = newDeserializer(reader).deserialize(reader, ctx);
+      // read on to the end, so that what follows the root element is checked as well: the parser
+      // of the browser rejects a document that is not well-formed after its root, so must this one
+      while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
+        reader.next();
+      }
       if (order != null && result != null) {
-        while (reader.hasNext() && reader.peek() != XMLStreamConstants.END_DOCUMENT) {
-          reader.next();
-        }
         order.recordProlog(result, prolog);
         order.recordEpilog(result, reader.drainMisc());
         order.recordDeclaration(result, hasDeclaration(in));

@@ -542,7 +542,7 @@ public class JsNativeXMLWriter implements XMLWriter {
   @Override
   public void writeRaw(String markup) throws XMLStreamException {
     Document parsed = new DOMParser().parseFromString(markup, "text/xml");
-    if (parsed.documentElement == null || parsed.getElementsByTagName("parsererror").length > 0) {
+    if (parsed.documentElement == null || ParserError.find(parsed) != null) {
       throw new XMLStreamException("Not one well-formed element: " + markup);
     }
     appendMisc(xml.importNode(parsed.documentElement, true));
